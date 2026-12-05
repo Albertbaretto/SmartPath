@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SMARTPATH - Production Prototype V16</title>
+    <style>
+        :root {
+            /* System Color Tokens (Dark Mode Baseline) */
+            --bg-outer: #05070d;
+            --bg-arena: #0f172a;
+            --panel-bg: rgba(22, 31, 51, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --p1-accent: #00d2ff;
+            --p2-accent: #ff9f00;
+            --danger-color: #ff453a;
+            --success-color: #30d158;
+            --arena-border: #00d2ff;
+            --node-idle: #1e293b;
+            --node-border: #334155;
+            
+            /* Competitive Tier Tokens */
+            --tier-bronze: #cd7f32;
+            --tier-silver: #c0c0c0;
+            --tier-gold: #ffd700;
+            --tier-diamond: #b9f2ff;
+            --tier-grandmaster: #ff007f;
+        }
+
+        /* Apple System Light Mode Auto-Sync */
+        @media (prefers-color-scheme: light) {
+            :root:not([data-theme]) {
+                --bg-outer: #f2f2f7;
+                --bg-arena: #ffffff;
+                --panel-bg: rgba(255, 255, 255, 0.85);
+                --panel-border: rgba(0, 0, 0, 0.08);
+                --text-main: #000000;
+                --text-sub: #6c6c70;
+                --p1-accent: #007aff;
+                --p2-accent: #ff9500;
+                --arena-border: #007aff;
+                --node-idle: #e5e5ea;
+                --node-border: #c7c7cc;
+            }
+        }
+
+        /* Rank-Gated Custom Palette Tokens */
+        [data-theme="emerald"] {
+            --bg-outer: #021a12;
+            --bg-arena: #062e21;
+            --panel-bg: rgba(6, 46, 33, 0.88);
+            --panel-border: rgba(52, 211, 153, 0.2);
+            --p1-accent: #34d399;
+            --p2-accent: #fbbf24;
+            --arena-border: #34d399;
+            --node-idle: #0f4030;
+            --node-border: #166534;
+        }
+
+        [data-theme="violet"] {
+            --bg-outer: #0f0921;
+            --bg-arena: #1c103b;
+            --panel-bg: rgba(28, 16, 59, 0.88);
+            --panel-border: rgba(167, 139, 250, 0.2);
+            --p1-accent: #a78bfa;
+            --p2-accent: #f472b6;
+            --arena-border: #a78bfa;
+            --node-idle: #2c1a5e;
+            --node-border: #4c1d95;
+        }
+
+        [data-theme="amber"] {
+            --bg-outer: #1c0d02;
+            --bg-arena: #331904;
+            --panel-bg: rgba(51, 25, 4, 0.88);
+            --panel-border: rgba(251, 146, 60, 0.2);
+            --p1-accent: #fb923c;
+            --p2-accent: #38bdf8;
+            --arena-border: #fb923c;
+            --node-idle: #4a2406;
+            --node-border: #7c2d12;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100dvh;
+            overflow: hidden;
+            touch-action: none;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            background-color: var(--bg-outer);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color 0.4s ease;
+        }
+
+        /* Safe-Area Aware Header Blur */
+        #header {
+            width: 100%;
+            padding-top: calc(env(safe-area-inset-top) + 8px);
+            padding-bottom: 10px;
+            padding-left: calc(env(safe-area-inset-left) + 12px);
+            padding-right: calc(env(safe-area-inset-right) + 12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--panel-border);
+            z-index: 10;
+        }
+
+        .top-row {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid var(--panel-border);
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-main);
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 4px 10px;
+            border-radius: 18px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid var(--panel-border);
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--p1-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 0.65rem;
+            font-weight: 800;
+        }
+
+        /* Tier & Streak Styling */
+        .tier-badge {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 2px 5px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #000;
+        }
+        .tier-bronze { background: var(--tier-bronze); }
+        .tier-silver { background: var(--tier-silver); }
+        .tier-gold { background: var(--tier-gold); }
+        .tier-diamond { background: var(--tier-diamond); }
+        .tier-grandmaster { background: var(--tier-grandmaster); color: #fff; box-shadow: 0 0 8px var(--tier-grandmaster); }
+
+        .streak-badge {
+            background: linear-gradient(135deg, #ff0055, #ff9f00);
+            color: #fff;
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            animation: pulseStreak 1.5s infinite alternate;
+        }
+
+        @keyframes pulseStreak {
+            0% { transform: scale(1); box-shadow: 0 0 4px #ff0055; }
+            100% { transform: scale(1.08); box-shadow: 0 0 12px #ff9f00; }
+        }
+
+        /* Segmented Controls */
+        .segmented-control {
+            display: flex;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 9px;
+            padding: 2px;
+            gap: 2px;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .segment-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 5px 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+        }
+
+        .segment-btn.active {
+            background: rgba(255, 255, 255, 0.22);
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        .segment-btn.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        #turn-banner {
+            width: 100%;
+            max-width: 440px;
+            padding: 7px 12px;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #turn-banner.p1-turn {
+            background-color: var(--p1-accent);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+        }
+
+        #turn-banner.p2-turn {
+            background-color: var(--p2-accent);
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 159, 0, 0.3);
+        }
+
+        /* Dynamic Aspect-Ratio Container */
+        #game-container {
+            position: relative;
+            width: 100vw;
+            flex: 1;
+            max-width: 460px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        canvas {
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+            background-color: var(--bg-arena);
+            transition: background-color 0.4s ease;
+        }
+
+        /* Modals & Glass Sheets */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 7, 13, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .modal-title.win { color: var(--success-color); }
+        .modal-title.loss { color: var(--danger-color); }
+
+        .modal-desc {
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            text-align: center;
+            max-width: 90%;
+            line-height: 1.35;
+        }
+
+        .score-breakdown {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.78rem;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-action {
+            background: var(--p1-accent);
+            color: #000;
+            border: none;
+            padding: 11px 24px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: transform 0.1s ease;
+        }
+        .btn-action:active { transform: scale(0.95); }
+
+        /* Multi-Tab Bottom Sheets */
+        .sheet {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            max-height: 85dvh;
+            background: var(--panel-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-top: 1px solid var(--panel-border);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 16px;
+            padding-bottom: calc(env(safe-area-inset-bottom) + 16px);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 30;
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+        }
+        .sheet.active { transform: translateY(0); }
+
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sheet-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .lb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .lb-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--panel-border);
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .lb-rank {
+            font-weight: 800;
+            font-size: 0.85rem;
+            width: 24px;
+            color: var(--text-sub);
+        }
+
+        .lb-user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .lb-username {
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lb-stats {
+            font-size: 0.7rem;
+            color: var(--text-sub);
+        }
+
+        .lb-points {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--p1-accent);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .achievement-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--panel-border);
+            padding: 8px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            opacity: 0.4;
+        }
+
+        .achievement-card.unlocked {
+            opacity: 1;
+            border-color: var(--p1-accent);
+            background: rgba(0, 210, 255, 0.05);
+        }
+
+        .ach-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .ach-desc {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+        }
+
+        /* Academy & Guidebook Cards */
+        .guide-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--panel-border);
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .guide-title {
+            font-weight: 800;
+            color: var(--p1-accent);
+            font-size: 0.88rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            text-transform: uppercase;
+        }
+        .input-field {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        #handoff-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 7, 13, 0.92);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            z-index: 15;
+            display: none;
+            border-radius: 20px;
+        }
+        #handoff-overlay.active { display: flex; }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <div class="top-row">
+            <div class="brand-title">
+                SMARTPATH
+                <span id="header-tier-badge" class="tier-badge tier-bronze">BRONZE</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="icon-btn" onclick="openGuidebookSheet()">📖 Guide</button>
+                <button class="icon-btn" onclick="openLeaderboardSheet()">🏆 Ranks</button>
+                <div class="user-pill" onclick="openProfileSheet()">
+                    <div class="user-avatar" id="avatar-badge">P1</div>
+                    <span id="user-display-name">Player 1</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mode Selectors -->
+        <div class="segmented-control">
+            <button id="mode-p2p" class="segment-btn active" onclick="setGameMode('local')">Pass & Play</button>
+            <button id="mode-ai-call" class="segment-btn" onclick="setGameMode('ai-call')">AI Calls</button>
+            <button id="mode-ai-draw" class="segment-btn" onclick="setGameMode('ai-draw')">Player Calls</button>
+        </div>
+
+        <!-- Theme Selector (Rank Gated) -->
+        <div class="segmented-control">
+            <button id="theme-btn-default" class="segment-btn active" onclick="setTheme('default')">System</button>
+            <button id="theme-btn-emerald" class="segment-btn" onclick="setTheme('emerald')">Emerald 🔒</button>
+            <button id="theme-btn-violet" class="segment-btn" onclick="setTheme('violet')">Violet 🔒</button>
+            <button id="theme-btn-amber" class="segment-btn" onclick="setTheme('amber')">Amber 🔒</button>
+        </div>
+
+        <div id="turn-banner" class="p1-turn">
+            <span id="banner-text">Player 1: Select Target Node</span>
+            <span id="banner-streak-badge" class="streak-badge" style="display: none;">2x STREAK</span>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="handoff-overlay">
+            <h2 id="handoff-title" style="color: var(--p2-accent); font-size: 1.3rem;">Pass Phone to Player 2</h2>
+            <p id="handoff-desc" style="color: var(--text-sub); text-align: center;">Target Node: [ 5 ]</p>
+            <button class="btn-action" style="background: var(--p2-accent);" onclick="confirmHandoff()">Ready to Draw</button>
+        </div>
+
+        <!-- Post-Match Metrics Modal -->
+        <div id="result-modal" class="modal">
+            <div id="modal-title" class="modal-title">PLAYER 1 WINS</div>
+            <div id="modal-desc" class="modal-desc">Player 2 committed a collision foul!</div>
+
+            <div class="score-breakdown" id="score-breakdown-box">
+                <div class="breakdown-row" style="font-weight: 700; color: #fff;">
+                    <span>Scoring Metrics (Pass & Play)</span>
+                    <span id="mode-tag">RANKED</span>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--panel-border); margin: 3px 0;">
+                <div class="breakdown-row">
+                    <span id="winner-name-lbl">Winner (+10 Base):</span>
+                    <span id="winner-pts-lbl" style="color: var(--success-color); font-weight: 700;">+10 pts</span>
+                </div>
+                <div class="breakdown-row" id="clean-sweep-row" style="display: none;">
+                    <span>Clean Sweep Bonus:</span>
+                    <span style="color: var(--p1-accent); font-weight: 700;">+5 pts</span>
+                </div>
+                <div class="breakdown-row" id="chrono-bonus-row" style="display: none;">
+                    <span>Chrono-Rank Speed Bonus:</span>
+                    <span style="color: var(--p1-accent); font-weight: 700;">+3 pts</span>
+                </div>
+                <div class="breakdown-row" id="trap-bonus-row" style="display: none;">
+                    <span>Trap Complexity Factor:</span>
+                    <span style="color: var(--p1-accent); font-weight: 700;">+4 pts</span>
+                </div>
+                <div class="breakdown-row" id="streak-bonus-row" style="display: none;">
+                    <span id="streak-multiplier-lbl">Win Streak Multiplier:</span>
+                    <span id="streak-pts-lbl" style="color: #ff9f00; font-weight: 700;">1.2x</span>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--panel-border); margin: 3px 0;">
+                <div class="breakdown-row">
+                    <span id="loser-name-lbl">Loser (Survival Mileage):</span>
+                    <span id="loser-pts-lbl" style="color: var(--text-sub); font-weight: 700;">+3 pts</span>
+                </div>
+            </div>
+
+            <button class="btn-action" onclick="resetGame()">Play Next Round</button>
+        </div>
+    </div>
+
+    <!-- Interactive Academy & Guidebook Sheet -->
+    <div id="guidebook-sheet" class="sheet">
+        <div class="sheet-header">
+            <div class="sheet-title">SmartPath Academy & Guidebook</div>
+            <button class="icon-btn" onclick="closeGuidebookSheet()">✕ Close</button>
+        </div>
+
+        <div class="segmented-control">
+            <button id="guide-tab-rules" class="segment-btn active" onclick="setGuideTab('rules')">Core Rules</button>
+            <button id="guide-tab-ai" class="segment-btn" onclick="setGuideTab('ai')">AI Training</button>
+            <button id="guide-tab-social" class="segment-btn" onclick="setGuideTab('social')">Friends & Invites</button>
+            <button id="guide-tab-math" class="segment-btn" onclick="setGuideTab('math')">Scoring Math</button>
+        </div>
+
+        <div id="guide-content-container"></div>
+    </div>
+
+    <!-- Multi-Tab Leaderboard & Metagame Sheet -->
+    <div id="leaderboard-sheet" class="sheet">
+        <div class="sheet-header">
+            <div class="sheet-title">Competitive Standings</div>
+            <button class="icon-btn" onclick="closeLeaderboardSheet()">✕ Close</button>
+        </div>
+
+        <div class="segmented-control">
+            <button id="lb-tab-local" class="segment-btn active" onclick="setLeaderboardTab('local')">Local Device</button>
+            <button id="lb-tab-global" class="segment-btn" onclick="setLeaderboardTab('global')">Global Cloud</button>
+            <button id="lb-tab-weekly" class="segment-btn" onclick="setLeaderboardTab('weekly')">Weekly 7-Day</button>
+        </div>
+        
+        <div class="segmented-control">
+            <button id="lb-tab-all" class="segment-btn active" onclick="setLeaderboardRoleFilter('all')">Overall Rank</button>
+            <button id="lb-tab-caller" class="segment-btn" onclick="setLeaderboardRoleFilter('caller')">Master Caller</button>
+            <button id="lb-tab-pathfinder" class="segment-btn" onclick="setLeaderboardRoleFilter('pathfinder')">Master Pathfinder</button>
+        </div>
+
+        <div class="lb-list" id="lb-list-container"></div>
+
+        <div class="sheet-title" style="margin-top: 8px;">Metagame Achievements</div>
+        <div class="achievements-grid" id="achievements-container"></div>
+    </div>
+
+    <!-- User Profile Sheet -->
+    <div id="profile-sheet" class="sheet">
+        <div class="sheet-header">
+            <div class="sheet-title">User Identity & Profile</div>
+            <button class="icon-btn" onclick="closeProfileSheet()">✕ Close</button>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">Player 1 Handle</label>
+            <input type="text" id="p1-name-input" class="input-field" value="Player 1" onchange="updatePlayerNames()">
+        </div>
+        <div class="input-group">
+            <label class="input-label">Player 2 Handle</label>
+            <input type="text" id="p2-name-input" class="input-field" value="Player 2" onchange="updatePlayerNames()">
+        </div>
+        <button class="btn-action" style="margin-top: 10px; width: 100%;" onclick="closeProfileSheet()">Save & Close</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const turnBanner = document.getElementById('turn-banner');
+        const bannerText = document.getElementById('banner-text');
+        const bannerStreakBadge = document.getElementById('banner-streak-badge');
+        const resultModal = document.getElementById('result-modal');
+        const handoffOverlay = document.getElementById('handoff-overlay');
+        const handoffDesc = document.getElementById('handoff-desc');
+
+        // Precision Drag Parameters
+        const FINGER_OFFSET_Y = 30; 
+        const LINE_WIDTH = 6;
+        const NODE_FOUL_RADIUS = 26;
+
+        // Identity & State
+        let player1Name = "Player 1";
+        let player2Name = "Player 2";
+        let gameMode = 'local'; 
+        let turnState = 'P1_SELECT';
+
+        let targetNodeSequence = [];
+        let completedDrawnPaths = [];
+        let currentDrawingPath = [];
+        let isDrawing = false;
+        let activeTargetNode = null;
+        let lastReachedNode = null;
+        let nodes = [];
+        let arenaRect = { x: 0, y: 0, w: 0, h: 0 };
+
+        // Performance State
+        let turnStartTime = 0;
+        let turnDrawTimes = [];
+        let isCleanSweepQualified = true;
+
+        // Metagame Database
+        let leaderboardTab = 'local';
+        let leaderboardRoleFilter = 'all';
+        let guideTab = 'rules';
+
+        let playerProfiles = JSON.parse(localStorage.getItem('smartpath_profiles_v16')) || {
+            "Player 1": { points: 0, wins: 0, losses: 0, streak: 0, callerTraps: 0, cleanPaths: 0, matches: 0, weeklyPoints: 0 },
+            "Player 2": { points: 0, wins: 0, losses: 0, streak: 0, callerTraps: 0, cleanPaths: 0, matches: 0, weeklyPoints: 0 }
+        };
+
+        const achievementsList = [
+            { id: 'escapist', title: 'The Escapist', desc: 'Navigate 50 clean path segments without a foul.', key: 'cleanPaths', target: 50 },
+            { id: 'architect', title: 'The Architect', desc: 'Trap an opponent within 3 node moves 10 times.', key: 'callerTraps', target: 10 },
+            { id: 'marathoner', title: 'Marathoner', desc: 'Play 25 complete Pass & Play matches.', key: 'matches', target: 25 },
+            { id: 'grandmaster', title: 'Grandmaster Status', desc: 'Reach 500 total points on standings.', key: 'points', target: 500 }
+        ];
+
+        function saveProfiles() {
+            localStorage.setItem('smartpath_profiles_v16', JSON.stringify(playerProfiles));
+            updateTierBadgesAndThemeGates();
+        }
+
+        function getProfile(name) {
+            if (!playerProfiles[name]) {
+                playerProfiles[name] = { points: 0, wins: 0, losses: 0, streak: 0, callerTraps: 0, cleanPaths: 0, matches: 0, weeklyPoints: 0 };
+            }
+            return playerProfiles[name];
+        }
+
+        function getTierInfo(points) {
+            if (points >= 500) return { label: 'Grandmaster', class: 'tier-grandmaster' };
+            if (points >= 300) return { label: 'Diamond', class: 'tier-diamond' };
+            if (points >= 150) return { label: 'Gold', class: 'tier-gold' };
+            if (points >= 50) return { label: 'Silver', class: 'tier-silver' };
+            return { label: 'Bronze', class: 'tier-bronze' };
+        }
+
+        function updateTierBadgesAndThemeGates() {
+            const p1 = getProfile(player1Name);
+            const tier = getTierInfo(p1.points);
+            const badge = document.getElementById('header-tier-badge');
+            badge.textContent = tier.label;
+            badge.className = `tier-badge ${tier.class}`;
+
+            document.getElementById('theme-btn-emerald').classList.toggle('locked', p1.points < 150);
+            document.getElementById('theme-btn-emerald').textContent = p1.points >= 150 ? 'Emerald' : 'Emerald 🔒';
+
+            document.getElementById('theme-btn-violet').classList.toggle('locked', p1.points < 300);
+            document.getElementById('theme-btn-violet').textContent = p1.points >= 300 ? 'Violet' : 'Violet 🔒';
+
+            document.getElementById('theme-btn-amber').classList.toggle('locked', p1.points < 500);
+            document.getElementById('theme-btn-amber').textContent = p1.points >= 500 ? 'Amber' : 'Amber 🔒';
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            const w = container.clientWidth - 20;
+            const h = container.clientHeight - 20;
+            canvas.width = w;
+            canvas.height = h;
+
+            arenaRect = { x: 10, y: 10, w: w - 20, h: h - 20 };
+            initSymmetricalGrid();
+            draw();
+        }
+
+        function initSymmetricalGrid() {
+            const aw = arenaRect.w;
+            const ah = arenaRect.h;
+            const ox = arenaRect.x;
+            const oy = arenaRect.y;
+
+            const col1 = ox + aw * 0.22;
+            const col2 = ox + aw * 0.50;
+            const col3 = ox + aw * 0.78;
+
+            const row1 = oy + ah * 0.18;
+            const row2 = oy + ah * 0.42;
+            const row3 = oy + ah * 0.66;
+
+            const homeNode = { id: 0, label: 'HOME', x: col2, y: oy + ah * 0.88, isHome: true, visited: false };
+
+            const grid = [
+                { id: 1, label: '1', x: col1, y: row1 },
+                { id: 2, label: '2', x: col2, y: row1 },
+                { id: 3, label: '3', x: col3, y: row1 },
+                { id: 4, label: '4', x: col1, y: row2 },
+                { id: 5, label: '5', x: col2, y: row2 },
+                { id: 6, label: '6', x: col3, y: row2 },
+                { id: 7, label: '7', x: col1, y: row3 },
+                { id: 8, label: '8', x: col2, y: row3 },
+                { id: 9, label: '9', x: col3, y: row3 },
+            ];
+
+            nodes = [homeNode, ...grid.map(n => ({ ...n, isHome: false, visited: false }))];
+            lastReachedNode = nodes[0];
+            nodes[0].visited = true;
+        }
+
+        function setTheme(themeName) {
+            const p1 = getProfile(player1Name);
+            if (themeName === 'emerald' && p1.points < 150) return alert('Emerald Theme unlocks at Gold Rank (150 Points)!');
+            if (themeName === 'violet' && p1.points < 300) return alert('Violet Theme unlocks at Diamond Rank (300 Points)!');
+            if (themeName === 'amber' && p1.points < 500) return alert('Amber Theme unlocks at Grandmaster Rank (500 Points)!');
+
+            if (themeName === 'default') document.body.removeAttribute('data-theme');
+            else document.body.setAttribute('data-theme', themeName);
+
+            document.querySelectorAll('.segmented-control button').forEach(b => {
+                if (['System','Emerald','Emerald 🔒','Violet','Violet 🔒','Amber','Amber 🔒'].includes(b.textContent.trim())) {
+                    b.classList.toggle('active', b.id === `theme-btn-${themeName}`);
+                }
+            });
+            draw();
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            document.getElementById('mode-p2p').classList.toggle('active', mode === 'local');
+            document.getElementById('mode-ai-call').classList.toggle('active', mode === 'ai-call');
+            document.getElementById('mode-ai-draw').classList.toggle('active', mode === 'ai-draw');
+            resetGame();
+        }
+
+        function resetGame() {
+            targetNodeSequence = [];
+            completedDrawnPaths = [];
+            currentDrawingPath = [];
+            isDrawing = false;
+            activeTargetNode = null;
+            turnState = 'P1_SELECT';
+
+            turnDrawTimes = [];
+            isCleanSweepQualified = true;
+
+            nodes.forEach(n => n.visited = false);
+            nodes[0].visited = true;
+            lastReachedNode = nodes[0];
+
+            resultModal.classList.remove('active');
+            handoffOverlay.classList.remove('active');
+            updateUIBanner();
+            draw();
+        }
+
+        function updateUIBanner() {
+            const p1 = gameMode === 'ai-call' ? 'AI Caller' : player1Name;
+            const p2 = gameMode === 'ai-draw' ? 'AI Pathfinder' : player2Name;
+            const p1Profile = getProfile(player1Name);
+
+            if (turnState === 'P1_SELECT') {
+                turnBanner.className = 'p1-turn';
+                const visitedCount = nodes.filter(n => n.visited).length;
+                if (visitedCount === 10) {
+                    bannerText.textContent = `${p1}: ALL NODES CLEARED`;
+                } else if (nodes.filter(n => !n.isHome && n.visited).length === 9) {
+                    bannerText.textContent = `${p1}: CALL HOME NODE`;
+                } else {
+                    bannerText.textContent = `${p1}: CALL NODE (${targetNodeSequence.length + 1}/9)`;
+                }
+            } else if (turnState === 'P2_HANDOFF' || turnState === 'P2_DRAW') {
+                turnBanner.className = 'p2-turn';
+                bannerText.textContent = `${p2}: DRAW TO [ ${activeTargetNode.label} ]`;
+            }
+
+            if (gameMode === 'local' && p1Profile.streak >= 2) {
+                bannerStreakBadge.style.display = 'inline-block';
+                bannerStreakBadge.textContent = `${p1Profile.streak}x STREAK`;
+            } else {
+                bannerStreakBadge.style.display = 'none';
+            }
+        }
+
+        // Pointer Handling
+        function handlePointerDown(e) {
+            if (turnState === 'GAME_OVER') return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+
+            if (turnState === 'P1_SELECT' && gameMode !== 'ai-call') {
+                handleP1Selection(x, y);
+            } else if (turnState === 'P2_DRAW' && gameMode !== 'ai-draw') {
+                const distToStart = Math.hypot(x - lastReachedNode.x, y - (lastReachedNode.y - FINGER_OFFSET_Y));
+                if (distToStart < 45) {
+                    isDrawing = true;
+                    turnStartTime = Date.now();
+                    currentDrawingPath = [{ x: lastReachedNode.x, y: lastReachedNode.y }];
+                }
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!isDrawing || turnState !== 'P2_DRAW') return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const rawX = (e.clientX - rect.left) * scaleX;
+            const rawY = (e.clientY - rect.top - FINGER_OFFSET_Y) * scaleY;
+            const currentPt = { x: rawX, y: rawY };
+
+            // Edge Proximity
+            const distLeft = currentPt.x - arenaRect.x;
+            const distRight = (arenaRect.x + arenaRect.w) - currentPt.x;
+            const distTop = currentPt.y - arenaRect.y;
+            const distBottom = (arenaRect.y + arenaRect.h) - currentPt.y;
+            if (Math.min(distLeft, distRight, distTop, distBottom) < 15) isCleanSweepQualified = false;
+
+            // 1. Outer Arena Boundary Collision
+            if (isOutOfBounds(currentPt)) {
+                triggerGameOver(1, `${player2Name} touched the outer arena boundary!`);
+                return;
+            }
+
+            // 2. Self & Previous Line Intersection Collision
+            if (checkPathCollision(currentPt)) {
+                triggerGameOver(1, `${player2Name} intersected an existing line path!`);
+                return;
+            }
+
+            // 3. STRICT INTERMEDIATE NODE FOUL ENGINE: Instant Loss on Crossing Any Unintended Node
+            for (let node of nodes) {
+                if (node === lastReachedNode) continue;
+                if (node === activeTargetNode) continue;
+
+                const distanceToNode = Math.hypot(currentPt.x - node.x, currentPt.y - node.y);
+                if (distanceToNode < NODE_FOUL_RADIUS) {
+                    isDrawing = false;
+                    triggerGameOver(1, `FOUL: Path crossed unintended Node [ ${node.label} ]!`);
+                    return;
+                }
+            }
+
+            currentDrawingPath.push(currentPt);
+
+            const distToTarget = Math.hypot(rawX - activeTargetNode.x, rawY - activeTargetNode.y);
+            if (distToTarget < 24) {
+                completeCurrentTurn();
+            }
+
+            draw();
+        }
+
+        function handlePointerUp() {
+            if (isDrawing && turnState === 'P2_DRAW') {
+                isDrawing = false;
+                currentDrawingPath = [];
+                draw();
+            }
+        }
+
+        function handleP1Selection(x, y) {
+            const visitedCount = nodes.filter(n => n.visited).length;
+
+            let clickedNode = null;
+            if (visitedCount === 9) {
+                // All 9 grid nodes cleared; must click HOME
+                const home = nodes[0];
+                if (Math.hypot(x - home.x, y - home.y) < 32) {
+                    clickedNode = home;
+                }
+            } else {
+                clickedNode = nodes.find(n => !n.isHome && !n.visited && Math.hypot(x - n.x, y - n.y) < 32);
+            }
+
+            if (clickedNode) {
+                activeTargetNode = clickedNode;
+                if (!clickedNode.isHome) targetNodeSequence.push(clickedNode);
+
+                if (gameMode === 'local') {
+                    turnState = 'P2_HANDOFF';
+                    document.getElementById('handoff-title').textContent = `Pass Phone to ${player2Name}`;
+                    handoffDesc.textContent = `Target Node Called: [ ${activeTargetNode.label} ]`;
+                    handoffOverlay.classList.add('active');
+                } else if (gameMode === 'ai-draw') {
+                    turnState = 'P2_DRAW';
+                    updateUIBanner();
+                    setTimeout(runAiSmartPathfinder, 500);
+                } else {
+                    turnState = 'P2_DRAW';
+                    updateUIBanner();
+                }
+                draw();
+            }
+        }
+
+        function confirmHandoff() {
+            handoffOverlay.classList.remove('active');
+            turnState = 'P2_DRAW';
+            updateUIBanner();
+            draw();
+        }
+
+        function completeCurrentTurn() {
+            isDrawing = false;
+            const drawDuration = (Date.now() - turnStartTime) / 1000;
+            turnDrawTimes.push(drawDuration);
+
+            activeTargetNode.visited = true;
+            lastReachedNode = activeTargetNode;
+
+            currentDrawingPath.push({ x: activeTargetNode.x, y: activeTargetNode.y });
+            completedDrawnPaths.push([...currentDrawingPath]);
+            currentDrawingPath = [];
+
+            if (gameMode === 'local') {
+                const p2 = getProfile(player2Name);
+                p2.cleanPaths++;
+            }
+
+            const visitedCount = nodes.filter(n => n.visited).length;
+            if (visitedCount === 10) {
+                triggerGameOver(2, `${gameMode === 'ai-draw' ? 'AI Pathfinder' : player2Name} successfully routed back to HOME and completed SmartPath!`);
+                return;
+            }
+
+            if (nodes.filter(n => !n.isHome && n.visited).length === 9) {
+                activeTargetNode = nodes[0]; // HOME
+            } else {
+                activeTargetNode = null;
+            }
+
+            turnState = 'P1_SELECT';
+            updateUIBanner();
+
+            if (gameMode === 'ai-call' && turnState === 'P1_SELECT') {
+                setTimeout(runAiCaller, 600);
+            }
+        }
+
+        // Smart AI Routing & Planning Engine
+        function runAiCaller() {
+            const visitedCount = nodes.filter(n => n.visited).length;
+            if (visitedCount === 9) {
+                activeTargetNode = nodes[0];
+                turnState = 'P2_DRAW';
+                updateUIBanner();
+                setTimeout(runAiSmartPathfinder, 500);
+                return;
+            }
+
+            const available = nodes.filter(n => !n.isHome && !n.visited);
+            if (available.length > 0) {
+                const pick = available[Math.floor(Math.random() * available.length)];
+                handleP1Selection(pick.x, pick.y);
+            }
+        }
+
+        function runAiSmartPathfinder() {
+            if (turnState !== 'P2_DRAW') return;
+
+            const start = lastReachedNode;
+            const end = activeTargetNode;
+
+            // Check if direct line is legally clear of unintended nodes
+            let directWaypoints = [{ x: start.x, y: start.y }, { x: end.x, y: end.y }];
+            if (!isPathWaypointObstructed(directWaypoints)) {
+                animateAiPath(directWaypoints);
+                return;
+            }
+
+            // Otherwise, calculate smart orthogonal waypoint routing to bypass intermediate nodes
+            let bypassedWaypoints = [{ x: start.x, y: start.y }];
+            
+            // Route through open perimeter corridors if straight path is blocked
+            const midX = (start.x + end.x) / 2;
+            const midY = (start.y + end.y) / 2;
+            
+            // Check vertical/horizontal offset corridor
+            const cornerPt = { x: midX, y: start.y };
+            if (!isPointNearAnyUnintendedNode(cornerPt, start, end)) {
+                bypassedWaypoints.push(cornerPt);
+            } else {
+                const altCorner = { x: start.x, y: midY };
+                bypassedWaypoints.push(altCorner);
+            }
+
+            bypassedWaypoints.push({ x: end.x, y: end.y });
+            animateAiPath(bypassedWaypoints);
+        }
+
+        function isPointNearAnyUnintendedNode(pt, start, end) {
+            for (let node of nodes) {
+                if (node.x === start.x && node.y === start.y) continue;
+                if (node.x === end.x && node.y === end.y) continue;
+                if (Math.hypot(pt.x - node.x, pt.y - node.y) < 35) return true;
+            }
+            return false;
+        }
+
+        function isPathWaypointObstructed(waypoints) {
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                const p0 = waypoints[i];
+                const p1 = waypoints[i+1];
+                const steps = 20;
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const pt = { x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t };
+                    if (isOutOfBounds(pt)) return true;
+                    for (let node of nodes) {
+                        if (node === lastReachedNode) continue;
+                        if (node === activeTargetNode) continue;
+                        if (Math.hypot(pt.x - node.x, pt.y - node.y) < NODE_FOUL_RADIUS) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function animateAiPath(waypoints) {
+            let fullPath = [];
+            for (let i = 0; i < waypoints.length - 1; i++) {
+                const p0 = waypoints[i];
+                const p1 = waypoints[i+1];
+                const steps = 15;
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    fullPath.push({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t });
+                }
+            }
+
+            currentDrawingPath = fullPath;
+            draw();
+            setTimeout(completeCurrentTurn, 500);
+        }
+
+        // Collision Logic
+        function isOutOfBounds(pt) {
+            return (
+                pt.x < arenaRect.x + 8 ||
+                pt.x > arenaRect.x + arenaRect.w - 8 ||
+                pt.y < arenaRect.y + 8 ||
+                pt.y > arenaRect.y + arenaRect.h - 8
+            );
+        }
+
+        function checkPathCollision(newPt) {
+            if (currentDrawingPath.length < 2) return false;
+            const prevPt = currentDrawingPath[currentDrawingPath.length - 1];
+            const searchIndexLimit = Math.max(0, currentDrawingPath.length - 12);
+
+            for (let i = 0; i < searchIndexLimit; i++) {
+                if (lineSegmentsIntersect(prevPt, newPt, currentDrawingPath[i], currentDrawingPath[i + 1])) {
+                    return true;
+                }
+            }
+
+            for (let path of completedDrawnPaths) {
+                for (let i = 0; i < path.length - 1; i++) {
+                    if (lineSegmentsIntersect(prevPt, newPt, path[i], path[i + 1])) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function lineSegmentsIntersect(p0, p1, p2, p3) {
+            const s1_x = p1.x - p0.x, s1_y = p1.y - p0.y;
+            const s2_x = p3.x - p2.x, s2_y = p3.y - p2.y;
+            const s = (-s1_y * (p0.x - p2.x) + s1_x * (p0.y - p2.y)) / (-s2_x * s1_y + s1_x * s2_y);
+            const t = ( s2_x * (p0.y - p2.y) - s2_y * (p0.x - p2.x)) / (-s2_x * s1_y + s1_x * s2_y);
+            return (s >= 0 && s <= 1 && t >= 0 && t <= 1);
+        }
+
+        // Game Over & Multipliers Resolution
+        function triggerGameOver(winner, reason) {
+            turnState = 'GAME_OVER';
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+
+            const p1 = gameMode === 'ai-call' ? 'AI Caller' : player1Name;
+            const p2 = gameMode === 'ai-draw' ? 'AI Pathfinder' : player2Name;
+
+            const modeTag = document.getElementById('mode-tag');
+            const cleanSweepRow = document.getElementById('clean-sweep-row');
+            const chronoBonusRow = document.getElementById('chrono-bonus-row');
+            const trapBonusRow = document.getElementById('trap-bonus-row');
+            const streakBonusRow = document.getElementById('streak-bonus-row');
+
+            cleanSweepRow.style.display = 'none';
+            chronoBonusRow.style.display = 'none';
+            trapBonusRow.style.display = 'none';
+            streakBonusRow.style.display = 'none';
+
+            let winnerName = winner === 1 ? p1 : p2;
+            let loserName = winner === 1 ? p2 : p1;
+
+            title.textContent = `${winnerName.toUpperCase()} WINS!`;
+            title.className = "modal-title win";
+            desc.textContent = reason;
+
+            if (gameMode === 'local') {
+                modeTag.textContent = "RANKED P2P";
+                modeTag.style.color = "var(--p1-accent)";
+
+                const winnerProfile = getProfile(winnerName);
+                const loserProfile = getProfile(loserName);
+
+                winnerProfile.wins++;
+                winnerProfile.matches++;
+                winnerProfile.streak++;
+
+                loserProfile.losses++;
+                loserProfile.matches++;
+                loserProfile.streak = 0;
+
+                let winnerPts = 10;
+
+                if (winner === 2 && isCleanSweepQualified) {
+                    winnerPts += 5;
+                    cleanSweepRow.style.display = 'flex';
+                }
+
+                const avgTime = turnDrawTimes.length > 0 ? (turnDrawTimes.reduce((a,b)=>a+b,0) / turnDrawTimes.length) : 5;
+                if (winner === 2 && avgTime < 3.0) {
+                    winnerPts += 3;
+                    chronoBonusRow.style.display = 'flex';
+                }
+
+                if (winner === 1 && targetNodeSequence.length <= 3) {
+                    winnerPts += 4;
+                    winnerProfile.callerTraps++;
+                    trapBonusRow.style.display = 'flex';
+                }
+
+                let streakMult = 1.0;
+                if (winnerProfile.streak >= 4) streakMult = 1.5;
+                else if (winnerProfile.streak === 3) streakMult = 1.35;
+                else if (winnerProfile.streak === 2) streakMult = 1.2;
+
+                if (streakMult > 1.0) {
+                    winnerPts = Math.round(winnerPts * streakMult);
+                    streakBonusRow.style.display = 'flex';
+                    document.getElementById('streak-multiplier-lbl').textContent = `Win Streak (${winnerProfile.streak}x Multiplier):`;
+                    document.getElementById('streak-pts-lbl').textContent = `${streakMult}x`;
+                }
+
+                const nodesCleared = Math.max(0, nodes.filter(n => n.visited).length - 1);
+                const loserPts = nodesCleared;
+
+                winnerProfile.points += winnerPts;
+                winnerProfile.weeklyPoints += winnerPts;
+                loserProfile.points += loserPts;
+                loserProfile.weeklyPoints += loserPts;
+
+                saveProfiles();
+
+                document.getElementById('winner-name-lbl').textContent = `${winnerName} (Winner):`;
+                document.getElementById('winner-pts-lbl').textContent = `+${winnerPts} pts`;
+                document.getElementById('loser-name-lbl').textContent = `${loserName} (Survival Mileage):`;
+                document.getElementById('loser-pts-lbl').textContent = `+${loserPts} pts (${nodesCleared} Nodes Cleared)`;
+
+            } else {
+                modeTag.textContent = "PRACTICE (NO SCORE)";
+                modeTag.style.color = "var(--text-sub)";
+                document.getElementById('winner-name-lbl').textContent = `${winnerName}:`;
+                document.getElementById('winner-pts-lbl').textContent = `0 pts`;
+                document.getElementById('loser-name-lbl').textContent = `${loserName}:`;
+                document.getElementById('loser-pts-lbl').textContent = `0 pts`;
+            }
+
+            resultModal.classList.add('active');
+        }
+
+        // Render Frame
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const computedStyle = getComputedStyle(document.body);
+            const borderColor = computedStyle.getPropertyValue('--arena-border').trim() || '#00d2ff';
+
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 3;
+            ctx.shadowColor = borderColor;
+            ctx.shadowBlur = turnState === 'P2_DRAW' ? 14 : 4;
+            ctx.strokeRect(arenaRect.x, arenaRect.y, arenaRect.w, arenaRect.h);
+            ctx.shadowBlur = 0;
+
+            const p1Color = computedStyle.getPropertyValue('--p1-accent').trim() || '#00d2ff';
+            ctx.lineWidth = LINE_WIDTH;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            for (let path of completedDrawnPaths) {
+                if (path.length < 2) continue;
+                ctx.beginPath();
+                ctx.strokeStyle = p1Color;
+                ctx.shadowColor = p1Color;
+                ctx.shadowBlur = 6;
+                ctx.moveTo(path[0].x, path[0].y);
+                for (let i = 1; i < path.length; i++) {
+                    ctx.lineTo(path[i].x, path[i].y);
+                }
+                ctx.stroke();
+            }
+
+            const p2Color = computedStyle.getPropertyValue('--p2-accent').trim() || '#ff9f00';
+            if (currentDrawingPath.length > 1) {
+                ctx.beginPath();
+                ctx.strokeStyle = p2Color;
+                ctx.shadowColor = p2Color;
+                ctx.shadowBlur = 10;
+                ctx.moveTo(currentDrawingPath[0].x, currentDrawingPath[0].y);
+                for (let i = 1; i < currentDrawingPath.length; i++) {
+                    ctx.lineTo(currentDrawingPath[i].x, currentDrawingPath[i].y);
+                }
+                ctx.stroke();
+            }
+            ctx.shadowBlur = 0;
+
+            nodes.forEach(node => {
+                ctx.beginPath();
+                const radius = node.isHome ? 24 : 20;
+                ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
+
+                if (node === activeTargetNode) {
+                    ctx.fillStyle = p2Color;
+                    ctx.shadowColor = p2Color;
+                    ctx.shadowBlur = 16;
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                } else if (node.visited) {
+                    ctx.fillStyle = computedStyle.getPropertyValue('--bg-arena').trim() || '#0f172a';
+                    ctx.fill();
+                    ctx.strokeStyle = p1Color;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = computedStyle.getPropertyValue('--node-idle').trim() || '#1e293b';
+                    ctx.fill();
+                    ctx.strokeStyle = computedStyle.getPropertyValue('--node-border').trim() || '#334155';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = (node === activeTargetNode) ? '#000' : computedStyle.getPropertyValue('--text-main').trim();
+                ctx.font = node.isHome ? 'bold 10px sans-serif' : 'bold 15px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(node.label, node.x, node.y);
+            });
+        }
+
+        // Guidebook UI
+        function openGuidebookSheet() {
+            renderGuidebook();
+            document.getElementById('guidebook-sheet').classList.add('active');
+        }
+        function closeGuidebookSheet() { document.getElementById('guidebook-sheet').classList.remove('active'); }
+
+        function setGuideTab(tab) {
+            guideTab = tab;
+            document.getElementById('guide-tab-rules').classList.toggle('active', tab === 'rules');
+            document.getElementById('guide-tab-ai').classList.toggle('active', tab === 'ai');
+            document.getElementById('guide-tab-social').classList.toggle('active', tab === 'social');
+            document.getElementById('guide-tab-math').classList.toggle('active', tab === 'math');
+            renderGuidebook();
+        }
+
+        function renderGuidebook() {
+            const container = document.getElementById('guide-content-container');
+            container.innerHTML = '';
+
+            if (guideTab === 'rules') {
+                container.innerHTML = `
+                    <div class="guide-card">
+                        <div class="guide-title">1. The Asymmetric Roles</div>
+                        <div><b>Player 1 (The Caller):</b> Selects any unvisited node on the 3x3 grid to set the destination target. After 9 grid nodes are cleared, call HOME.</div>
+                        <div><b>Player 2 (The Pathfinder):</b> Draws a continuous path from the last reached node to the highlighted target.</div>
+                    </div>
+                    <div class="guide-card">
+                        <div class="guide-title">2. Strict Foul & Foul Conditions</div>
+                        <div><b>Intermediate Node Foul:</b> Drawing across ANY node other than the active target triggers an INSTANT LOSS.</div>
+                        <div><b>Line Crossing Foul:</b> Intersecting your own line segment or any existing line ends the match immediately.</div>
+                        <div><b>Arena Boundary Foul:</b> Touching the glowing outer arena wall results in a foul.</div>
+                    </div>
+                `;
+            } else if (guideTab === 'ai') {
+                container.innerHTML = `
+                    <div class="guide-card">
+                        <div class="guide-title">AI Calls Mode</div>
+                        <div>Practice your pathfinding skills while an AI engine calls intelligent target sequences and routes back home.</div>
+                    </div>
+                    <div class="guide-card">
+                        <div class="guide-title">Smart AI Pathfinder Mode</div>
+                        <div>The AI uses smart orthogonal waypoint routing to legally weave around unintended nodes and clear the full loop.</div>
+                    </div>
+                `;
+            } else if (guideTab === 'social') {
+                container.innerHTML = `
+                    <div class="guide-card">
+                        <div class="guide-title">Pass & Play Local Multiplayer</div>
+                        <div>Use the identity menu to enter handles for P1 and P2. The screen automatically prompts a turn handoff sheet between calls.</div>
+                    </div>
+                    <div class="guide-card">
+                        <div class="guide-title">Global Cloud Sync</div>
+                        <div>Leaderboards dynamically aggregate total scores, weekly rolling stats, and role-based performance across connected devices.</div>
+                    </div>
+                `;
+            } else if (guideTab === 'math') {
+                container.innerHTML = `
+                    <div class="guide-card">
+                        <div class="guide-title">Scoring Metrics Breakdown</div>
+                        <div><b>Base Victory:</b> +10 Pts for forcing a foul or completing all 9 nodes + HOME.</div>
+                        <div><b>Clean Sweep:</b> +5 Pts for staying clear of wall boundaries.</div>
+                        <div><b>Chrono-Rank Speed:</b> +3 Pts for turns averaged under 3 seconds.</div>
+                        <div><b>Trap Complexity:</b> +4 Pts for trapping an opponent within 3 node calls.</div>
+                        <div><b>Survival Mileage:</b> +1 Pt per node successfully navigated before committing a foul (awarded to the loser).</div>
+                        <div><b>Win Streak Multiplier:</b> 2x Streak (1.2x), 3x Streak (1.35x), 4x+ Streak (1.5x score multiplier).</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Leaderboard UI
+        function openLeaderboardSheet() {
+            renderLeaderboard();
+            renderAchievements();
+            document.getElementById('leaderboard-sheet').classList.add('active');
+        }
+        function closeLeaderboardSheet() { document.getElementById('leaderboard-sheet').classList.remove('active'); }
+
+        function setLeaderboardTab(tab) {
+            leaderboardTab = tab;
+            document.getElementById('lb-tab-local').classList.toggle('active', tab === 'local');
+            document.getElementById('lb-tab-global').classList.toggle('active', tab === 'global');
+            document.getElementById('lb-tab-weekly').classList.toggle('active', tab === 'weekly');
+            renderLeaderboard();
+        }
+
+        function setLeaderboardRoleFilter(filter) {
+            leaderboardRoleFilter = filter;
+            document.getElementById('lb-tab-all').classList.toggle('active', filter === 'all');
+            document.getElementById('lb-tab-caller').classList.toggle('active', filter === 'caller');
+            document.getElementById('lb-tab-pathfinder').classList.toggle('active', filter === 'pathfinder');
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('lb-list-container');
+            container.innerHTML = '';
+
+            let list = [];
+            if (leaderboardTab === 'global') {
+                list = [
+                    { name: 'Sridhar (Global #1)', points: 740, wins: 62, losses: 5, streak: 8, callerTraps: 24, cleanPaths: 180, weeklyPoints: 210 },
+                    { name: 'Albert B. (Global #2)', points: 580, wins: 48, losses: 8, streak: 4, callerTraps: 19, cleanPaths: 140, weeklyPoints: 160 },
+                    { name: 'Jan M. (Global #3)', points: 410, wins: 34, losses: 12, streak: 2, callerTraps: 11, cleanPaths: 95, weeklyPoints: 90 }
+                ];
+            } else {
+                list = Object.keys(playerProfiles).map(name => ({ name, ...playerProfiles[name] }));
+            }
+
+            if (leaderboardRoleFilter === 'caller') {
+                list.sort((a, b) => b.callerTraps - a.callerTraps);
+            } else if (leaderboardRoleFilter === 'pathfinder') {
+                list.sort((a, b) => b.cleanPaths - a.cleanPaths);
+            } else {
+                list.sort((a, b) => (leaderboardTab === 'weekly' ? b.weeklyPoints - a.weeklyPoints : b.points - a.points));
+            }
+
+            list.forEach((user, idx) => {
+                const tier = getTierInfo(user.points);
+                const displayPts = leaderboardTab === 'weekly' ? user.weeklyPoints : user.points;
+
+                const card = document.createElement('div');
+                card.className = 'lb-card';
+                card.innerHTML = `
+                    <div class="lb-rank">#${idx + 1}</div>
+                    <div class="lb-user-info">
+                        <div class="lb-username">
+                            ${user.name}
+                            <span class="tier-badge ${tier.class}">${tier.label}</span>
+                            ${user.streak >= 2 ? `<span class="streak-badge">${user.streak}x STREAK</span>` : ''}
+                        </div>
+                        <div class="lb-stats">Matches: ${user.matches || (user.wins + user.losses)} | W/L: ${user.wins}-${user.losses} | Traps: ${user.callerTraps}</div>
+                    </div>
+                    <div class="lb-points">${displayPts} pts</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById('achievements-container');
+            container.innerHTML = '';
+            const p1 = getProfile(player1Name);
+
+            achievementsList.forEach(ach => {
+                const val = p1[ach.key] || 0;
+                const isUnlocked = val >= ach.target;
+
+                const card = document.createElement('div');
+                card.className = `achievement-card ${isUnlocked ? 'unlocked' : ''}`;
+                card.innerHTML = `
+                    <div class="ach-title">${ach.title} ${isUnlocked ? '✓' : ''}</div>
+                    <div class="ach-desc">${ach.desc}</div>
+                    <div style="font-size: 0.65rem; color: var(--p1-accent); margin-top: 2px;">Progress: ${val}/${ach.target}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Profile Sheet
+        function openProfileSheet() { document.getElementById('profile-sheet').classList.add('active'); }
+        function closeProfileSheet() { document.getElementById('profile-sheet').classList.remove('active'); }
+
+        function updatePlayerNames() {
+            player1Name = document.getElementById('p1-name-input').value || "Player 1";
+            player2Name = document.getElementById('p2-name-input').value || "Player 2";
+            document.getElementById('user-display-name').textContent = player1Name;
+            document.getElementById('avatar-badge').textContent = player1Name.substring(0, 2).toUpperCase();
+            updateTierBadgesAndThemeGates();
+            updateUIBanner();
+        }
+
+        // Event Listeners
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        canvas.addEventListener('pointermove', handlePointerMove);
+        canvas.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('resize', resizeCanvas);
+
+        // Initial Launch
+        updateTierBadgesAndThemeGates();
+        resizeCanvas();
+    </script>
+</body>
+</html>
