@@ -1,0 +1,2289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F4F5F7" />
+  <title>SmartPath — Strategic Path-Tracing Game</title>
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --accent: #2563EB;
+      --accent-dark: #1D4ED8;
+      --danger: #DC2626;
+      --success: #059669;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+    /* App Shell */
+    .screen {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .screen-locked {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .icon-btn:active { background: #F1F5F9; }
+
+    /* Containers & Cards */
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .h1 {
+      margin: 0;
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #F8FAFC;
+      border: 1px solid #F1F5F9;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      margin-top: 2px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Controls */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: #E2E8F0;
+      border-radius: 14px;
+    }
+
+    .seg-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      min-height: 44px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      padding: 0 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+
+    .choice-card {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      min-height: 48px;
+    }
+
+    .choice-card.active {
+      border-color: var(--accent);
+      background: #EFF6FF;
+    }
+
+    .choice-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .choice-desc {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:active { transform: scale(0.99); background: #1E293B; }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:active { background: #F8FAFC; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .toggle-row:first-child { border-top: none; padding-top: 0; }
+
+    .toggle-pill {
+      min-height: 40px;
+      min-width: 78px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #334155;
+    }
+
+    .toggle-pill.on {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #FFFFFF;
+    }
+
+    .swatch.active { border-color: var(--ink); background: #F8FAFC; }
+    .dot { width: 12px; height: 12px; border-radius: 999px; display: inline-block; }
+
+    /* Gameplay Layout (Fits 100dvh Portrait Without Scroll) */
+    .play-main {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .turn-banner {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .turn-banner.foul {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #7F1D1D;
+    }
+
+    .turn-banner.won {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #064E3B;
+    }
+
+    .turn-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .turn-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.82;
+      line-height: 1.3;
+    }
+
+    .target-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .board-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-frame {
+      position: relative;
+      width: 100%;
+      max-width: min(100%, max(220px, calc((100dvh - 196px) * 800 / 880)));
+      aspect-ratio: 800 / 880;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      user-select: none;
+    }
+
+    .board-frame.dark {
+      border-color: #334155;
+      background: #0F172A;
+    }
+
+    canvas.board-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .play-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      max-width: 360px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .foul-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .foul-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #B91C1C;
+      margin: 0;
+    }
+
+    .modal-title {
+      margin: 4px 0 8px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .modal-meta {
+      background: #F8FAFC;
+      border: 1px solid #F1F5F9;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+
+    .timer-badge {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #F1F5F9;
+      color: #334155;
+    }
+
+    .timer-badge.urgent {
+      background: #FEF2F2;
+      color: var(--danger);
+    }
+
+    .result-board-wrap {
+      max-width: 290px;
+      margin: 0 auto;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HOME / SETUP SCREEN -->
+  <section id="screen-home" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#0F172A" />
+          <path d="M10 26 C10 17, 16 17, 18 11 C20 17, 26 17, 26 26" stroke="#60A5FA" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <circle cx="18" cy="11" r="3" fill="#FFFFFF" />
+          <circle cx="10" cy="26" r="2.6" fill="#34D399" />
+          <circle cx="26" cy="26" r="2.6" fill="#FFFFFF" />
+        </svg>
+        <span>SmartPath</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-open-guide-home" class="icon-btn" type="button" aria-label="How to play">? Rules</button>
+        <button id="btn-toggle-sound-home" class="icon-btn" type="button" aria-label="Toggle sound">Sound: On</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <h1 class="h1">One continuous line.<br />Zero intersections.</h1>
+        <p class="sub">
+          Player 1 calls numbers <strong>1–9</strong> to set spatial traps. Player 2 draws a single unbroken path from <strong>Home</strong> through every called number and back Home without crossing lines, hitting other nodes, or touching the wall.
+        </p>
+
+        <div class="stats-row" style="margin-top: 14px;">
+          <div class="stat-box">
+            <div class="stat-label">Matches</div>
+            <div id="stat-matches" class="stat-val tabular">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Wins</div>
+            <div id="stat-wins" class="stat-val tabular">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Best Streak</div>
+            <div id="stat-streak" class="stat-val tabular">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h2" style="margin-bottom: 10px;">Select Game Mode</h2>
+        <div class="segmented" role="tablist">
+          <button id="mode-vs-ai" class="seg-btn active" type="button">Play vs. AI</button>
+          <button id="mode-pass" class="seg-btn" type="button">Pass &amp; Play (2P)</button>
+        </div>
+
+        <!-- VS AI Options -->
+        <div id="panel-ai" style="margin-top: 14px;">
+          <div style="font-size: 12.5px; font-weight: 700; color: #334155;">Choose Your Role</div>
+          <div class="choice-grid">
+            <button id="role-tracer" class="choice-card active" type="button">
+              <div class="choice-title">Player 2 · Path Tracer</div>
+              <div class="choice-desc">AI calls numbers while you draw clean, non-overlapping lines.</div>
+            </button>
+            <button id="role-caller" class="choice-card" type="button">
+              <div class="choice-title">Player 1 · Number Caller</div>
+              <div class="choice-desc">Tap numbers to trap the AI path drawer into committing a foul.</div>
+            </button>
+          </div>
+
+          <div style="font-size: 12.5px; font-weight: 700; color: #334155; margin-top: 14px; margin-bottom: 8px;">AI Difficulty</div>
+          <div class="segmented seg-3">
+            <button id="diff-casual" class="seg-btn" type="button">Casual</button>
+            <button id="diff-tactician" class="seg-btn active" type="button">Tactician</button>
+            <button id="diff-grandmaster" class="seg-btn" type="button">Grandmaster</button>
+          </div>
+        </div>
+
+        <!-- Pass and Play Options -->
+        <div id="panel-pass" class="hidden" style="margin-top: 14px;">
+          <p class="sub" style="margin-top: 0;">
+            Two players share one phone or tablet. Player 1 taps a number, then Player 2 traces the line from the current anchor to the target.
+          </p>
+          <div class="toggle-row" style="margin-top: 10px;">
+            <div>
+              <div style="font-size: 13px; font-weight: 600;">Turn Handoff Screen</div>
+              <div style="font-size: 12px; color: var(--muted);">Pause briefly between P1 tap and P2 draw</div>
+            </div>
+            <button id="toggle-handoff" class="toggle-pill on" type="button">On</button>
+          </div>
+        </div>
+
+        <div class="toggle-row" style="margin-top: 12px;">
+          <div>
+            <div style="font-size: 13px; font-weight: 600;">20s Turn Timer</div>
+            <div style="font-size: 12px; color: var(--muted);">Timed pressure per turn</div>
+          </div>
+          <button id="toggle-timer" class="toggle-pill" type="button">Off</button>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div style="font-size: 13px; font-weight: 600;">Board Style</div>
+            <div style="font-size: 12px; color: var(--muted);">Switch light or dark arena</div>
+          </div>
+          <button id="toggle-theme" class="toggle-pill" type="button">Light</button>
+        </div>
+
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9;">
+          <div style="font-size: 12.5px; font-weight: 600;">Line Ink Color</div>
+          <div id="color-swatches" class="swatches"></div>
+        </div>
+
+        <button id="btn-start-match" class="btn-primary" type="button" style="margin-top: 16px;">
+          Start Match
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- 2. GAMEPLAY ARENA (Locked Portrait Viewport) -->
+  <section id="screen-play" class="screen screen-locked hidden">
+    <header class="topbar">
+      <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+        <button id="btn-exit-play" class="icon-btn" type="button" aria-label="Back to setup">← Exit</button>
+        <span style="font-weight: 700; font-size: 14px;">SmartPath</span>
+        <span style="color: #CBD5E1;">·</span>
+        <span id="play-progress" class="tabular" style="font-size: 13px; font-weight: 700; color: #475569;">0/9</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="play-timer" class="timer-badge hidden">20s</span>
+        <button id="btn-open-guide-play" class="icon-btn" type="button" aria-label="Rules">?</button>
+        <button id="btn-restart-play" class="icon-btn" type="button" aria-label="Restart">↻</button>
+      </div>
+    </header>
+
+    <main class="play-main">
+      <div id="turn-banner" class="turn-banner">
+        <div style="min-width: 0;">
+          <p id="banner-title" class="turn-title">Player 1 Turn · Tap a Number</p>
+          <p id="banner-sub" class="turn-sub">Select an open number 1–9.</p>
+        </div>
+        <div id="target-badge" class="target-badge hidden">1</div>
+      </div>
+
+      <div class="board-stage">
+        <div id="play-board-frame" class="board-frame">
+          <canvas id="play-canvas" class="board-canvas"></canvas>
+
+          <!-- Pass & Play Handoff Overlay -->
+          <div id="handoff-overlay" class="board-overlay hidden">
+            <div class="modal-card">
+              <p class="foul-tag" style="color: var(--accent);">Pass Device to Player 2</p>
+              <h2 id="handoff-title" class="modal-title">Target: Node #1</h2>
+              <p id="handoff-desc" class="modal-desc">Tap below when ready to drag a continuous line from Home.</p>
+              <button id="btn-handoff-ready" class="btn-primary" type="button">Ready to Draw</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="play-footer">
+        <span id="footer-players">P1: Player · P2: AI</span>
+        <span id="footer-seq" class="tabular">Home</span>
+      </div>
+    </main>
+  </section>
+
+  <!-- 3. MATCH RESULT SCREEN -->
+  <section id="screen-result" class="screen hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span>Match Summary</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-result-home" class="icon-btn" type="button">Setup</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="card">
+        <div id="result-mode-label" style="font-size: 12px; font-weight: 600; color: var(--muted);">Player vs. AI</div>
+        <h1 id="result-headline" class="h1" style="margin-top: 4px;">Player 2 Wins!</h1>
+        <p id="result-sub" class="sub">All 9 numbers connected and returned Home cleanly.</p>
+
+        <div class="stats-row" style="margin-top: 14px;">
+          <div class="stat-box">
+            <div class="stat-label">Connected</div>
+            <div id="res-connected" class="stat-val tabular">9/9</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Path Length</div>
+            <div id="res-length" class="stat-val tabular">0px</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Duration</div>
+            <div id="res-duration" class="stat-val tabular">0s</div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 16px;">
+          <button id="btn-play-again" class="btn-primary" type="button">Play Again</button>
+          <button id="btn-watch-replay" class="btn-secondary" type="button">Watch Replay</button>
+        </div>
+        <button id="btn-change-mode" class="btn-secondary" type="button" style="margin-top: 10px;">Change Mode / Settings</button>
+      </div>
+
+      <div class="card">
+        <div class="h2" style="margin-bottom: 10px; text-align: center;">Final Board &amp; Path</div>
+        <div class="result-board-wrap">
+          <div id="result-board-frame" class="board-frame" style="max-width: 100%;">
+            <canvas id="result-canvas" class="board-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- FOUL CONFIRMATION POP-UP MODAL -->
+  <div id="foul-modal" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="foul-title" aria-describedby="foul-desc">
+    <div class="modal-card">
+      <div class="foul-icon" aria-hidden="true">✕</div>
+      <p class="foul-tag">Foul Committed</p>
+      <h2 id="foul-title" class="modal-title">Path Intersection Foul</h2>
+      <p id="foul-desc" class="modal-desc">The drawn path crossed an earlier segment.</p>
+      <div id="foul-offender" class="modal-meta">Player 2 committed a foul. <strong>Player 1 (Caller) wins.</strong></div>
+      <button id="btn-foul-ok" class="btn-primary" type="button">OK</button>
+    </div>
+  </div>
+
+  <!-- RULES / HOW TO PLAY MODAL -->
+  <div id="guide-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card" style="text-align: left; max-width: 400px;">
+      <h2 id="guide-title" class="modal-title" style="margin-top: 0;">How to Play SmartPath</h2>
+      <ol style="margin: 0 0 16px; padding-left: 18px; font-size: 13.5px; color: #334155; line-height: 1.6;">
+        <li><strong>Player 1 (Caller)</strong> taps an open number (1–9) to challenge Player 2.</li>
+        <li><strong>Player 2 (Tracer)</strong> drags one continuous line from the active anchor to the called number without lifting.</li>
+        <li><strong>Instant Fouls:</strong> Crossing any previous line, looping into your own line, touching any other number/Home mid-game, or hitting the outer arena wall ends the match immediately (Player 1 wins).</li>
+        <li><strong>Return Home:</strong> Once all 9 numbers are connected, Player 1 taps <strong>HOME</strong> and Player 2 must trace cleanly back to Home to win.</li>
+      </ol>
+      <button id="btn-close-guide" class="btn-primary" type="button">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. CONSTANTS & GEOMETRY ENGINE
+      // ==========================================
+      const BOARD_WIDTH = 800;
+      const BOARD_HEIGHT = 880;
+      const ARENA_WALL_INSET = 20;
+      const ARENA_FOUL_PADDING = 8;
+      const AW = BOARD_WIDTH - ARENA_WALL_INSET * 2;
+      const AH = BOARD_HEIGHT - ARENA_WALL_INSET * 2;
+      const HOME_RADIUS = 38;
+      const NODE_RADIUS = 27;
+      const NODE_FOUL_RADIUS = 30;
+      const LINE_STROKE_WIDTH = 5;
+      const COLLISION_CLEARANCE = 5.5;
+      const DANGER_PROXIMITY = 20;
+      const TOUCH_FINGER_OFFSET_Y = 36;
+
+      const LINE_COLORS = [
+        { id: 'cobalt', label: 'Cobalt', hex: '#2563EB' },
+        { id: 'emerald', label: 'Emerald', hex: '#059669' },
+        { id: 'violet', label: 'Violet', hex: '#7C3AED' },
+        { id: 'amber', label: 'Amber', hex: '#D97706' },
+        { id: 'rose', label: 'Crimson', hex: '#E11D48' }
+      ];
+
+      const THEMES = {
+        studio: {
+          bg: '#FFFFFF',
+          grid: 'rgba(15, 23, 42, 0.045)',
+          wallStroke: '#CBD5E1',
+          wallActive: '#94A3B8',
+          nodeBg: '#FFFFFF',
+          nodeBorder: '#CBD5E1',
+          nodeText: '#0F172A',
+          claimedBg: '#EFF6FF',
+          claimedBorder: '#93C5FD',
+          claimedText: '#1D4ED8',
+          homeBg: '#0F172A',
+          homeStroke: '#FFFFFF',
+          isDark: false
+        },
+        slate: {
+          bg: '#0F172A',
+          grid: 'rgba(248, 250, 252, 0.06)',
+          wallStroke: '#334155',
+          wallActive: '#64748B',
+          nodeBg: '#1E293B',
+          nodeBorder: '#475569',
+          nodeText: '#F8FAFC',
+          claimedBg: '#1E3A8A',
+          claimedBorder: '#60A5FA',
+          claimedText: '#EFF6FF',
+          homeBg: '#2563EB',
+          homeStroke: '#FFFFFF',
+          isDark: true
+        }
+      };
+
+      const CLASSIC_9_COORDS = [
+        { id: 1, x: Math.round(ARENA_WALL_INSET + AW * 0.22), y: Math.round(ARENA_WALL_INSET + AH * 0.18) },
+        { id: 2, x: Math.round(ARENA_WALL_INSET + AW * 0.50), y: Math.round(ARENA_WALL_INSET + AH * 0.18) },
+        { id: 3, x: Math.round(ARENA_WALL_INSET + AW * 0.78), y: Math.round(ARENA_WALL_INSET + AH * 0.18) },
+        { id: 4, x: Math.round(ARENA_WALL_INSET + AW * 0.22), y: Math.round(ARENA_WALL_INSET + AH * 0.42) },
+        { id: 5, x: Math.round(ARENA_WALL_INSET + AW * 0.50), y: Math.round(ARENA_WALL_INSET + AH * 0.42) },
+        { id: 6, x: Math.round(ARENA_WALL_INSET + AW * 0.78), y: Math.round(ARENA_WALL_INSET + AH * 0.42) },
+        { id: 7, x: Math.round(ARENA_WALL_INSET + AW * 0.22), y: Math.round(ARENA_WALL_INSET + AH * 0.66) },
+        { id: 8, x: Math.round(ARENA_WALL_INSET + AW * 0.50), y: Math.round(ARENA_WALL_INSET + AH * 0.66) },
+        { id: 9, x: Math.round(ARENA_WALL_INSET + AW * 0.78), y: Math.round(ARENA_WALL_INSET + AH * 0.66) }
+      ];
+
+      function createBoard() {
+        return {
+          home: {
+            x: Math.round(ARENA_WALL_INSET + AW * 0.50),
+            y: Math.round(ARENA_WALL_INSET + AH * 0.88),
+            radius: HOME_RADIUS
+          },
+          nodes: CLASSIC_9_COORDS.map(c => ({ id: c.id, x: c.x, y: c.y, claimed: false }))
+        };
+      }
+
+      function dist(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function clampToBoard(p, margin = 4) {
+        return {
+          x: Math.max(margin, Math.min(BOARD_WIDTH - margin, p.x)),
+          y: Math.max(margin, Math.min(BOARD_HEIGHT - margin, p.y))
+        };
+      }
+
+      function isOutOfArenaWall(p) {
+        const minX = ARENA_WALL_INSET + ARENA_FOUL_PADDING;
+        const maxX = BOARD_WIDTH - ARENA_WALL_INSET - ARENA_FOUL_PADDING;
+        const minY = ARENA_WALL_INSET + ARENA_FOUL_PADDING;
+        const maxY = BOARD_HEIGHT - ARENA_WALL_INSET - ARENA_FOUL_PADDING;
+        return p.x <= minX || p.x >= maxX || p.y <= minY || p.y >= maxY;
+      }
+
+      function computePolylineLength(pts) {
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+        return len;
+      }
+
+      function orientation(p, q, r) {
+        const val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+        if (Math.abs(val) < 1e-9) return 0;
+        return val > 0 ? 1 : 2;
+      }
+
+      function onSegment(p, q, r) {
+        return (
+          q.x <= Math.max(p.x, r.x) + 1e-6 &&
+          q.x >= Math.min(p.x, r.x) - 1e-6 &&
+          q.y <= Math.max(p.y, r.y) + 1e-6 &&
+          q.y >= Math.min(p.y, r.y) - 1e-6
+        );
+      }
+
+      function segmentsIntersect(a1, a2, b1, b2) {
+        const o1 = orientation(a1, a2, b1);
+        const o2 = orientation(a1, a2, b2);
+        const o3 = orientation(b1, b2, a1);
+        const o4 = orientation(b1, b2, a2);
+        if (o1 !== o2 && o3 !== o4) {
+          const denom = (a1.x - a2.x) * (b1.y - b2.y) - (a1.y - a2.y) * (b1.x - b2.x);
+          if (Math.abs(denom) > 1e-9) {
+            const t = ((a1.x - b1.x) * (b1.y - b2.y) - (a1.y - b1.y) * (b1.x - b2.x)) / denom;
+            return { x: a1.x + t * (a2.x - a1.x), y: a1.y + t * (a2.y - a1.y) };
+          }
+          return { x: (a1.x + a2.x) / 2, y: (a1.y + a2.y) / 2 };
+        }
+        if (o1 === 0 && onSegment(a1, b1, a2)) return b1;
+        if (o2 === 0 && onSegment(a1, b2, a2)) return b2;
+        if (o3 === 0 && onSegment(b1, a1, b2)) return a1;
+        if (o4 === 0 && onSegment(b1, a2, b2)) return a2;
+        return null;
+      }
+
+      function pointToSegmentDistance(p, v, w) {
+        const l2 = (v.x - w.x) ** 2 + (v.y - w.y) ** 2;
+        if (l2 < 1e-9) return { dist: dist(p, v), closest: v };
+        let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        const closest = { x: v.x + t * (w.x - v.x), y: v.y + t * (w.y - v.y) };
+        return { dist: dist(p, closest), closest };
+      }
+
+      function segmentToSegmentDistance(a1, a2, b1, b2) {
+        const hit = segmentsIntersect(a1, a2, b1, b2);
+        if (hit) return { dist: 0, point: hit };
+        const d1 = pointToSegmentDistance(a1, b1, b2);
+        const d2 = pointToSegmentDistance(a2, b1, b2);
+        const d3 = pointToSegmentDistance(b1, a1, a2);
+        const d4 = pointToSegmentDistance(b2, a1, a2);
+        let best = { dist: d1.dist, point: d1.closest };
+        if (d2.dist < best.dist) best = { dist: d2.dist, point: d2.closest };
+        if (d3.dist < best.dist) best = { dist: d3.dist, point: d3.closest };
+        if (d4.dist < best.dist) best = { dist: d4.dist, point: d4.closest };
+        return best;
+      }
+
+      function isInsideHub(p1, p2, center, radius) {
+        return dist(p1, center) <= radius && dist(p2, center) <= radius;
+      }
+
+      function checkContinuousSegmentSafety(a1, a2, activeStroke, committedLegs, anchor, home, nodes, targetId, isReturningHome) {
+        let minClearance = Infinity;
+
+        if (isOutOfArenaWall(a2)) {
+          return { collision: { point: a2, reason: 'hit_wall' }, minClearance: 0 };
+        }
+
+        const anchorIsHome = dist(anchor, home) < 5;
+        const anchorSafeR = anchorIsHome ? home.radius - 2 : NODE_RADIUS - 4;
+
+        for (const node of nodes) {
+          if (dist(node, anchor) < 5) continue;
+          if (!isReturningHome && targetId === node.id) continue;
+          const res = pointToSegmentDistance(node, a1, a2);
+          if (res.dist < NODE_FOUL_RADIUS) {
+            return {
+              collision: { point: res.closest, reason: 'hit_unintended_node', hitNodeId: node.id },
+              minClearance: res.dist
+            };
+          }
+        }
+
+        if (!isReturningHome && !anchorIsHome) {
+          const homeRes = pointToSegmentDistance(home, a1, a2);
+          if (homeRes.dist < home.radius - 2) {
+            return {
+              collision: { point: homeRes.closest, reason: 'hit_unintended_node', hitNodeId: 0 },
+              minClearance: homeRes.dist
+            };
+          }
+        }
+
+        if (isInsideHub(a1, a2, anchor, anchorSafeR)) {
+          return { collision: null, minClearance: 999 };
+        }
+
+        if (isReturningHome && isInsideHub(a1, a2, home, home.radius - 4)) {
+          return { collision: null, minClearance: 999 };
+        }
+
+        for (const leg of committedLegs) {
+          const pts = leg.points;
+          for (let i = 1; i < pts.length; i++) {
+            const b1 = pts[i - 1];
+            const b2 = pts[i];
+            if (isInsideHub(b1, b2, anchor, anchorSafeR)) continue;
+            if (isReturningHome && isInsideHub(b1, b2, home, home.radius - 4)) continue;
+
+            const minAx = Math.min(a1.x, a2.x) - COLLISION_CLEARANCE - 2;
+            const maxAx = Math.max(a1.x, a2.x) + COLLISION_CLEARANCE + 2;
+            const minAy = Math.min(a1.y, a2.y) - COLLISION_CLEARANCE - 2;
+            const maxAy = Math.max(a1.y, a2.y) + COLLISION_CLEARANCE + 2;
+            const maxBx = Math.max(b1.x, b2.x);
+            const minBx = Math.min(b1.x, b2.x);
+            const maxBy = Math.max(b1.y, b2.y);
+            const minBy = Math.min(b1.y, b2.y);
+
+            if (maxBx < minAx || minBx > maxAx || maxBy < minAy || minBy > maxAy) {
+              if (
+                maxBx >= minAx - DANGER_PROXIMITY &&
+                minBx <= maxAx + DANGER_PROXIMITY &&
+                maxBy >= minAy - DANGER_PROXIMITY &&
+                minBy <= maxAy + DANGER_PROXIMITY
+              ) {
+                const res = segmentToSegmentDistance(a1, a2, b1, b2);
+                if (res.dist < minClearance) minClearance = res.dist;
+              }
+              continue;
+            }
+
+            const res = segmentToSegmentDistance(a1, a2, b1, b2);
+            if (res.dist < minClearance) minClearance = res.dist;
+            if (res.dist <= COLLISION_CLEARANCE) {
+              return {
+                collision: { point: res.point, reason: 'crossed_path', hitStep: leg.step },
+                minClearance: res.dist
+              };
+            }
+          }
+        }
+
+        let arcBehind = 0;
+        let cutoffIdx = activeStroke.length - 1;
+        while (cutoffIdx > 0 && arcBehind < 30) {
+          arcBehind += dist(activeStroke[cutoffIdx], activeStroke[cutoffIdx - 1]);
+          cutoffIdx--;
+        }
+
+        for (let i = 1; i <= cutoffIdx; i++) {
+          const b1 = activeStroke[i - 1];
+          const b2 = activeStroke[i];
+          if (isInsideHub(b1, b2, anchor, anchorSafeR)) continue;
+          const res = segmentToSegmentDistance(a1, a2, b1, b2);
+          if (res.dist < minClearance) minClearance = res.dist;
+          if (res.dist <= COLLISION_CLEARANCE) {
+            return {
+              collision: { point: res.point, reason: 'self_intersect' },
+              minClearance: res.dist
+            };
+          }
+        }
+
+        return { collision: null, minClearance };
+      }
+
+      // ==========================================
+      // 2. AI SOLVER (A* CLEARANCE FIELD)
+      // ==========================================
+      const GRID_STEP = 14;
+      const COLS = Math.floor(BOARD_WIDTH / GRID_STEP) + 1;
+      const ROWS = Math.floor(BOARD_HEIGHT / GRID_STEP) + 1;
+      const DIRS = [
+        [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+        [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]
+      ];
+
+      function buildClearanceField(committedLegs, startAnchor, goalPoint, home, nodes, targetNodeId, isReturningHome) {
+        const field = new Float32Array(COLS * ROWS);
+        field.fill(999);
+        const wallBound = ARENA_WALL_INSET + ARENA_FOUL_PADDING + 2;
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const x = c * GRID_STEP;
+            const y = r * GRID_STEP;
+            const edgeDist = Math.min(x - wallBound, BOARD_WIDTH - wallBound - x, y - wallBound, BOARD_HEIGHT - wallBound - y);
+            field[r * COLS + c] = Math.max(0, edgeDist);
+          }
+        }
+
+        const startIsHome = dist(startAnchor, home) < 5;
+        const startSafeR = startIsHome ? home.radius : NODE_RADIUS;
+        const goalSafeR = dist(goalPoint, home) < 5 ? home.radius : NODE_RADIUS;
+
+        for (const node of nodes) {
+          if (dist(node, startAnchor) < 5) continue;
+          if (!isReturningHome && targetNodeId === node.id) continue;
+          const minC = Math.max(0, Math.floor((node.x - NODE_FOUL_RADIUS - 20) / GRID_STEP));
+          const maxC = Math.min(COLS - 1, Math.ceil((node.x + NODE_FOUL_RADIUS + 20) / GRID_STEP));
+          const minR = Math.max(0, Math.floor((node.y - NODE_FOUL_RADIUS - 20) / GRID_STEP));
+          const maxR = Math.min(ROWS - 1, Math.ceil((node.y + NODE_FOUL_RADIUS + 20) / GRID_STEP));
+          for (let r = minR; r <= maxR; r++) {
+            for (let c = minC; c <= maxC; c++) {
+              const d = Math.max(0, dist({ x: c * GRID_STEP, y: r * GRID_STEP }, node) - NODE_FOUL_RADIUS);
+              const idx = r * COLS + c;
+              if (d < field[idx]) field[idx] = d;
+            }
+          }
+        }
+
+        if (!isReturningHome && !startIsHome) {
+          const minC = Math.max(0, Math.floor((home.x - home.radius - 20) / GRID_STEP));
+          const maxC = Math.min(COLS - 1, Math.ceil((home.x + home.radius + 20) / GRID_STEP));
+          const minR = Math.max(0, Math.floor((home.y - home.radius - 20) / GRID_STEP));
+          const maxR = Math.min(ROWS - 1, Math.ceil((home.y + home.radius + 20) / GRID_STEP));
+          for (let r = minR; r <= maxR; r++) {
+            for (let c = minC; c <= maxC; c++) {
+              const d = Math.max(0, dist({ x: c * GRID_STEP, y: r * GRID_STEP }, home) - home.radius);
+              const idx = r * COLS + c;
+              if (d < field[idx]) field[idx] = d;
+            }
+          }
+        }
+
+        for (const leg of committedLegs) {
+          const pts = leg.points;
+          for (let i = 1; i < pts.length; i++) {
+            const p1 = pts[i - 1], p2 = pts[i];
+            if (dist(p1, startAnchor) <= startSafeR && dist(p2, startAnchor) <= startSafeR) continue;
+            if (dist(p1, goalPoint) <= goalSafeR && dist(p2, goalPoint) <= goalSafeR) continue;
+            const minC = Math.max(0, Math.floor((Math.min(p1.x, p2.x) - 44) / GRID_STEP));
+            const maxC = Math.min(COLS - 1, Math.ceil((Math.max(p1.x, p2.x) + 44) / GRID_STEP));
+            const minR = Math.max(0, Math.floor((Math.min(p1.y, p2.y) - 44) / GRID_STEP));
+            const maxR = Math.min(ROWS - 1, Math.ceil((Math.max(p1.y, p2.y) + 44) / GRID_STEP));
+            for (let r = minR; r <= maxR; r++) {
+              for (let c = minC; c <= maxC; c++) {
+                const gp = { x: c * GRID_STEP, y: r * GRID_STEP };
+                if (dist(gp, startAnchor) <= startSafeR - 2) continue;
+                if (dist(gp, goalPoint) <= goalSafeR - 2) continue;
+                const d = pointToSegmentDistance(gp, p1, p2).dist;
+                const idx = r * COLS + c;
+                if (d < field[idx]) field[idx] = d;
+              }
+            }
+          }
+        }
+        return field;
+      }
+
+      function findGridLeg(start, goal, field, minSafeClearance, committedLegs, home, nodes, targetNodeId, isReturningHome) {
+        const sc = Math.max(0, Math.min(COLS - 1, Math.round(start.x / GRID_STEP)));
+        const sr = Math.max(0, Math.min(ROWS - 1, Math.round(start.y / GRID_STEP)));
+        const gc = Math.max(0, Math.min(COLS - 1, Math.round(goal.x / GRID_STEP)));
+        const gr = Math.max(0, Math.min(ROWS - 1, Math.round(goal.y / GRID_STEP)));
+        const startIdx = sr * COLS + sc;
+        const goalIdx = gr * COLS + gc;
+
+        const gScore = new Float32Array(COLS * ROWS).fill(Infinity);
+        const fScore = new Float32Array(COLS * ROWS).fill(Infinity);
+        const cameFrom = new Int32Array(COLS * ROWS).fill(-1);
+        const closed = new Uint8Array(COLS * ROWS);
+
+        gScore[startIdx] = 0;
+        fScore[startIdx] = Math.hypot(gc - sc, gr - sr);
+        const heap = [startIdx];
+
+        const pushHeap = (node) => {
+          heap.push(node);
+          let idx = heap.length - 1;
+          while (idx > 0) {
+            const p = (idx - 1) >> 1;
+            if (fScore[heap[p]] <= fScore[heap[idx]]) break;
+            const tmp = heap[p]; heap[p] = heap[idx]; heap[idx] = tmp;
+            idx = p;
+          }
+        };
+
+        const popHeap = () => {
+          const top = heap[0];
+          const last = heap.pop();
+          if (heap.length > 0) {
+            heap[0] = last;
+            let idx = 0;
+            while (true) {
+              let small = idx;
+              const l = 2 * idx + 1, r = 2 * idx + 2;
+              if (l < heap.length && fScore[heap[l]] < fScore[heap[small]]) small = l;
+              if (r < heap.length && fScore[heap[r]] < fScore[heap[small]]) small = r;
+              if (small === idx) break;
+              const tmp = heap[idx]; heap[idx] = heap[small]; heap[small] = tmp;
+              idx = small;
+            }
+          }
+          return top;
+        };
+
+        while (heap.length > 0) {
+          const curr = popHeap();
+          if (curr === goalIdx) {
+            const path = [];
+            let minClearance = 999;
+            let trace = curr;
+            while (trace !== -1) {
+              const r = Math.floor(trace / COLS);
+              const c = trace % COLS;
+              if (trace !== startIdx && trace !== goalIdx) {
+                minClearance = Math.min(minClearance, field[trace]);
+              }
+              path.push({ x: c * GRID_STEP, y: r * GRID_STEP });
+              trace = cameFrom[trace];
+            }
+            path.reverse();
+            path[0] = start;
+            path[path.length - 1] = goal;
+            return { path, minClearance };
+          }
+          if (closed[curr]) continue;
+          closed[curr] = 1;
+
+          const cr = Math.floor(curr / COLS);
+          const cc = curr % COLS;
+          const currPt = curr === startIdx ? start : { x: cc * GRID_STEP, y: cr * GRID_STEP };
+
+          for (let d = 0; d < DIRS.length; d++) {
+            const nc = cc + DIRS[d][0];
+            const nr = cr + DIRS[d][1];
+            if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+            const nIdx = nr * COLS + nc;
+            if (closed[nIdx]) continue;
+
+            const clearance = field[nIdx];
+            if (nIdx !== goalIdx && curr !== startIdx && clearance < minSafeClearance) continue;
+
+            const nextPt = nIdx === goalIdx ? goal : { x: nc * GRID_STEP, y: nr * GRID_STEP };
+            if (clearance < 24 || field[curr] < 24 || curr === startIdx || nIdx === goalIdx) {
+              const edgeCheck = checkContinuousSegmentSafety(
+                currPt, nextPt, [], committedLegs, start, home, nodes, targetNodeId, isReturningHome
+              );
+              if (edgeCheck.collision) continue;
+            }
+
+            const penalty = clearance < 24 ? (24 - clearance) * 0.45 : 0;
+            const tentativeG = gScore[curr] + DIRS[d][2] + penalty;
+            if (tentativeG < gScore[nIdx]) {
+              cameFrom[nIdx] = curr;
+              gScore[nIdx] = tentativeG;
+              fScore[nIdx] = tentativeG + Math.hypot(gc - nc, gr - nr);
+              pushHeap(nIdx);
+            }
+          }
+        }
+        return null;
+      }
+
+      function validateAndSmoothPath(rawPath, committedLegs, startAnchor, targetPoint, home, nodes, targetNodeId, isReturningHome) {
+        const smoothed = [];
+        for (let i = 0; i < rawPath.length - 1; i++) {
+          const p0 = rawPath[i], p1 = rawPath[i + 1];
+          const steps = Math.max(1, Math.round(dist(p0, p1) / 7));
+          for (let s = 0; s < steps; s++) {
+            const t = s / steps;
+            smoothed.push({ x: p0.x + (p1.x - p0.x) * t, y: p0.y + (p1.y - p0.y) * t });
+          }
+        }
+        smoothed.push(targetPoint);
+
+        const verified = [smoothed[0]];
+        for (let i = 1; i < smoothed.length; i++) {
+          const safety = checkContinuousSegmentSafety(
+            smoothed[i - 1], smoothed[i], verified, committedLegs, startAnchor, home, nodes, targetNodeId, isReturningHome
+          );
+          if (safety.collision) return null;
+          verified.push(smoothed[i]);
+        }
+        return verified;
+      }
+
+      function solveAILeg(startAnchor, targetPoint, committedLegs, home, nodes, targetNodeId, isReturningHome, minClearance = COLLISION_CLEARANCE + 3) {
+        const field = buildClearanceField(committedLegs, startAnchor, targetPoint, home, nodes, targetNodeId, isReturningHome);
+        const attempts = minClearance > COLLISION_CLEARANCE + 1 ? [minClearance, COLLISION_CLEARANCE + 0.8] : [minClearance];
+        for (const clearance of attempts) {
+          const res = findGridLeg(startAnchor, targetPoint, field, clearance, committedLegs, home, nodes, targetNodeId, isReturningHome);
+          if (!res) continue;
+          const smoothed = validateAndSmoothPath(res.path, committedLegs, startAnchor, targetPoint, home, nodes, targetNodeId, isReturningHome);
+          if (smoothed) return { points: smoothed, minClearance: res.minClearance };
+        }
+        return null;
+      }
+
+      function chooseAINextNumber(nodes, currentAnchor, home, committedLegs, difficulty) {
+        const available = nodes.filter(n => !n.claimed);
+        if (available.length === 0) return -1;
+        if (available.length === 1) return available[0].id;
+
+        const scored = [];
+        for (const node of available) {
+          const leg = solveAILeg(currentAnchor, node, committedLegs, home, nodes, node.id, false, COLLISION_CLEARANCE + 2.5);
+          const directDist = dist(currentAnchor, node);
+          if (!leg) {
+            scored.push({ id: node.id, score: difficulty === 'casual' ? -9999 : 2500 + directDist });
+            continue;
+          }
+          let routeLen = 0;
+          for (let i = 1; i < leg.points.length; i++) routeLen += dist(leg.points[i - 1], leg.points[i]);
+          const detourRatio = routeLen / Math.max(1, directDist);
+          const crossAxis = Math.sign(node.x - home.x) !== Math.sign(currentAnchor.x - home.x) ? 180 : 0;
+          const tightnessBonus = Math.max(0, 40 - leg.minClearance) * 18;
+          const jitter = Math.random() * 65;
+
+          let score = 0;
+          if (difficulty === 'casual') {
+            score = -routeLen + leg.minClearance * 8 + jitter * 1.4;
+          } else if (difficulty === 'tactician') {
+            score = routeLen * 0.75 + detourRatio * 220 + crossAxis + jitter;
+          } else {
+            score = routeLen + detourRatio * 340 + crossAxis * 1.3 + tightnessBonus + jitter * 0.4;
+          }
+          scored.push({ id: node.id, score });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored[0].id;
+      }
+
+      // ==========================================
+      // 3. WEB AUDIO SYNTHESIZER (NO ASSETS NEEDED)
+      // ==========================================
+      const soundFX = {
+        enabled: true,
+        ctx: null,
+        getCtx() {
+          if (!this.enabled) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+        tone(freq, dur, type, vol, slideTo) {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol || 0.1, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        },
+        selectNode(step) { this.tone(440 + step * 26, 0.09, 'triangle', 0.09); },
+        startTrace() { this.tone(320, 0.06, 'sine', 0.06); },
+        captureNode(step) { this.tone(520 + step * 35, 0.14, 'sine', 0.12, 680 + step * 35); },
+        collision() {
+          this.tone(175, 0.24, 'sawtooth', 0.14, 75);
+          setTimeout(() => this.tone(110, 0.28, 'square', 0.09, 55), 40);
+        },
+        roundWon() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, idx) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.12), idx * 80));
+        }
+      };
+
+      // ==========================================
+      // 4. APPLICATION STATE & PERSISTENCE
+      // ==========================================
+      const STATS_KEY = 'smartpath_standalone_stats_v1';
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STATS_KEY);
+          if (raw) return { matches: 0, wins: 0, streak: 0, bestStreak: 0, ...JSON.parse(raw) };
+        } catch {}
+        return { matches: 0, wins: 0, streak: 0, bestStreak: 0 };
+      }
+
+      const prefs = {
+        mode: 'vs_ai',          // 'vs_ai' | 'pass_and_play'
+        humanRole: 'tracer',    // 'tracer' | 'caller'
+        difficulty: 'tactician',// 'casual' | 'tactician' | 'grandmaster'
+        handoff: true,
+        timedMode: false,
+        theme: 'studio',        // 'studio' | 'slate'
+        lineColor: '#2563EB'
+      };
+
+      let stats = loadStats();
+      let game = null;
+      let aiTimer = null;
+      let turnTimer = null;
+      let replayTimer = null;
+      let pendingFoulFinish = null;
+      let isDrawing = false;
+      let activePointerId = null;
+      let activePointerType = 'mouse';
+
+      function saveStats() {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+      }
+
+      function clearTimers() {
+        if (aiTimer) { clearTimeout(aiTimer); clearInterval(aiTimer); aiTimer = null; }
+        if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
+        if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+      }
+
+      // ==========================================
+      // 5. DOM REFERENCES
+      // ==========================================
+      const $ = (id) => document.getElementById(id);
+      const screens = {
+        home: $('screen-home'),
+        play: $('screen-play'),
+        result: $('screen-result')
+      };
+
+      function showScreen(name) {
+        Object.keys(screens).forEach(k => screens[k].classList.toggle('hidden', k !== name));
+        if (name === 'home') refreshHomeStats();
+      }
+
+      function refreshHomeStats() {
+        $('stat-matches').textContent = stats.matches;
+        $('stat-wins').textContent = stats.wins;
+        $('stat-streak').textContent = stats.bestStreak;
+      }
+
+      // Build Color Swatches
+      const swatchesEl = $('color-swatches');
+      LINE_COLORS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch' + (prefs.lineColor === opt.hex ? ' active' : '');
+        btn.innerHTML = `<span class="dot" style="background:${opt.hex}"></span><span>${opt.label}</span>`;
+        btn.onclick = () => {
+          prefs.lineColor = opt.hex;
+          Array.from(swatchesEl.children).forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+        };
+        swatchesEl.appendChild(btn);
+      });
+
+      // Home Controls Wiring
+      $('mode-vs-ai').onclick = () => {
+        prefs.mode = 'vs_ai';
+        $('mode-vs-ai').classList.add('active');
+        $('mode-pass').classList.remove('active');
+        $('panel-ai').classList.remove('hidden');
+        $('panel-pass').classList.add('hidden');
+      };
+      $('mode-pass').onclick = () => {
+        prefs.mode = 'pass_and_play';
+        $('mode-pass').classList.add('active');
+        $('mode-vs-ai').classList.remove('active');
+        $('panel-pass').classList.remove('hidden');
+        $('panel-ai').classList.add('hidden');
+      };
+
+      $('role-tracer').onclick = () => {
+        prefs.humanRole = 'tracer';
+        $('role-tracer').classList.add('active');
+        $('role-caller').classList.remove('active');
+      };
+      $('role-caller').onclick = () => {
+        prefs.humanRole = 'caller';
+        $('role-caller').classList.add('active');
+        $('role-tracer').classList.remove('active');
+      };
+
+      ['casual', 'tactician', 'grandmaster'].forEach(d => {
+        $('diff-' + d).onclick = () => {
+          prefs.difficulty = d;
+          ['casual', 'tactician', 'grandmaster'].forEach(x => {
+            $('diff-' + x).classList.toggle('active', x === d);
+          });
+        };
+      });
+
+      $('toggle-handoff').onclick = () => {
+        prefs.handoff = !prefs.handoff;
+        $('toggle-handoff').textContent = prefs.handoff ? 'On' : 'Off';
+        $('toggle-handoff').classList.toggle('on', prefs.handoff);
+      };
+
+      $('toggle-timer').onclick = () => {
+        prefs.timedMode = !prefs.timedMode;
+        $('toggle-timer').textContent = prefs.timedMode ? 'On' : 'Off';
+        $('toggle-timer').classList.toggle('on', prefs.timedMode);
+      };
+
+      $('toggle-theme').onclick = () => {
+        prefs.theme = prefs.theme === 'studio' ? 'slate' : 'studio';
+        $('toggle-theme').textContent = prefs.theme === 'studio' ? 'Light' : 'Dark';
+        $('toggle-theme').classList.toggle('on', prefs.theme === 'slate');
+      };
+
+      $('btn-toggle-sound-home').onclick = () => {
+        soundFX.enabled = !soundFX.enabled;
+        $('btn-toggle-sound-home').textContent = 'Sound: ' + (soundFX.enabled ? 'On' : 'Off');
+      };
+
+      $('btn-open-guide-home').onclick = () => $('guide-modal').classList.remove('hidden');
+      $('btn-open-guide-play').onclick = () => $('guide-modal').classList.remove('hidden');
+      $('btn-close-guide').onclick = () => $('guide-modal').classList.add('hidden');
+
+      // ==========================================
+      // 6. CANVAS RENDERING
+      // ==========================================
+      function drawBoard(canvas, state, replayProgress) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        if (canvas.width !== BOARD_WIDTH * dpr) {
+          canvas.width = BOARD_WIDTH * dpr;
+          canvas.height = BOARD_HEIGHT * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        const theme = THEMES[prefs.theme];
+        const allClaimed = state.nodes.every(n => n.claimed);
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+
+        // Grid
+        ctx.strokeStyle = theme.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 40; x < BOARD_WIDTH; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, BOARD_HEIGHT); }
+        for (let y = 40; y < BOARD_HEIGHT; y += 40) { ctx.moveTo(0, y); ctx.lineTo(BOARD_WIDTH, y); }
+        ctx.stroke();
+
+        // Outer Arena Wall
+        const tracingActive = (state.phase === 'TRACING' || state.phase === 'RETURN_HOME') && canHumanTrace();
+        ctx.strokeStyle = state.collision && state.collision.reason === 'hit_wall'
+          ? '#DC2626'
+          : tracingActive ? theme.wallActive : theme.wallStroke;
+        ctx.lineWidth = state.collision && state.collision.reason === 'hit_wall' ? 4 : 2.5;
+        ctx.strokeRect(ARENA_WALL_INSET, ARENA_WALL_INSET, BOARD_WIDTH - ARENA_WALL_INSET * 2, BOARD_HEIGHT - ARENA_WALL_INSET * 2);
+
+        function drawPolyline(pts, color, width, glow) {
+          if (pts.length < 2) return;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 10; }
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const xc = (pts[i].x + pts[i + 1].x) / 2;
+            const yc = (pts[i].y + pts[i + 1].y) / 2;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last.x, last.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Committed Legs or Replay
+        if (typeof replayProgress === 'number') {
+          const allPts = [];
+          state.committedLegs.forEach(l => l.points.forEach(p => allPts.push(p)));
+          const cutoff = Math.max(2, Math.floor(allPts.length * replayProgress));
+          drawPolyline(allPts.slice(0, cutoff), prefs.lineColor, LINE_STROKE_WIDTH, true);
+        } else {
+          state.committedLegs.forEach(l => drawPolyline(l.points, l.color, LINE_STROKE_WIDTH, false));
+        }
+
+        // Active Stroke
+        if (state.activeStroke.length > 1) {
+          drawPolyline(state.activeStroke, state.phase === 'COLLISION' ? '#DC2626' : prefs.lineColor, LINE_STROKE_WIDTH + 0.5, true);
+        }
+
+        // Dashed anchor guide when human is tracing
+        if (tracingActive && !state.handoffPending) {
+          ctx.save();
+          ctx.strokeStyle = prefs.lineColor;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          const r = dist(state.anchor, state.home) < 5 ? state.home.radius + 10 : NODE_RADIUS + 10;
+          ctx.arc(state.anchor.x, state.anchor.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Home Hub
+        const isHomeTarget = state.phase === 'RETURN_HOME';
+        const isHomeCallPrompt = state.phase === 'CALLING' && allClaimed;
+        ctx.save();
+        if (isHomeTarget || isHomeCallPrompt) {
+          ctx.beginPath();
+          ctx.arc(state.home.x, state.home.y, state.home.radius + 11, 0, Math.PI * 2);
+          ctx.fillStyle = isHomeTarget ? 'rgba(5,150,105,0.14)' : 'rgba(37,99,235,0.14)';
+          ctx.fill();
+          ctx.strokeStyle = isHomeTarget ? '#059669' : '#2563EB';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(state.home.x, state.home.y, state.home.radius, 0, Math.PI * 2);
+        ctx.fillStyle = isHomeTarget ? '#059669' : isHomeCallPrompt ? '#2563EB' : theme.homeBg;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = theme.homeStroke;
+        ctx.stroke();
+
+        // House glyph
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(state.home.x - 13, state.home.y - 1);
+        ctx.lineTo(state.home.x, state.home.y - 13);
+        ctx.lineTo(state.home.x + 13, state.home.y - 1);
+        ctx.stroke();
+        ctx.strokeRect(state.home.x - 9, state.home.y - 1, 18, 13);
+        ctx.fillRect(state.home.x - 3, state.home.y + 4, 6, 8);
+
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isHomeCallPrompt ? '#2563EB' : theme.isDark ? '#CBD5E1' : '#475569';
+        ctx.fillText(isHomeCallPrompt ? 'TAP HOME' : 'HOME', state.home.x, state.home.y + state.home.radius + 18);
+        ctx.restore();
+
+        // Number Nodes
+        for (const node of state.nodes) {
+          const isTarget = state.targetNodeId === node.id && state.phase === 'TRACING';
+          const isAnchor = !isTarget && dist(state.anchor, node) < 5 && (state.phase === 'CALLING' || state.phase === 'TRACING' || state.phase === 'RETURN_HOME');
+          ctx.save();
+          if (isTarget) {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, NODE_RADIUS + 9, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
+            ctx.fill();
+            ctx.strokeStyle = prefs.lineColor;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, NODE_RADIUS, 0, Math.PI * 2);
+          if (isTarget) {
+            ctx.fillStyle = prefs.lineColor;
+            ctx.strokeStyle = '#FFFFFF';
+          } else if (node.claimed) {
+            ctx.fillStyle = theme.claimedBg;
+            ctx.strokeStyle = theme.claimedBorder;
+          } else {
+            ctx.fillStyle = theme.nodeBg;
+            ctx.strokeStyle = isAnchor ? prefs.lineColor : theme.nodeBorder;
+          }
+          ctx.fill();
+          ctx.lineWidth = isAnchor ? 3 : 2;
+          ctx.stroke();
+
+          ctx.font = '700 20px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = isTarget ? '#FFFFFF' : node.claimed ? theme.claimedText : theme.nodeText;
+          ctx.fillText(String(node.id), node.x, node.y + 1);
+
+          if (node.claimed && !isTarget) {
+            ctx.beginPath();
+            ctx.arc(node.x + NODE_RADIUS - 5, node.y - NODE_RADIUS + 5, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#059669';
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(node.x + NODE_RADIUS - 8, node.y - NODE_RADIUS + 5);
+            ctx.lineTo(node.x + NODE_RADIUS - 5.5, node.y - NODE_RADIUS + 7.5);
+            ctx.lineTo(node.x + NODE_RADIUS - 2, node.y - NODE_RADIUS + 2.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Collision Marker
+        if (state.collision) {
+          const { x, y } = state.collision.point;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = '#DC2626';
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x - 5.5, y - 5.5); ctx.lineTo(x + 5.5, y + 5.5);
+          ctx.moveTo(x + 5.5, y - 5.5); ctx.lineTo(x - 5.5, y + 5.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ==========================================
+      // 7. GAMEPLAY CONTROLLER
+      // ==========================================
+      function canHumanCall() {
+        return game && game.phase === 'CALLING' && (prefs.mode === 'pass_and_play' || prefs.humanRole === 'caller');
+      }
+
+      function canHumanTrace() {
+        return game && !game.handoffPending && !pendingFoulFinish &&
+          (game.phase === 'TRACING' || game.phase === 'RETURN_HOME') &&
+          (prefs.mode === 'pass_and_play' || prefs.humanRole === 'tracer');
+      }
+
+      function getFoulDescriptor(col) {
+        if (!col) return { typeLabel: 'Path Intersection Foul', detail: 'The drawn path crossed an earlier segment.' };
+        if (col.reason === 'hit_wall') return { typeLabel: 'Arena Wall Foul', detail: 'The drawn line touched the outer arena boundary wall.' };
+        if (col.reason === 'hit_unintended_node') {
+          if (col.hitNodeId === 0) return { typeLabel: 'Intermediate Node Foul', detail: 'Crossed through Home before the final return turn.' };
+          return {
+            typeLabel: 'Intermediate Node Foul',
+            detail: col.hitNodeId ? `Touched unintended number node #${col.hitNodeId}.` : 'Touched an unintended number node.'
+          };
+        }
+        if (col.reason === 'self_intersect') return { typeLabel: 'Self-Intersection Foul', detail: 'The drawn stroke looped back and touched itself.' };
+        return {
+          typeLabel: 'Path Intersection Foul',
+          detail: col.hitStep ? `Crossed previously drawn path segment (step ${col.hitStep}).` : 'The drawn path crossed an earlier segment.'
+        };
+      }
+
+      function updatePlayUI() {
+        if (!game) return;
+        const claimedCount = game.nodes.filter(n => n.claimed).length;
+        const allClaimed = claimedCount === game.nodes.length;
+        $('play-progress').textContent = `${claimedCount}/9`;
+        $('play-board-frame').classList.toggle('dark', prefs.theme === 'slate');
+        $('result-board-frame').classList.toggle('dark', prefs.theme === 'slate');
+
+        const banner = $('turn-banner');
+        banner.classList.remove('foul', 'won');
+        const badge = $('target-badge');
+        badge.classList.add('hidden');
+
+        let title = '', sub = '';
+        if (game.phase === 'CALLING') {
+          if (allClaimed) {
+            if (canHumanCall()) {
+              title = 'Final Call · Tap HOME';
+              sub = 'All numbers connected! Tap HOME to start the return leg.';
+            } else {
+              title = 'AI Caller is tapping Home...';
+              sub = 'Prepare to trace back to Home.';
+            }
+          } else if (canHumanCall()) {
+            title = 'Player 1 Turn · Tap a Number';
+            sub = `Select an open number (${9 - claimedCount} left).`;
+          } else {
+            title = 'AI Caller is choosing a number...';
+            sub = 'Watch the highlighted target node.';
+          }
+        } else if (game.phase === 'TRACING') {
+          badge.classList.remove('hidden');
+          badge.textContent = String(game.targetNodeId);
+          badge.style.background = prefs.lineColor;
+          if (canHumanTrace() || (prefs.mode === 'pass_and_play' && game.handoffPending)) {
+            title = `Player 2 · Drag to #${game.targetNodeId}`;
+            sub = `Start inside ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel} and hold to #${game.targetNodeId}.`;
+          } else {
+            title = `AI Tracer drawing to #${game.targetNodeId}...`;
+            sub = 'Any crossed line, wrong node, or wall touch is a foul.';
+          }
+        } else if (game.phase === 'RETURN_HOME') {
+          title = canHumanTrace() ? 'Final Step · Return to Home' : 'AI returning to Home...';
+          sub = 'Trace cleanly back to Home without fouling.';
+        } else if (game.phase === 'COLLISION') {
+          banner.classList.add('foul');
+          const desc = getFoulDescriptor(game.collision);
+          title = `${desc.typeLabel} · Player 1 Wins`;
+          sub = desc.detail;
+        } else if (game.phase === 'TRACER_WON') {
+          banner.classList.add('won');
+          title = 'Returned Home Cleanly · Player 2 Wins';
+          sub = 'All 9 numbers connected without a foul.';
+        }
+
+        $('banner-title').textContent = title;
+        $('banner-sub').textContent = game.statusNote || sub;
+
+        const p1 = prefs.mode === 'vs_ai' ? (prefs.humanRole === 'caller' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 1';
+        const p2 = prefs.mode === 'vs_ai' ? (prefs.humanRole === 'tracer' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 2';
+        $('footer-players').textContent = `P1: ${p1} · P2: ${p2}`;
+        $('footer-seq').textContent = game.committedLegs.length
+          ? 'Home → ' + game.committedLegs.map(l => l.toLabel).join(' → ')
+          : 'Home';
+
+        $('handoff-overlay').classList.toggle('hidden', !game.handoffPending);
+        if (game.handoffPending) {
+          $('handoff-title').textContent = game.phase === 'RETURN_HOME' ? 'Target: Return HOME' : `Target: Node #${game.targetNodeId}`;
+          $('handoff-desc').textContent = `Hand the device to Player 2. Tap below to drag from ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel}.`;
+        }
+
+        drawBoard($('play-canvas'), game, null);
+      }
+
+      function startTurnTimer() {
+        if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
+        const badge = $('play-timer');
+        if (!prefs.timedMode || !game || game.handoffPending || pendingFoulFinish ||
+            (game.phase !== 'CALLING' && game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
+          badge.classList.add('hidden');
+          return;
+        }
+        badge.classList.remove('hidden');
+        game.secondsLeft = 20;
+        badge.textContent = '20s';
+        badge.classList.remove('urgent');
+
+        turnTimer = setInterval(() => {
+          if (!game || game.handoffPending || pendingFoulFinish) return;
+          game.secondsLeft -= 1;
+          badge.textContent = `${game.secondsLeft}s`;
+          badge.classList.toggle('urgent', game.secondsLeft <= 5);
+          if (game.secondsLeft <= 0) {
+            clearInterval(turnTimer);
+            turnTimer = null;
+            if (game.phase === 'CALLING' && canHumanCall()) {
+              const open = game.nodes.filter(n => !n.claimed);
+              if (open.length > 0) selectNode(open[0].id);
+              else selectHome();
+            } else if ((game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && canHumanTrace()) {
+              soundFX.collision();
+              triggerFoul({ point: game.anchor, reason: 'crossed_path' });
+            }
+          }
+        }, 1000);
+      }
+
+      function startNewMatch() {
+        clearTimers();
+        pendingFoulFinish = null;
+        isDrawing = false;
+        activePointerId = null;
+        $('foul-modal').classList.add('hidden');
+
+        const board = createBoard();
+        game = {
+          home: board.home,
+          nodes: board.nodes,
+          phase: 'CALLING',
+          step: 1,
+          targetNodeId: null,
+          anchor: { x: board.home.x, y: board.home.y },
+          anchorLabel: 'Home',
+          committedLegs: [],
+          activeStroke: [],
+          collision: null,
+          statusNote: '',
+          handoffPending: false,
+          secondsLeft: 20,
+          startTime: Date.now()
+        };
+
+        showScreen('play');
+        updatePlayUI();
+        startTurnTimer();
+        scheduleAITurnIfNeeded();
+      }
+
+      function finishMatch(winner) {
+        clearTimers();
+        const connected = game.nodes.filter(n => n.claimed).length;
+        const totalLen = Math.round(game.committedLegs.reduce((s, l) => s + computePolylineLength(l.points), 0));
+        const durationSec = Math.max(1, Math.round((Date.now() - game.startTime) / 1000));
+
+        if (prefs.mode === 'vs_ai') {
+          stats.matches += 1;
+          if (winner === prefs.humanRole) {
+            stats.wins += 1;
+            stats.streak += 1;
+            if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+          } else {
+            stats.streak = 0;
+          }
+          saveStats();
+        }
+
+        $('result-mode-label').textContent = prefs.mode === 'vs_ai' ? `Player vs. AI (${prefs.difficulty})` : 'Local Pass & Play';
+        $('result-headline').textContent = winner === 'tracer' ? 'Player 2 Wins · Clean Return' : 'Player 1 Wins · Foul Committed';
+        if (prefs.mode === 'vs_ai') {
+          $('result-sub').textContent = winner === prefs.humanRole ? 'Great match! You won this round.' : 'The AI won this round. Try another strategy!';
+        } else {
+          $('result-sub').textContent = 'Swap roles next round to test both sides.';
+        }
+
+        $('res-connected').textContent = `${connected}/9`;
+        $('res-length').textContent = `${totalLen}px`;
+        $('res-duration').textContent = `${durationSec}s`;
+
+        showScreen('result');
+        drawBoard($('result-canvas'), game, null);
+      }
+
+      function triggerFoul(col) {
+        if (!game || game.phase === 'COLLISION' || game.phase === 'TRACER_WON') return;
+        clearTimers();
+        isDrawing = false;
+        activePointerId = null;
+        game.collision = col;
+        game.phase = 'COLLISION';
+        soundFX.collision();
+        updatePlayUI();
+
+        const desc = getFoulDescriptor(col);
+        const offender = prefs.mode === 'vs_ai'
+          ? (prefs.humanRole === 'caller' ? `SmartPath AI (${prefs.difficulty})` : 'You (Path Tracer)')
+          : 'Player 2 (Path Tracer)';
+
+        $('foul-title').textContent = desc.typeLabel;
+        $('foul-desc').textContent = desc.detail;
+        $('foul-offender').innerHTML = `${offender} committed a foul. <strong>Player 1 (Caller) wins.</strong>`;
+        pendingFoulFinish = () => finishMatch('caller');
+        $('foul-modal').classList.remove('hidden');
+      }
+
+      function selectNode(nodeId) {
+        if (!game || game.phase !== 'CALLING') return;
+        const node = game.nodes.find(n => n.id === nodeId && !n.claimed);
+        if (!node) return;
+        soundFX.selectNode(game.step);
+        game.targetNodeId = node.id;
+        game.activeStroke = [];
+        game.statusNote = '';
+        game.phase = 'TRACING';
+        if (prefs.mode === 'pass_and_play' && prefs.handoff) game.handoffPending = true;
+        updatePlayUI();
+        startTurnTimer();
+        scheduleAITurnIfNeeded();
+      }
+
+      function selectHome() {
+        if (!game || game.phase !== 'CALLING' || !game.nodes.every(n => n.claimed)) return;
+        soundFX.selectNode(game.step);
+        game.targetNodeId = null;
+        game.activeStroke = [];
+        game.statusNote = '';
+        game.phase = 'RETURN_HOME';
+        if (prefs.mode === 'pass_and_play' && prefs.handoff) game.handoffPending = true;
+        updatePlayUI();
+        startTurnTimer();
+        scheduleAITurnIfNeeded();
+      }
+
+      function completeLeg(finalPts) {
+        const targetNode = game.nodes.find(n => n.id === game.targetNodeId);
+        if (!targetNode) return;
+        soundFX.captureNode(game.step);
+        game.committedLegs.push({
+          id: `leg-${game.step}`,
+          step: game.step,
+          fromLabel: game.anchorLabel,
+          toLabel: String(targetNode.id),
+          points: finalPts,
+          color: prefs.lineColor
+        });
+        targetNode.claimed = true;
+        game.anchor = { x: targetNode.x, y: targetNode.y };
+        game.anchorLabel = String(targetNode.id);
+        game.targetNodeId = null;
+        game.activeStroke = [];
+        game.step += 1;
+        game.phase = 'CALLING';
+        updatePlayUI();
+        startTurnTimer();
+        scheduleAITurnIfNeeded();
+      }
+
+      function completeReturnHome(finalPts) {
+        soundFX.roundWon();
+        game.committedLegs.push({
+          id: 'leg-home',
+          step: game.step,
+          fromLabel: game.anchorLabel,
+          toLabel: 'Home',
+          points: finalPts,
+          color: prefs.lineColor
+        });
+        game.activeStroke = [];
+        game.phase = 'TRACER_WON';
+        updatePlayUI();
+        clearTimers();
+        setTimeout(() => finishMatch('tracer'), 850);
+      }
+
+      function scheduleAITurnIfNeeded() {
+        if (prefs.mode !== 'vs_ai' || !game) return;
+        if (aiTimer) { clearTimeout(aiTimer); clearInterval(aiTimer); aiTimer = null; }
+
+        // AI Caller
+        if (prefs.humanRole === 'tracer' && game.phase === 'CALLING') {
+          aiTimer = setTimeout(() => {
+            if (!game || game.phase !== 'CALLING') return;
+            if (game.nodes.every(n => n.claimed)) {
+              selectHome();
+            } else {
+              const nextId = chooseAINextNumber(game.nodes, game.anchor, game.home, game.committedLegs, prefs.difficulty);
+              if (nextId !== -1) selectNode(nextId);
+            }
+          }, 520);
+          return;
+        }
+
+        // AI Tracer (with live segment-by-segment foul enforcement!)
+        if (prefs.humanRole === 'caller' && (game.phase === 'TRACING' || game.phase === 'RETURN_HOME')) {
+          const isReturning = game.phase === 'RETURN_HOME';
+          const targetPt = isReturning ? game.home : game.nodes.find(n => n.id === game.targetNodeId);
+          if (!targetPt) return;
+
+          const solved = solveAILeg(
+            game.anchor, targetPt, game.committedLegs, game.home, game.nodes,
+            isReturning ? null : game.targetNodeId, isReturning
+          );
+
+          soundFX.startTrace();
+
+          if (solved && solved.points.length >= 2) {
+            const pts = solved.points;
+            const drawn = [pts[0]];
+            let idx = 1;
+            const intervalMs = Math.max(16, Math.min(34, Math.floor(850 / pts.length)));
+
+            aiTimer = setInterval(() => {
+              if (!game || (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
+                clearInterval(aiTimer); aiTimer = null; return;
+              }
+              const prevPt = drawn[drawn.length - 1];
+              const nextPt = pts[idx];
+              const safety = checkContinuousSegmentSafety(
+                prevPt, nextPt, drawn, game.committedLegs, game.anchor, game.home,
+                game.nodes, isReturning ? null : game.targetNodeId, isReturning
+              );
+              drawn.push(nextPt);
+              game.activeStroke = drawn.slice();
+
+              if (safety.collision) {
+                clearInterval(aiTimer); aiTimer = null;
+                triggerFoul(safety.collision);
+                return;
+              }
+              updatePlayUI();
+              idx += 1;
+              if (idx >= pts.length) {
+                clearInterval(aiTimer); aiTimer = null;
+                if (isReturning) completeReturnHome(drawn);
+                else completeLeg(drawn);
+              }
+            }, intervalMs);
+          } else {
+            // Trapped AI attempts straight line until hitting line/node/wall foul
+            const steps = Math.max(24, Math.ceil(dist(game.anchor, targetPt) / 10));
+            const startPt = { x: game.anchor.x, y: game.anchor.y };
+            const probe = [startPt];
+            let stepIdx = 0;
+
+            aiTimer = setInterval(() => {
+              if (!game || (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
+                clearInterval(aiTimer); aiTimer = null; return;
+              }
+              stepIdx += 1;
+              const t = stepIdx / steps;
+              const nextPt = {
+                x: startPt.x + (targetPt.x - startPt.x) * t,
+                y: startPt.y + (targetPt.y - startPt.y) * t
+              };
+              const safety = checkContinuousSegmentSafety(
+                probe[probe.length - 1], nextPt, probe, game.committedLegs, game.anchor, game.home,
+                game.nodes, isReturning ? null : game.targetNodeId, isReturning
+              );
+              probe.push(nextPt);
+              game.activeStroke = probe.slice();
+              updatePlayUI();
+
+              if (safety.collision || stepIdx >= steps) {
+                clearInterval(aiTimer); aiTimer = null;
+                triggerFoul(safety.collision || { point: nextPt, reason: 'crossed_path' });
+              }
+            }, 26);
+          }
+        }
+      }
+
+      // ==========================================
+      // 8. CANVAS POINTER / TOUCH INPUT HANDLERS
+      // ==========================================
+      const playCanvas = $('play-canvas');
+
+      function toBoardCoords(clientX, clientY, applyTouchOffset) {
+        const rect = playCanvas.getBoundingClientRect();
+        const scaleX = BOARD_WIDTH / rect.width;
+        const scaleY = BOARD_HEIGHT / rect.height;
+        const rawY = (clientY - rect.top) * scaleY;
+        return clampToBoard({
+          x: (clientX - rect.left) * scaleX,
+          y: applyTouchOffset ? rawY - TOUCH_FINGER_OFFSET_Y : rawY
+        });
+      }
+
+      playCanvas.addEventListener('pointerdown', (e) => {
+        if (!game) return;
+        e.preventDefault();
+        const rawPt = toBoardCoords(e.clientX, e.clientY, false);
+
+        if (game.phase === 'CALLING' && canHumanCall()) {
+          if (game.nodes.every(n => n.claimed)) {
+            if (dist(rawPt, game.home) <= game.home.radius + 22) selectHome();
+            return;
+          }
+          for (const node of game.nodes) {
+            if (!node.claimed && dist(rawPt, node) <= NODE_RADIUS + 16) {
+              selectNode(node.id);
+              return;
+            }
+          }
+          return;
+        }
+
+        if ((game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && canHumanTrace()) {
+          const isTouch = e.pointerType === 'touch';
+          const offsetPt = isTouch ? toBoardCoords(e.clientX, e.clientY, true) : rawPt;
+          const anchorRadius = dist(game.anchor, game.home) < 5 ? game.home.radius + 26 : NODE_RADIUS + 26;
+
+          if (dist(rawPt, game.anchor) <= anchorRadius || (isTouch && dist(offsetPt, game.anchor) <= anchorRadius)) {
+            isDrawing = true;
+            activePointerId = e.pointerId;
+            activePointerType = e.pointerType;
+            playCanvas.setPointerCapture(e.pointerId);
+            game.activeStroke = [{ x: game.anchor.x, y: game.anchor.y }];
+            game.statusNote = '';
+            soundFX.startTrace();
+            updatePlayUI();
+            if (!isTouch) handleTracePoint(rawPt);
+          }
+        }
+      });
+
+      function handleTracePoint(pt) {
+        if (!game || !isDrawing) return;
+        const pts = game.activeStroke;
+        if (pts.length === 0) return;
+        const prevPt = pts[pts.length - 1];
+        if (dist(prevPt, pt) < 3.5) return;
+
+        const isReturning = game.phase === 'RETURN_HOME';
+        const safety = checkContinuousSegmentSafety(
+          prevPt, pt, pts, game.committedLegs, game.anchor, game.home,
+          game.nodes, isReturning ? null : game.targetNodeId, isReturning
+        );
+
+        pts.push(pt);
+        if (safety.collision) {
+          triggerFoul(safety.collision);
+          return;
+        }
+
+        if (game.phase === 'TRACING' && game.targetNodeId !== null) {
+          const targetNode = game.nodes.find(n => n.id === game.targetNodeId);
+          if (targetNode && dist(pt, targetNode) <= NODE_RADIUS + 4) {
+            isDrawing = false;
+            activePointerId = null;
+            completeLeg([...pts, { x: targetNode.x, y: targetNode.y }]);
+            return;
+          }
+        }
+
+        if (game.phase === 'RETURN_HOME' && dist(pt, game.home) <= game.home.radius + 4) {
+          isDrawing = false;
+          activePointerId = null;
+          completeReturnHome([...pts, { x: game.home.x, y: game.home.y }]);
+          return;
+        }
+
+        updatePlayUI();
+      }
+
+      playCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing || activePointerId !== e.pointerId) return;
+        e.preventDefault();
+        const isTouch = activePointerType === 'touch' || e.pointerType === 'touch';
+        handleTracePoint(toBoardCoords(e.clientX, e.clientY, isTouch));
+      });
+
+      function handlePointerEnd(e) {
+        if (!isDrawing || activePointerId !== e.pointerId) return;
+        isDrawing = false;
+        activePointerId = null;
+        try { playCanvas.releasePointerCapture(e.pointerId); } catch {}
+        if (game && (game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && game.activeStroke.length > 0) {
+          game.activeStroke = [];
+          game.statusNote = game.phase === 'RETURN_HOME'
+            ? 'Keep holding until you reach Home.'
+            : `Keep holding until you reach #${game.targetNodeId}.`;
+          updatePlayUI();
+        }
+      }
+
+      playCanvas.addEventListener('pointerup', handlePointerEnd);
+      playCanvas.addEventListener('pointercancel', handlePointerEnd);
+
+      // ==========================================
+      // 9. BUTTONS & MODALS
+      // ==========================================
+      $('btn-start-match').onclick = startNewMatch;
+      $('btn-restart-play').onclick = startNewMatch;
+      $('btn-play-again').onclick = startNewMatch;
+
+      $('btn-exit-play').onclick = () => {
+        clearTimers();
+        showScreen('home');
+      };
+      $('btn-result-home').onclick = () => {
+        clearTimers();
+        showScreen('home');
+      };
+      $('btn-change-mode').onclick = () => {
+        clearTimers();
+        showScreen('home');
+      };
+
+      $('btn-handoff-ready').onclick = () => {
+        if (!game) return;
+        game.handoffPending = false;
+        updatePlayUI();
+        startTurnTimer();
+      };
+
+      $('btn-foul-ok').onclick = () => {
+        $('foul-modal').classList.add('hidden');
+        const next = pendingFoulFinish;
+        pendingFoulFinish = null;
+        if (next) next();
+      };
+
+      $('btn-watch-replay').onclick = () => {
+        if (!game) return;
+        if (replayTimer) clearInterval(replayTimer);
+        let prog = 0.02;
+        const canvas = $('result-canvas');
+        drawBoard(canvas, game, prog);
+        replayTimer = setInterval(() => {
+          prog = Math.min(1, prog + 0.025);
+          drawBoard(canvas, game, prog);
+          if (prog >= 1) {
+            clearInterval(replayTimer);
+            replayTimer = null;
+            drawBoard(canvas, game, null);
+          }
+        }, 30);
+      };
+
+      refreshHomeStats();
+    })();
+  </script>
+</body>
+</html>
