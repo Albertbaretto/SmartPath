@@ -1,43 +1,45 @@
 <!doctype html>
 <html lang="en">
 <head>
-  
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TDHH3ZZF"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-  
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="data:," />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#FAF9F7" />
-  <title>SmartPath V20 — Strategic Path-Tracing Game</title>
+  <meta name="theme-color" content="#F7F8FC" />
+  <title>SmartPath V23 — Strategic Path-Tracing Game</title>
   <style>
     :root {
-      --bg: #FAF9F7;
+      --bg: #F7F8FC;
       --surface: #FFFFFF;
       --well: #F3F1ED;
       --well-hover: #EAE6E0;
-      --ink: #18181B;
+      --ink: #17233F;
       --body: #52525B;
-      --muted: #71717A;
+      --muted: #5B657D;
       --border: #EAE7E2;
       --divider: #F1EFEA;
-      --accent: #2563EB;
-      --accent-dark: #1D4ED8;
-      --accent-soft: #EFF6FF;
+      --accent: #1D4ED8;
+      --accent-dark: #1E40AF;
+      --accent-soft: #EAF0FE;
+      --hero-2: #D7263D;
+      --primary: #C81E33;
+      --primary-hover: #A8162A;
+      --primary-text: #FFFFFF;
+      --pill-bg: #1D4ED8;
+      --pill-text: #FFFFFF;
+      --topbar-bg: rgba(247, 248, 252, 0.92);
       --danger: #DC2626;
+      --danger-text: #B91C1C;
       --danger-soft: #FEF2F2;
       --success: #059669;
       --success-soft: #ECFDF5;
       --shadow-card: 0 1px 3px rgba(24, 24, 27, 0.03), 0 8px 24px rgba(24, 24, 27, 0.025);
       --shadow-seg: 0 1px 3px rgba(24, 24, 27, 0.07), 0 1px 2px rgba(24, 24, 27, 0.04);
       --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -46,6 +48,11 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
+    }
+
+    html {
+      /* Keep scrolled-to controls clear of the fixed Start Match dock. */
+      scroll-padding-bottom: calc(112px + var(--safe-bottom));
     }
 
     html, body {
@@ -83,7 +90,78 @@
       }
     }
 
+
+    /* Hero colour themes — follows the selected hero voice.
+       Board canvas keeps its own light/dark preference for readability;
+       hero colours drive chrome, accents, buttons and trace ink. */
+    body[data-hero="spiderman"] {
+      --bg:#F7F8FC; --surface:#FFFFFF; --well:#EEF1F8; --well-hover:#E2E8F5;
+      --ink:#17233F; --body:#45506B; --muted:#5B657D; --danger-text:#B91C1C; --border:#DFE4F0; --divider:#EDF0F7;
+      --accent:#1D4ED8; --accent-dark:#1E40AF; --accent-soft:#EAF0FE; --hero-2:#D7263D;
+      --primary:#C81E33; --primary-hover:#A8162A; --primary-text:#FFFFFF;
+      --pill-bg:#1D4ED8; --pill-text:#FFFFFF; --topbar-bg:rgba(247,248,252,0.92);
+    }
+    body[data-hero="ironman"] {
+      --bg:#171310; --surface:#241C15; --well:#2E241A; --well-hover:#3A2D20;
+      --ink:#F7EBD4; --body:#DCC9A6; --muted:#B39B74; --danger-text:#FCA5A5; --border:#423322; --divider:#332818;
+      --accent:#E3B341; --accent-dark:#C9972E; --accent-soft:#3A2C14; --hero-2:#C1272D;
+      --primary:#C1272D; --primary-hover:#A31F24; --primary-text:#FFF6E3;
+      --pill-bg:#E3B341; --pill-text:#2A1D08; --topbar-bg:rgba(23,19,16,0.92);
+    }
+    body[data-hero="thor"] {
+      --bg:#EDF1F5; --surface:#FFFFFF; --well:#E3EAF0; --well-hover:#D3DEE8;
+      --ink:#21303E; --body:#45596B; --muted:#4E6579; --danger-text:#B91C1C; --border:#D5DEE7; --divider:#E6EDF3;
+      --accent:#2F5D7C; --accent-dark:#244A64; --accent-soft:#E4EEF5; --hero-2:#B02A30;
+      --primary:#2F5D7C; --primary-hover:#244A64; --primary-text:#FFFFFF;
+      --pill-bg:#D9A91F; --pill-text:#2A2003; --topbar-bg:rgba(237,241,245,0.92);
+    }
+    body[data-hero="superman"] {
+      --bg:#F4F8FF; --surface:#FFFFFF; --well:#E9F0FD; --well-hover:#D9E6FC;
+      --ink:#16294D; --body:#3E5178; --muted:#54678C; --danger-text:#B91C1C; --border:#DCE6F7; --divider:#EAF0FB;
+      --accent:#1E4FD8; --accent-dark:#173FAE; --accent-soft:#E7EEFE; --hero-2:#D7263D;
+      --primary:#1E4FD8; --primary-hover:#173FAE; --primary-text:#FFFFFF;
+      --pill-bg:#F2C230; --pill-text:#3A2B00; --topbar-bg:rgba(244,248,255,0.92);
+    }
+    body[data-hero="batman"] {
+      --bg:#0F0F11; --surface:#1B1B1F; --well:#242429; --well-hover:#2E2E35;
+      --ink:#F2F1EA; --body:#C9C8BE; --muted:#9C9B91; --danger-text:#FCA5A5; --border:#33333B; --divider:#26262D;
+      --accent:#D9B93A; --accent-dark:#B99B26; --accent-soft:#33300F; --hero-2:#6E6E78;
+      --primary:#D9B93A; --primary-hover:#C4A62E; --primary-text:#191803;
+      --pill-bg:#D9B93A; --pill-text:#191803; --topbar-bg:rgba(15,15,17,0.94);
+    }
+    body[data-hero="hulk"] {
+      --bg:#0F1710; --surface:#1A261C; --well:#233325; --well-hover:#2C4230;
+      --ink:#EDF6EC; --body:#C4DCC2; --muted:#93B291; --danger-text:#FCA5A5; --border:#2F4A33; --divider:#243829;
+      --accent:#66BB6A; --accent-dark:#43A047; --accent-soft:#1E3823; --hero-2:#9B6DD6;
+      --primary:#2E7D32; --primary-hover:#256A29; --primary-text:#F2FFF2;
+      --pill-bg:#7B4FB3; --pill-text:#FFFFFF; --topbar-bg:rgba(15,23,16,0.94);
+    }
+    .logo-bg { fill: var(--primary); }
+    .logo-line { stroke: var(--accent); }
+    .logo-dot { fill: #FFFFFF; }
+    .logo-dot2 { fill: var(--hero-2); }
+    .hero-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .hero-swatch { display:flex; gap:4px; margin-top:7px; }
+    .hero-swatch span { width:16px; height:8px; border-radius:999px; border:1px solid rgba(0,0,0,0.14); }
+
     .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .voice-feedback {
+      margin: 9px 0 0; padding: 9px 12px; border-radius: 12px;
+      background: var(--well); border: 1px solid var(--border);
+      color: var(--body); font-size: 12.5px; line-height: 1.4;
+    }
+    .concede-btn {
+      min-height: 44px; padding: 0 16px; border-radius: 12px; flex-shrink: 0;
+      background: var(--primary); color: var(--primary-text);
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(24, 24, 27, 0.14);
+    }
+    .concede-btn:hover { background: var(--primary-hover); }
+    .concede-btn:active { transform: scale(0.985); background: var(--primary-hover); }
     .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
 
     /* App Shell */
@@ -106,11 +184,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(250, 249, 247, 0.92);
+      background: var(--topbar-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      height: 52px;
+      height: 56px;
       padding: 0 14px;
       display: flex;
       align-items: center;
@@ -133,12 +211,12 @@
     .version-pill {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 999px;
-      background: var(--well);
-      color: var(--muted);
+      background: var(--pill-bg);
+      color: var(--pill-text);
       letter-spacing: 0;
     }
 
@@ -150,9 +228,9 @@
     }
 
     .icon-btn {
-      min-width: 40px;
-      min-height: 38px;
-      padding: 0 12px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -183,7 +261,9 @@
     }
 
     #screen-home .container {
-      padding-bottom: calc(92px + var(--safe-bottom));
+      /* Dock is ~72px + safe area; 112px leaves clear scroll room so the
+         fixed Start Match bar never covers Preferences controls. */
+      padding-bottom: calc(112px + var(--safe-bottom));
     }
 
     .card {
@@ -236,7 +316,7 @@
     }
 
     .stat-label {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
       font-weight: 500;
     }
@@ -271,7 +351,7 @@
     .seg-3 { grid-template-columns: repeat(3, 1fr); }
 
     .seg-btn {
-      min-height: 40px;
+      min-height: 44px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -310,13 +390,13 @@
     }
 
     .choice-card:hover:not(.active) {
-      border-color: #D6D3CD;
-      background: #FCFBF9;
+      border-color: var(--muted);
+      background: var(--well);
     }
 
     .choice-card.active {
       border-color: var(--accent);
-      background: #F5F8FF;
+      background: var(--accent-soft);
       box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.08);
     }
 
@@ -344,8 +424,8 @@
       min-height: 50px;
       padding: 12px 20px;
       border-radius: 14px;
-      background: var(--ink);
-      color: #FFFFFF;
+      background: var(--primary);
+      color: var(--primary-text);
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.01em;
@@ -356,8 +436,8 @@
       box-shadow: 0 2px 8px rgba(24, 24, 27, 0.12);
     }
 
-    .btn-primary:hover { background: #27272A; }
-    .btn-primary:active { transform: scale(0.985); background: #27272A; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.985); background: var(--primary-hover); }
 
     .btn-secondary {
       width: 100%;
@@ -376,7 +456,8 @@
       box-shadow: 0 1px 2px rgba(24, 24, 27, 0.025);
     }
 
-    .btn-secondary:hover { background: #FCFBF9; border-color: #DCD7CF; }
+    .btn-secondary:hover { background: var(--well); border-color: #DCD7CF; }
+    .btn-secondary:disabled { opacity: 0.55; cursor: default; transform: none; }
     .btn-secondary:active { background: var(--well); transform: scale(0.985); }
 
     .btn-row {
@@ -394,7 +475,7 @@
       gap: 12px;
       padding: 2px 0;
       text-align: left;
-      min-height: 42px;
+      min-height: 48px;
     }
 
     .prefs-summary {
@@ -416,7 +497,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease;
@@ -444,7 +525,7 @@
     .toggle-row:first-child { border-top: none; padding-top: 0; }
 
     .toggle-pill {
-      min-height: 36px;
+      min-height: 44px;
       min-width: 72px;
       padding: 0 14px;
       border-radius: 999px;
@@ -459,9 +540,9 @@
     .toggle-pill:active { transform: scale(0.985); }
 
     .toggle-pill.on {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
 
     .swatches {
@@ -472,7 +553,7 @@
     }
 
     .swatch {
-      min-height: 36px;
+      min-height: 44px;
       padding: 0 12px;
       border-radius: 999px;
       border: 1.5px solid var(--border);
@@ -485,9 +566,9 @@
       background: var(--surface);
     }
 
-    .swatch:hover:not(.active) { background: #FCFBF9; border-color: #D6D3CD; }
+    .swatch:hover:not(.active) { background: var(--well); border-color: var(--muted); }
     .swatch:active { transform: scale(0.985); }
-    .swatch.active { border-color: var(--ink); background: var(--well); color: var(--ink); }
+    .swatch.active { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
     .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
 
     /* Sticky Bottom Dock */
@@ -497,7 +578,7 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: rgba(250, 249, 247, 0.92);
+      background: var(--topbar-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -539,7 +620,7 @@
       flex-shrink: 0;
     }
 
-    .turn-banner.foul {
+    .turn-banner.foul, .turn-banner.trapped {
       background: var(--danger-soft);
       border-color: #FECACA;
       color: #7F1D1D;
@@ -568,7 +649,7 @@
       line-height: 1.32;
     }
 
-    .turn-banner.foul .turn-sub {
+    .turn-banner.foul .turn-sub, .turn-banner.trapped .turn-sub {
       color: #991B1B;
     }
 
@@ -606,7 +687,7 @@
     .board-frame {
       position: relative;
       width: 100%;
-      max-width: min(100%, max(210px, calc((100dvh - var(--safe-top) - var(--safe-bottom) - 160px) * 800 / 880)));
+      max-width: min(100%, max(210px, calc((100dvh - var(--safe-top) - var(--safe-bottom) - 164px) * 800 / 880)));
       aspect-ratio: 800 / 880;
       border-radius: 20px;
       overflow: hidden;
@@ -614,6 +695,9 @@
       background: #FFFFFF;
       box-shadow: var(--shadow-card);
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
     }
 
     .board-frame.dark {
@@ -622,11 +706,20 @@
       box-shadow: 0 2px 14px rgba(0, 0, 0, 0.22);
     }
 
+    /* Trapped banner is taller (explanation + Concede); give the board
+       a smaller height budget so nothing is pushed off-screen. */
+    .play-main.has-concede .board-frame {
+      max-width: min(100%, max(210px, calc((100dvh - var(--safe-top) - var(--safe-bottom) - 216px) * 800 / 880)));
+    }
+
     canvas.board-canvas {
       width: 100%;
       height: 100%;
       display: block;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .play-footer {
@@ -718,7 +811,7 @@
     .foul-tag {
       font-size: 12px;
       font-weight: 600;
-      color: #B91C1C;
+      color: var(--danger-text);
       margin: 0;
     }
 
@@ -770,25 +863,27 @@
     }
   </style>
 </head>
-<body>
+<body data-hero="spiderman">
+  <!-- Screen-reader announcements for banner, foul and result messages. -->
+  <div id="aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <!-- 1. HOME / SETUP SCREEN -->
   <section id="screen-home" class="screen">
     <header class="topbar">
       <div class="brand">
         <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="10" fill="#18181B" />
-          <path d="M10 26 C10 17, 16 17, 18 11 C20 17, 26 17, 26 26" stroke="#60A5FA" stroke-width="2.6" stroke-linecap="round" fill="none" />
-          <circle cx="18" cy="11" r="3" fill="#FFFFFF" />
-          <circle cx="10" cy="26" r="2.6" fill="#34D399" />
-          <circle cx="26" cy="26" r="2.6" fill="#FFFFFF" />
+          <rect class="logo-bg" width="36" height="36" rx="10" />
+          <path class="logo-line" d="M10 26 C10 17, 16 17, 18 11 C20 17, 26 17, 26 26" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <circle class="logo-dot" cx="18" cy="11" r="3" />
+          <circle class="logo-dot2" cx="10" cy="26" r="2.6" />
+          <circle class="logo-dot" cx="26" cy="26" r="2.6" />
         </svg>
         <span>SmartPath</span>
-        <span class="version-pill">V20</span>
+        <span class="version-pill">V23</span>
       </div>
       <div class="topbar-actions">
         <button id="btn-open-guide-home" class="icon-btn" type="button" aria-label="How to play">? Rules</button>
-        <button id="btn-toggle-sound-home" class="icon-btn" type="button" aria-label="Toggle sound">Sound: On</button>
+        <button id="btn-toggle-sound-home" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">Sound: On</button>
       </div>
     </header>
 
@@ -817,31 +912,32 @@
 
       <div class="card">
         <div class="field-label">Game Mode</div>
-        <div class="segmented" role="tablist">
-          <button id="mode-vs-ai" class="seg-btn active" type="button">Play vs. AI</button>
-          <button id="mode-pass" class="seg-btn" type="button">Pass &amp; Play (2P)</button>
+        <div class="segmented" role="group" aria-label="Game mode">
+          <button id="mode-vs-ai" class="seg-btn active" type="button" aria-pressed="true">Play vs. AI</button>
+          <button id="mode-pass" class="seg-btn" type="button" aria-pressed="false">Pass &amp; Play (2P)</button>
         </div>
 
         <!-- VS AI Options -->
         <div id="panel-ai" style="margin-top: 12px;">
           <div class="field-label">Your Role</div>
           <div class="choice-grid">
-            <button id="role-tracer" class="choice-card active" type="button">
+            <button id="role-tracer" class="choice-card active" type="button" aria-pressed="true">
               <div class="choice-title">Path Tracer (P2)</div>
               <div class="choice-desc">Draw clean lines to AI calls.</div>
             </button>
-            <button id="role-caller" class="choice-card" type="button">
+            <button id="role-caller" class="choice-card" type="button" aria-pressed="false">
               <div class="choice-title">Number Caller (P1)</div>
               <div class="choice-desc">Call numbers to trap the AI.</div>
             </button>
           </div>
 
           <div class="field-label" style="margin-top: 12px;">AI Difficulty</div>
-          <div class="segmented seg-3">
-            <button id="diff-casual" class="seg-btn" type="button">Casual</button>
-            <button id="diff-tactician" class="seg-btn active" type="button">Tactician</button>
-            <button id="diff-grandmaster" class="seg-btn" type="button">Grandmaster</button>
+          <div class="segmented seg-3" role="group" aria-label="AI difficulty">
+            <button id="diff-casual" class="seg-btn active" type="button" aria-pressed="true">Casual</button>
+            <button id="diff-tactician" class="seg-btn" type="button" aria-pressed="false">Tactician</button>
+            <button id="diff-grandmaster" class="seg-btn" type="button" aria-pressed="false">Grandmaster</button>
           </div>
+          <p id="diff-hint" class="sub" style="margin-top: 8px; font-size: 12.5px;">Friendly calls, and the AI tracer rushes and wobbles — great for learning.</p>
         </div>
 
         <!-- Pass and Play Info -->
@@ -857,26 +953,43 @@
         <button id="btn-toggle-prefs" class="prefs-trigger" type="button" aria-expanded="false" aria-controls="prefs-drawer-body">
           <div style="min-width: 0;">
             <div class="h2">Preferences</div>
-            <div id="prefs-summary" class="prefs-summary">Offset On · Light · 20s Off</div>
+            <div id="prefs-summary" class="prefs-summary">Spider-Man style · Offset Off · Light · 20s Off</div>
           </div>
           <span id="prefs-chevron" class="prefs-chevron" aria-hidden="true">▼</span>
         </button>
 
         <div id="prefs-drawer-body" class="prefs-body hidden">
+          <div style="padding-bottom: 11px; border-bottom: 1px solid var(--divider); margin-bottom: 11px;">
+            <div style="font-size: 13px; font-weight: 600;">Hero Voice &amp; Theme</div>
+            <div style="font-size: 12px; color: var(--muted); margin: 2px 0 9px;">Spoken replies in a hero style, colours to match. Tap to hear it.</div>
+            <div id="hero-grid" class="hero-grid" role="group" aria-label="Hero voice and theme"></div>
+            <div class="toggle-row" style="border-top: none; padding-bottom: 0;">
+              <div>
+                <div style="font-size: 13px; font-weight: 600;">Voice Replies</div>
+                <div style="font-size: 12px; color: var(--muted);">Hero speaks fouls, calls and results</div>
+              </div>
+              <div style="display: flex; gap: 7px; flex-shrink: 0;">
+                <button id="btn-test-voice" class="toggle-pill" type="button" aria-describedby="voice-feedback">Test voice</button>
+                <button id="toggle-voice" class="toggle-pill on" type="button" aria-pressed="true">On</button>
+              </div>
+            </div>
+            <p id="voice-feedback" class="voice-feedback hidden" role="status" aria-live="polite"></p>
+          </div>
+
           <div id="row-handoff" class="toggle-row hidden">
             <div>
               <div style="font-size: 13px; font-weight: 600;">Turn Handoff Screen</div>
               <div style="font-size: 12px; color: var(--muted);">Pause between P1 tap and P2 draw</div>
             </div>
-            <button id="toggle-handoff" class="toggle-pill on" type="button">On</button>
+            <button id="toggle-handoff" class="toggle-pill on" type="button" aria-pressed="true">On</button>
           </div>
 
           <div class="toggle-row">
             <div>
-              <div style="font-size: 13px; font-weight: 600;">Touch Offset (36px Up)</div>
-              <div style="font-size: 12px; color: var(--muted);">Show line tip above finger on mobile</div>
+              <div style="font-size: 13px; font-weight: 600;">Touch Offset (Optional)</div>
+              <div style="font-size: 12px; color: var(--muted);">Off = line exactly under your finger/stylus. On = line shifted above finger, ring shows where.</div>
             </div>
-            <button id="toggle-touch-offset" class="toggle-pill on" type="button">On</button>
+            <button id="toggle-touch-offset" class="toggle-pill" type="button" aria-pressed="false">Off</button>
           </div>
 
           <div class="toggle-row">
@@ -884,20 +997,21 @@
               <div style="font-size: 13px; font-weight: 600;">Board Style</div>
               <div style="font-size: 12px; color: var(--muted);">Light or dark arena</div>
             </div>
-            <button id="toggle-theme" class="toggle-pill" type="button">Light</button>
+            <button id="toggle-theme" class="toggle-pill" type="button" aria-pressed="false">Light</button>
           </div>
 
           <div class="toggle-row">
             <div>
               <div style="font-size: 13px; font-weight: 600;">20s Turn Timer</div>
-              <div style="font-size: 12px; color: var(--muted);">Timed pressure per turn</div>
+              <div style="font-size: 12px; color: var(--muted);">Counts on your turns only — never during AI turns</div>
             </div>
-            <button id="toggle-timer" class="toggle-pill" type="button">Off</button>
+            <button id="toggle-timer" class="toggle-pill" type="button" aria-pressed="false">Off</button>
           </div>
 
           <div style="margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--divider);">
             <div style="font-size: 12.5px; font-weight: 600; color: var(--ink);">Line Ink Color</div>
-            <div id="color-swatches" class="swatches"></div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">Auto follows your hero. A colour you pick yourself stays until you choose Auto again.</div>
+            <div id="color-swatches" class="swatches" role="group" aria-label="Line ink colour"></div>
           </div>
         </div>
       </div>
@@ -915,28 +1029,28 @@
     <header class="topbar">
       <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
         <button id="btn-exit-play" class="icon-btn" type="button" aria-label="Back to setup">← Exit</button>
-        <span style="font-weight: 700; font-size: 14.5px; letter-spacing: -0.015em;">SmartPath</span>
-        <span style="color: #D4D0C8;">·</span>
         <span id="play-progress" class="tabular" style="font-size: 13px; font-weight: 700; color: var(--body);">0/9</span>
       </div>
       <div class="topbar-actions">
         <span id="play-timer" class="timer-badge hidden">20s</span>
+        <button id="btn-cycle-hero" class="icon-btn" type="button" aria-label="Change hero voice and theme">Hero: Spidey</button>
         <button id="btn-restart-play" class="icon-btn" type="button" aria-label="Restart match">↻</button>
       </div>
     </header>
 
-    <main class="play-main">
+    <main id="play-main" class="play-main">
       <div id="turn-banner" class="turn-banner">
         <div style="flex: 1; min-width: 0;">
           <p id="banner-title" class="turn-title">Player 1 Turn · Tap a Number</p>
           <p id="banner-sub" class="turn-sub">Select an open number 1–9.</p>
         </div>
-        <div id="target-badge" class="target-badge hidden">1</div>
+        <div id="target-badge" class="target-badge hidden" aria-hidden="true">1</div>
+        <button id="btn-concede" class="concede-btn hidden" type="button">Concede</button>
       </div>
 
       <div class="board-stage">
         <div id="play-board-frame" class="board-frame">
-          <canvas id="play-canvas" class="board-canvas"></canvas>
+          <canvas id="play-canvas" class="board-canvas" role="img" aria-label="SmartPath game board: Home and numbered nodes 1 to 9. The turn banner above the board says whose turn it is and which number to trace to."></canvas>
 
           <!-- Pass & Play Handoff Overlay -->
           <div id="handoff-overlay" class="board-overlay hidden">
@@ -1000,7 +1114,7 @@
         <div class="h2" style="margin-bottom: 10px; text-align: center;">Final Board &amp; Path</div>
         <div class="result-board-wrap">
           <div id="result-board-frame" class="board-frame" style="max-width: 100%;">
-            <canvas id="result-canvas" class="board-canvas"></canvas>
+            <canvas id="result-canvas" class="board-canvas" role="img" aria-label="Final SmartPath board showing the completed path."></canvas>
           </div>
         </div>
       </div>
@@ -1028,6 +1142,8 @@
         <li><strong>Player 2 (Tracer)</strong> drags one continuous line from the active anchor to the called number without lifting.</li>
         <li><strong>Instant Fouls:</strong> Crossing any previous line, looping into your own line, touching any other number/Home mid-game, hitting the outer arena wall, or timing out ends the match immediately (Player 1 wins).</li>
         <li><strong>Return Home:</strong> Once all 9 numbers are connected, Player 1 taps <strong>HOME</strong> and Player 2 must trace cleanly back to Home to win.</li>
+        <li><strong>Trapped:</strong> If no clean route to the called number (or Home) exists, the banner says so. Player 2 can tap <strong>Concede</strong> to end the match without committing a foul — Player 1 still wins.</li>
+        <li><strong>20s Turn Timer (optional):</strong> The clock counts down only on a human player's turn — it pauses and hides during AI turns. If the Caller's time runs out, the first open number is auto-called for them (or HOME once all 9 are connected), and the game announces it on screen and by voice. If the Tracer's time runs out mid-draw, that is a foul and Player 1 wins.</li>
       </ol>
       <button id="btn-close-guide" class="btn-primary" type="button">Got It</button>
     </div>
@@ -1053,6 +1169,11 @@
       const COLLISION_CLEARANCE = 5.5;
       const DANGER_PROXIMITY = 20;
       const TOUCH_FINGER_OFFSET_Y = 36;
+      // Departure grace around the active anchor: the dashed ring drawn
+      // around it (hub radius + this pad). Inside the ring, contact with
+      // the leg that arrived at the anchor is the shared node itself,
+      // not a path crossing.
+      const DEPARTURE_GRACE_PAD = 10;
 
       const LINE_COLORS = [
         { id: 'cobalt', label: 'Cobalt', hex: '#2563EB' },
@@ -1201,8 +1322,49 @@
         return best;
       }
 
-      function isInsideHub(p1, p2, center, radius) {
-        return dist(p1, center) <= radius && dist(p2, center) <= radius;
+      // The parts of segment p1->p2 that lie outside a circle, as a list of
+      // [q1, q2] sub-segments (empty when the segment is wholly inside).
+      // Collision checks run on these parts only, so the shared endpoint
+      // where a new leg leaves the anchor node — the exact endpoint of the
+      // previous leg — is never read as crossing that leg, however far the
+      // first sampled point of the stroke lands from the node centre.
+      function clipSegmentOutsideCircle(p1, p2, center, radius) {
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const fx = p1.x - center.x;
+        const fy = p1.y - center.y;
+        const A = dx * dx + dy * dy;
+        if (A < 1e-9) {
+          return fx * fx + fy * fy > radius * radius ? [[p1, p2]] : [];
+        }
+        const B = 2 * (fx * dx + fy * dy);
+        const C = fx * fx + fy * fy - radius * radius;
+        const disc = B * B - 4 * A * C;
+        if (disc <= 0) {
+          // Line never enters the circle (or just touches it).
+          return C > 0 ? [[p1, p2]] : [];
+        }
+        const sq = Math.sqrt(disc);
+        const t1 = (-B - sq) / (2 * A);
+        const t2 = (-B + sq) / (2 * A);
+        const at = (t) => ({ x: p1.x + dx * t, y: p1.y + dy * t });
+        const parts = [];
+        if (t1 > 0) parts.push([p1, at(Math.min(t1, 1))]);
+        if (t2 < 1) parts.push([at(Math.max(t2, 0)), p2]);
+        return parts.filter(([q1, q2]) => dist(q1, q2) > 1e-6);
+      }
+
+      function clipSegmentOutsideHubs(p1, p2, hubs) {
+        let parts = [[p1, p2]];
+        for (const hub of hubs) {
+          const next = [];
+          for (const [q1, q2] of parts) {
+            next.push(...clipSegmentOutsideCircle(q1, q2, hub.center, hub.radius));
+          }
+          parts = next;
+          if (parts.length === 0) break;
+        }
+        return parts;
       }
 
       function checkContinuousSegmentSafety(a1, a2, activeStroke, committedLegs, anchor, home, nodes, targetId, isReturningHome) {
@@ -1213,7 +1375,9 @@
         }
 
         const anchorIsHome = dist(anchor, home) < 5;
-        const anchorSafeR = anchorIsHome ? home.radius - 2 : NODE_RADIUS - 4;
+        const anchorHubR = anchorIsHome ? home.radius : NODE_RADIUS;
+        const departureGraceR = anchorHubR + DEPARTURE_GRACE_PAD;
+        const homeGraceR = home.radius + DEPARTURE_GRACE_PAD;
 
         for (const node of nodes) {
           if (dist(node, anchor) < 5) continue;
@@ -1237,51 +1401,109 @@
           }
         }
 
-        if (isInsideHub(a1, a2, anchor, anchorSafeR)) {
+        // Line inside the anchor disc (and the Home disc when returning)
+        // runs underneath the hub, so only the parts of each segment
+        // outside those discs can cross anything.
+        const visualHubs = [{ center: anchor, radius: anchorHubR }];
+        if (isReturningHome) visualHubs.push({ center: home, radius: home.radius });
+        const aHubParts = clipSegmentOutsideHubs(a1, a2, visualHubs);
+        if (aHubParts.length === 0) {
           return { collision: null, minClearance: 999 };
         }
 
-        if (isReturningHome && isInsideHub(a1, a2, home, home.radius - 4)) {
-          return { collision: null, minClearance: 999 };
-        }
+        // Departure grace: while the stroke is still leaving the anchor
+        // (it has not yet been outside the grace ring), contact with the
+        // arriving leg's terminal stretch inside the ring is the shared
+        // node, not a crossing — the tracer may move off the node in any
+        // new direction. Once the stroke has left the ring, or the new
+        // segment runs back over the arriving leg beyond the ring, the
+        // normal crossing rules apply in full.
+        const inDepartureGrace =
+          dist(a1, anchor) <= departureGraceR &&
+          activeStroke.every((p) => dist(p, anchor) <= departureGraceR + 1e-6);
+        const anchorGraceHubs = [{ center: anchor, radius: departureGraceR }];
+        if (isReturningHome) anchorGraceHubs.push({ center: home, radius: home.radius });
+        const aGraceParts = inDepartureGrace
+          ? clipSegmentOutsideHubs(a1, a2, anchorGraceHubs)
+          : null;
+
+        // Symmetrically, arriving back at Home: while approaching Home,
+        // contact with the first leg's opening stretch inside Home's
+        // grace ring is the shared Home hub, not a crossing.
+        const approachingHome = isReturningHome && dist(a2, home) < dist(a1, home);
+        const homeGraceHubs = [
+          { center: anchor, radius: anchorHubR },
+          { center: home, radius: homeGraceR }
+        ];
+        const aHomeGraceParts = approachingHome
+          ? clipSegmentOutsideHubs(a1, a2, homeGraceHubs)
+          : null;
+
+        const minAx = Math.min(a1.x, a2.x) - DANGER_PROXIMITY;
+        const maxAx = Math.max(a1.x, a2.x) + DANGER_PROXIMITY;
+        const minAy = Math.min(a1.y, a2.y) - DANGER_PROXIMITY;
+        const maxAy = Math.max(a1.y, a2.y) + DANGER_PROXIMITY;
 
         for (const leg of committedLegs) {
           const pts = leg.points;
+          if (!pts || pts.length < 2) continue;
+
+          // Segment range (i = pts[i-1] -> pts[i]) eligible for grace
+          // clipping: the contiguous stretch at the end of the leg that
+          // arrived at the anchor, or at the start of the leg that left
+          // Home when returning. Earlier/later stretches of the same leg
+          // that happen to pass near the hub get no grace.
+          let graceFrom = Infinity;
+          let graceTo = -Infinity;
+          let graceHubs = null;
+          let aGrace = null;
+          if (aGraceParts && dist(pts[pts.length - 1], anchor) < 5) {
+            let i = pts.length - 1;
+            while (i >= 1 && pointToSegmentDistance(anchor, pts[i - 1], pts[i]).dist < departureGraceR) {
+              graceFrom = i;
+              i -= 1;
+            }
+            graceTo = pts.length - 1;
+            graceHubs = anchorGraceHubs;
+            aGrace = aGraceParts;
+          } else if (aHomeGraceParts && dist(pts[0], home) < 5) {
+            let i = 1;
+            while (i <= pts.length - 1 && pointToSegmentDistance(home, pts[i - 1], pts[i]).dist < homeGraceR) {
+              graceTo = i;
+              i += 1;
+            }
+            graceFrom = 1;
+            graceHubs = homeGraceHubs;
+            aGrace = aHomeGraceParts;
+          }
+
           for (let i = 1; i < pts.length; i++) {
             const b1 = pts[i - 1];
             const b2 = pts[i];
-            if (isInsideHub(b1, b2, anchor, anchorSafeR)) continue;
-            if (isReturningHome && isInsideHub(b1, b2, home, home.radius - 4)) continue;
 
-            const minAx = Math.min(a1.x, a2.x) - COLLISION_CLEARANCE - 2;
-            const maxAx = Math.max(a1.x, a2.x) + COLLISION_CLEARANCE + 2;
-            const minAy = Math.min(a1.y, a2.y) - COLLISION_CLEARANCE - 2;
-            const maxAy = Math.max(a1.y, a2.y) + COLLISION_CLEARANCE + 2;
-            const maxBx = Math.max(b1.x, b2.x);
-            const minBx = Math.min(b1.x, b2.x);
-            const maxBy = Math.max(b1.y, b2.y);
-            const minBy = Math.min(b1.y, b2.y);
-
-            if (maxBx < minAx || minBx > maxAx || maxBy < minAy || minBy > maxAy) {
-              if (
-                maxBx >= minAx - DANGER_PROXIMITY &&
-                minBx <= maxAx + DANGER_PROXIMITY &&
-                maxBy >= minAy - DANGER_PROXIMITY &&
-                minBy <= maxAy + DANGER_PROXIMITY
-              ) {
-                const res = segmentToSegmentDistance(a1, a2, b1, b2);
-                if (res.dist < minClearance) minClearance = res.dist;
-              }
+            if (
+              Math.max(b1.x, b2.x) < minAx || Math.min(b1.x, b2.x) > maxAx ||
+              Math.max(b1.y, b2.y) < minAy || Math.min(b1.y, b2.y) > maxAy
+            ) {
               continue;
             }
 
-            const res = segmentToSegmentDistance(a1, a2, b1, b2);
-            if (res.dist < minClearance) minClearance = res.dist;
-            if (res.dist <= COLLISION_CLEARANCE) {
-              return {
-                collision: { point: res.point, reason: 'crossed_path', hitStep: leg.step },
-                minClearance: res.dist
-              };
+            const useGrace = aGrace !== null && i >= graceFrom && i <= graceTo;
+            const aParts = useGrace ? aGrace : aHubParts;
+            if (aParts.length === 0) continue;
+            const bParts = clipSegmentOutsideHubs(b1, b2, useGrace ? graceHubs : visualHubs);
+
+            for (const [pa1, pa2] of aParts) {
+              for (const [pb1, pb2] of bParts) {
+                const res = segmentToSegmentDistance(pa1, pa2, pb1, pb2);
+                if (res.dist < minClearance) minClearance = res.dist;
+                if (res.dist <= COLLISION_CLEARANCE) {
+                  return {
+                    collision: { point: res.point, reason: 'crossed_path', hitStep: leg.step },
+                    minClearance: res.dist
+                  };
+                }
+              }
             }
           }
         }
@@ -1296,14 +1518,24 @@
         for (let i = 1; i <= cutoffIdx; i++) {
           const b1 = activeStroke[i - 1];
           const b2 = activeStroke[i];
-          if (isInsideHub(b1, b2, anchor, anchorSafeR)) continue;
-          const res = segmentToSegmentDistance(a1, a2, b1, b2);
-          if (res.dist < minClearance) minClearance = res.dist;
-          if (res.dist <= COLLISION_CLEARANCE) {
-            return {
-              collision: { point: res.point, reason: 'self_intersect' },
-              minClearance: res.dist
-            };
+          if (
+            Math.max(b1.x, b2.x) < minAx || Math.min(b1.x, b2.x) > maxAx ||
+            Math.max(b1.y, b2.y) < minAy || Math.min(b1.y, b2.y) > maxAy
+          ) {
+            continue;
+          }
+          const bParts = clipSegmentOutsideHubs(b1, b2, visualHubs);
+          for (const [pa1, pa2] of aHubParts) {
+            for (const [pb1, pb2] of bParts) {
+              const res = segmentToSegmentDistance(pa1, pa2, pb1, pb2);
+              if (res.dist < minClearance) minClearance = res.dist;
+              if (res.dist <= COLLISION_CLEARANCE) {
+                return {
+                  collision: { point: res.point, reason: 'self_intersect' },
+                  minClearance: res.dist
+                };
+              }
+            }
           }
         }
 
@@ -1336,8 +1568,11 @@
         }
 
         const startIsHome = dist(startAnchor, home) < 5;
-        const startSafeR = startIsHome ? home.radius : NODE_RADIUS;
-        const goalSafeR = dist(goalPoint, home) < 5 ? home.radius : NODE_RADIUS;
+        // Match the departure/arrival grace ring used by the foul check,
+        // so the AI may also leave the anchor at an acute angle to the
+        // leg that arrived there.
+        const startSafeR = (startIsHome ? home.radius : NODE_RADIUS) + DEPARTURE_GRACE_PAD;
+        const goalSafeR = dist(goalPoint, home) < 5 ? home.radius + DEPARTURE_GRACE_PAD : NODE_RADIUS;
 
         for (const node of nodes) {
           if (dist(node, startAnchor) < 5) continue;
@@ -1534,17 +1769,35 @@
         return null;
       }
 
+      // Difficulty is human-like imperfection, not a perfect solver with a
+      // label. The AI caller scores every call with the solver, but only
+      // sometimes plays one of its best calls (callerGreedy / callerTopK)
+      // and only sometimes spots a call the tracer cannot reach at all
+      // (callerNoticeTrap); the rest of the time it calls like a person
+      // who cannot see the whole board. The AI tracer likewise sometimes
+      // rushes straight at the target (tracerStraight — the real foul
+      // rules judge it) and its careful routes wobble and waste space
+      // (tracerWobble, board units). Tuned by AI-vs-AI simulation so a
+      // perfect tracer wins ~95%+ vs Casual, ~40-60% vs Tactician and
+      // ~10-30% vs Grandmaster: strong, never a guaranteed trap.
+      const AI_PROFILES = {
+        casual:      { callerGreedy: 0.95, callerTopK: 1, callerNoticeTrap: 0.00, callerFriendly: 0.00, tracerStraight: 0.16,  tracerWobble: 46 },
+        tactician:   { callerGreedy: 0.20, callerTopK: 3, callerNoticeTrap: 0.18, callerFriendly: 0.35, tracerStraight: 0.06,  tracerWobble: 24 },
+        grandmaster: { callerGreedy: 0.58, callerTopK: 2, callerNoticeTrap: 0.44, callerFriendly: 0.06, tracerStraight: 0.015, tracerWobble: 7 }
+      };
+
       function chooseAINextNumber(nodes, currentAnchor, home, committedLegs, difficulty) {
         const available = nodes.filter(n => !n.claimed);
         if (available.length === 0) return -1;
         if (available.length === 1) return available[0].id;
+        const profile = AI_PROFILES[difficulty] || AI_PROFILES.tactician;
 
         const scored = [];
         for (const node of available) {
           const leg = solveAILeg(currentAnchor, node, committedLegs, home, nodes, node.id, false, COLLISION_CLEARANCE + 2.5);
           const directDist = dist(currentAnchor, node);
           if (!leg) {
-            scored.push({ id: node.id, score: difficulty === 'casual' ? -9999 : 2500 + directDist });
+            scored.push({ id: node.id, unreachable: true, score: 0 });
             continue;
           }
           let routeLen = 0;
@@ -1552,20 +1805,153 @@
           const detourRatio = routeLen / Math.max(1, directDist);
           const crossAxis = Math.sign(node.x - home.x) !== Math.sign(currentAnchor.x - home.x) ? 180 : 0;
           const tightnessBonus = Math.max(0, 40 - leg.minClearance) * 18;
-          const jitter = Math.random() * 65;
-
-          let score = 0;
+          let score;
           if (difficulty === 'casual') {
-            score = -routeLen + leg.minClearance * 8 + jitter * 1.4;
-          } else if (difficulty === 'tactician') {
-            score = routeLen * 0.75 + detourRatio * 220 + crossAxis + jitter;
+            // Friendly: shortest, roomiest route for the tracer.
+            score = -routeLen + leg.minClearance * 8;
+          } else if (difficulty === 'grandmaster') {
+            score = routeLen * 0.75 + detourRatio * 220 + crossAxis + tightnessBonus * 0.4;
           } else {
-            score = routeLen + detourRatio * 340 + crossAxis * 1.3 + tightnessBonus + jitter * 0.4;
+            score = routeLen * 0.75 + detourRatio * 220 + crossAxis;
           }
-          scored.push({ id: node.id, score });
+          scored.push({ id: node.id, unreachable: false, score: score + Math.random() * 40 });
         }
-        scored.sort((a, b) => b.score - a.score);
-        return scored[0].id;
+
+        const traps = scored.filter(c => c.unreachable);
+        const reachable = scored.filter(c => !c.unreachable);
+        // A killing call exists: the AI only sometimes spots it.
+        if (traps.length > 0 && reachable.length > 0 && Math.random() < profile.callerNoticeTrap) {
+          return traps[Math.floor(Math.random() * traps.length)].id;
+        }
+        const pool = (reachable.length > 0 ? reachable : scored)
+          .slice()
+          .sort((a, b) => b.score - a.score);
+        if (Math.random() < profile.callerGreedy) {
+          const top = pool.slice(0, Math.min(profile.callerTopK, pool.length));
+          return top[Math.floor(Math.random() * top.length)].id;
+        }
+        // Occasionally a plain kind call — the easiest numbers — the way
+        // a person who is not trying to build a trap calls.
+        if (Math.random() < (profile.callerFriendly || 0)) {
+          const easy = pool.slice(-Math.min(2, pool.length));
+          return easy[Math.floor(Math.random() * easy.length)].id;
+        }
+        return pool[Math.floor(Math.random() * pool.length)].id;
+      }
+
+      // Greedy line-of-sight shortcutting: replaces the A* grid staircase
+      // with the fewest straight runs that stay foul-free with a small
+      // clearance margin, so the AI draws like a person aiming at the
+      // target instead of wandering the grid.
+      function simplifyPath(points, committedLegs, startAnchor, home, nodes, targetNodeId, isReturningHome) {
+        if (!points || points.length <= 2) return points ? points.slice() : points;
+        const out = [points[0]];
+        let i = 0;
+        while (i < points.length - 1) {
+          let best = i + 1;
+          for (let j = points.length - 1; j > i + 1; j--) {
+            const safety = checkContinuousSegmentSafety(
+              points[i], points[j], out, committedLegs, startAnchor, home, nodes, targetNodeId, isReturningHome
+            );
+            if (!safety.collision && safety.minClearance >= 8) { best = j; break; }
+          }
+          out.push(points[best]);
+          i = best;
+        }
+        return out;
+      }
+
+      // Evenly spaced points along a polyline (every point lies exactly
+      // on the polyline), for constant-speed animation and wobble.
+      function resamplePolyline(points, spacing) {
+        if (!points || points.length < 2) return points ? points.slice() : points;
+        const out = [points[0]];
+        let carry = 0;
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1], b = points[i];
+          const segLen = dist(a, b);
+          let d = spacing - carry;
+          while (d < segLen) {
+            const t = d / segLen;
+            out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+            d += spacing;
+          }
+          carry = segLen - (d - spacing);
+        }
+        const last = points[points.length - 1];
+        if (dist(out[out.length - 1], last) > 1e-6) out.push({ x: last.x, y: last.y });
+        return out;
+      }
+
+      function straightLinePoints(from, to, spacing) {
+        const steps = Math.max(2, Math.ceil(dist(from, to) / spacing));
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+        }
+        return pts;
+      }
+
+      // Plan one AI tracer leg at the given difficulty. Returns points to
+      // animate; the live foul check judges every segment, so a rushed
+      // straight attempt can genuinely foul, and a trapped AI (no legal
+      // route exists) still tries and fouls honestly. opts.perfect is
+      // only for offline balance simulation (a flawless tracer proxy).
+      function planAITracerLeg(startAnchor, targetPoint, committedLegs, home, nodes, targetNodeId, isReturningHome, difficulty, opts) {
+        const profile = AI_PROFILES[difficulty] || AI_PROFILES.tactician;
+        const perfect = Boolean(opts && opts.perfect);
+        const solved = solveAILeg(startAnchor, targetPoint, committedLegs, home, nodes, targetNodeId, isReturningHome);
+
+        if (!solved || solved.points.length < 2) {
+          return { points: straightLinePoints(startAnchor, targetPoint, 10), trapped: true };
+        }
+
+        const clean = simplifyPath(solved.points, committedLegs, startAnchor, home, nodes, targetNodeId, isReturningHome);
+        if (perfect) return { points: clean, minClearance: solved.minClearance };
+
+        // Rush: go straight at the target instead of the careful route.
+        // More likely when the careful route is tight — that is exactly
+        // when a person misjudges the gap.
+        let straightChance = profile.tracerStraight;
+        if (solved.minClearance < 16) straightChance += profile.tracerStraight * 0.8;
+        if (Math.random() < straightChance) {
+          return { points: straightLinePoints(startAnchor, targetPoint, 10), rushed: true, minClearance: solved.minClearance };
+        }
+
+        // Wobble: bulge the careful route sideways, wasting board space
+        // the way a hand-drawn line does. Only kept if still foul-free.
+        const wobble = profile.tracerWobble * (0.5 + Math.random() * 0.7);
+        if (wobble > 2) {
+          const base = resamplePolyline(clean, 16);
+          const dirX = targetPoint.x - startAnchor.x;
+          const dirY = targetPoint.y - startAnchor.y;
+          const dirLen = Math.max(1, Math.hypot(dirX, dirY));
+          const perpX = -dirY / dirLen;
+          const perpY = dirX / dirLen;
+          const sign = Math.random() < 0.5 ? -1 : 1;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const amp = wobble * sign * Math.pow(0.5, attempt);
+            const bulged = base.map((pt, idx) => {
+              const t = idx / Math.max(1, base.length - 1);
+              const off = Math.sin(Math.PI * t) * amp;
+              return { x: pt.x + perpX * off, y: pt.y + perpY * off };
+            });
+            bulged[0] = { x: startAnchor.x, y: startAnchor.y };
+            bulged[bulged.length - 1] = { x: targetPoint.x, y: targetPoint.y };
+            let ok = true;
+            const prefix = [bulged[0]];
+            for (let i = 1; i < bulged.length; i++) {
+              const safety = checkContinuousSegmentSafety(
+                bulged[i - 1], bulged[i], prefix, committedLegs, startAnchor, home, nodes, targetNodeId, isReturningHome
+              );
+              if (safety.collision) { ok = false; break; }
+              prefix.push(bulged[i]);
+            }
+            if (ok) return { points: bulged, minClearance: solved.minClearance };
+          }
+        }
+        return { points: clean, minClearance: solved.minClearance };
       }
 
       // ==========================================
@@ -1574,6 +1960,19 @@
       const soundFX = {
         enabled: true,
         ctx: null,
+        pendingNotes: [],
+        later(fn, ms) {
+          const id = setTimeout(() => {
+            this.pendingNotes = this.pendingNotes.filter(x => x !== id);
+            fn();
+          }, ms);
+          this.pendingNotes.push(id);
+          return id;
+        },
+        clearPending() {
+          this.pendingNotes.forEach(id => clearTimeout(id));
+          this.pendingNotes = [];
+        },
         getCtx() {
           if (!this.enabled) return null;
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1604,11 +2003,11 @@
         captureNode(step) { this.tone(500 + step * 30, 0.13, 'triangle', 0.065, 640 + step * 30); },
         collision() {
           this.tone(155, 0.20, 'triangle', 0.075, 72);
-          setTimeout(() => this.tone(98, 0.22, 'sine', 0.055, 58), 45);
+          this.later(() => this.tone(98, 0.22, 'sine', 0.055, 58), 45);
         },
         roundWon() {
           const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((f, idx) => setTimeout(() => this.tone(f, 0.24, 'sine', 0.065), idx * 85));
+          notes.forEach((f, idx) => this.later(() => this.tone(f, 0.24, 'sine', 0.065), idx * 85));
         }
       };
 
@@ -1630,28 +2029,28 @@
       // ==========================================
       // 4. APPLICATION STATE & PERSISTENCE
       // ==========================================
-      const STATS_KEY = 'smartpath_standalone_stats_v1';
+      // Stats live in memory for this session.
       function loadStats() {
-        try {
-          const raw = localStorage.getItem(STATS_KEY);
-          if (raw) return { matches: 0, wins: 0, streak: 0, bestStreak: 0, ...JSON.parse(raw) };
-        } catch {}
         return { matches: 0, wins: 0, streak: 0, bestStreak: 0 };
       }
 
       const prefs = {
         mode: 'vs_ai',          // 'vs_ai' | 'pass_and_play'
         humanRole: 'tracer',    // 'tracer' | 'caller'
-        difficulty: 'tactician',// 'casual' | 'tactician' | 'grandmaster'
+        difficulty: 'casual',   // first run starts Casual; the player's choice is kept for the session
         handoff: true,
         timedMode: false,
         theme: 'studio',        // 'studio' | 'slate'
-        touchOffset: true,
-        lineColor: '#2563EB'
+        touchOffset: false,
+        hero: 'spiderman',      // hero voice style + colour theme
+        voiceOn: true,
+        inkMode: 'auto',        // 'auto' = ink follows hero; 'manual' = player's colour sticks
+        lineColor: '#1D4ED8'
       };
 
       let stats = loadStats();
       let game = null;
+      let gameGeneration = 0; // bumped on exit/restart/foul/finish so stale AI turns cannot fire
       let aiTimer = null;
       let turnTimer = null;
       let replayTimer = null;
@@ -1659,24 +2058,302 @@
       let isDrawing = false;
       let activePointerId = null;
       let activePointerType = 'mouse';
-      let reticlePoint = null;
-      let pointerEntryBlend = 0;
+      let reticlePoint = null; // where the line is (offset point when offset is on)
+      let fingerPoint = null;  // where the finger actually is (for the offset connector)
+      let pendingJumpPoint = null; // unconfirmed far jump sample (spike guard)
+      let lastAnnounced = '';
+
+      // Announce banner/foul/result messages to screen readers. Deduped so
+      // per-segment redraws during a draw never spam the live region.
+      function announce(message, force) {
+        if (!message || (!force && message === lastAnnounced)) return;
+        lastAnnounced = message;
+        const el = document.getElementById('aria-live');
+        if (el) el.textContent = message;
+      }
+
+      function heroDisplayName() {
+        return ((HEROES[prefs.hero] || HEROES.spiderman).label || '').replace(/ style$/, '');
+      }
+
+      // Why Test voice would be silent right now ('' when it will speak).
+      function voiceUnavailableMessage() {
+        if (!soundFX.enabled) return 'Sound is off — turn Sound on to hear ' + heroDisplayName() + '.';
+        if (!prefs.voiceOn) return 'Voice is off — turn it on to hear ' + heroDisplayName() + '.';
+        if (!heroVoice.available()) return 'Voice replies are not available in this browser.';
+        return '';
+      }
+
+      function showVoiceFeedback(message) {
+        const el = document.getElementById('voice-feedback');
+        if (!el) return;
+        el.textContent = message || '';
+        el.classList.toggle('hidden', !message);
+      }
+
+
+      // ==========================================
+      // 4b. HERO VOICES & THEMES
+      // ==========================================
+      // Character-STYLE synthesized voices: the browser's own speech
+      // synthesis with per-hero pitch/rate and phrasing. No recordings,
+      // no actor voice clones, no external audio. Colours only for the
+      // matching themes — no logos, emblems or artwork.
+      const HEROES = {
+        spiderman: {
+          label: 'Spider-Man style', short: 'Spidey', desc: 'Quick, witty, red & blue',
+          pitch: 1.2, rate: 1.08, voiceHints: ['Alex', 'Daniel', 'Google US English'],
+          inkLight: '#1D4ED8', inkDark: '#7FB0FF', accent: '#1D4ED8', accent2: '#D7263D',
+          homeColor: '#C81E33', swatches: ['#D7263D', '#1D4ED8', '#FFFFFF'],
+          lines: {
+            test: ["Hey! Spidey here. Let's trace!", "Your friendly tracer, reporting in!"],
+            start: ["Let's go! One clean line!", "Ready? Swing that line home!"],
+            call: ["Number {n}! You got this!", "Go for {n}! Easy does it!", "{n}! Watch the crossings!"],
+            homeCall: ["Now swing back home!", "All nine! Head home!"],
+            trapped: ["Uh oh. No way through!", "That route is totally blocked!"],
+            foulCross: ["Oops! Lines crossed!", "Whoa, that crossed a line!", "Tangled! That one crossed!"],
+            foulNode: ["Oops! Wrong number node!", "Hey, that touched another node!"],
+            foulWall: ["Bonk! That hit the wall!", "Ouch, wall! Stay inside!"],
+            foulTime: ["Time's up! So close!", "Clock wins that round!"],
+            win: ["Clean clear! Amazing tracing!", "You did it! Zero crossings!"],
+            lose: ["So close! Run it back!", "Shake it off. Again!"]
+          }
+        },
+        ironman: {
+          label: 'Iron Man style', short: 'Iron Man', desc: 'Confident, techy, red & gold',
+          pitch: 0.9, rate: 1.02, voiceHints: ['David', 'Christopher', 'Google UK English Male'],
+          inkLight: '#B91C1C', inkDark: '#E3B341', accent: '#E3B341', accent2: '#C1272D',
+          homeColor: '#8F1D22', swatches: ['#C1272D', '#E3B341', '#2B2118'],
+          lines: {
+            test: ["Systems online. Let's build a path.", "Suit up. Trace clean."],
+            start: ["Initiating. Keep it precise.", "Your move. Make it count."],
+            call: ["Target {n}. Plot carefully.", "Number {n}. No shortcuts.", "{n}. I ran the numbers."],
+            homeCall: ["Return to base. Home.", "All targets done. Come home."],
+            trapped: ["No viable route. Recalculating.", "That path is mathematically blocked."],
+            foulCross: ["Crossed a line. Suboptimal.", "Intersection detected. Foul.", "That crossed. I warned you."],
+            foulNode: ["Wrong node. Precision matters.", "Unintended node. Foul."],
+            foulWall: ["Wall contact. Hull integrity fine.", "You hit the boundary."],
+            foulTime: ["Timer expired. Efficiency, please.", "Out of time."],
+            win: ["Flawless execution. Well done.", "Clean run. Impressive."],
+            lose: ["We learn. We iterate. Again.", "Not this time. Upgrade and retry."]
+          }
+        },
+        thor: {
+          label: 'Thor style', short: 'Thor', desc: 'Deep, heroic, storm & gold',
+          pitch: 0.6, rate: 0.9, voiceHints: ['Arthur', 'George', 'Daniel'],
+          inkLight: '#2F5D7C', inkDark: '#9CC3E5', accent: '#2F5D7C', accent2: '#D9A91F',
+          homeColor: '#B02A30', swatches: ['#3E6B8C', '#C0C8D0', '#D9A91F'],
+          lines: {
+            test: ["By thunder! Let us trace!", "The storm answers your call!"],
+            start: ["Begin! Draw with courage!", "Forward! One mighty line!"],
+            call: ["To number {n}, brave tracer!", "Seek {n}! Mind the crossings!", "{n}! The storm guides you!"],
+            homeCall: ["Return home in glory!", "All nine claimed! Homeward!"],
+            trapped: ["The way is sealed by fate!", "No path through this storm!"],
+            foulCross: ["Alas! The lines have crossed!", "A crossing! The fates frown!"],
+            foulNode: ["Wrong node, brave one!", "That node was not called!"],
+            foulWall: ["You struck the arena wall!", "The wall stands unmoved!"],
+            foulTime: ["Time has claimed this round!", "The hourglass is empty!"],
+            win: ["Victory! A line worthy of legend!", "Glorious! Zero crossings!"],
+            lose: ["Defeat today. Glory tomorrow!", "Rise, and trace again!"]
+          }
+        },
+        superman: {
+          label: 'Superman style', short: 'Superman', desc: 'Warm, calm, blue & red',
+          pitch: 0.85, rate: 0.95, voiceHints: ['Christopher', 'Eric', 'David'],
+          inkLight: '#1E4FD8', inkDark: '#7FA8FF', accent: '#1E4FD8', accent2: '#D7263D',
+          homeColor: '#1E4FD8', swatches: ['#1E4FD8', '#D7263D', '#F2C230'],
+          lines: {
+            test: ["Ready when you are. Let's trace.", "Steady now. One clean line."],
+            start: ["You've got this. Begin.", "Take your time. Trace true."],
+            call: ["Number {n}. Steady and clean.", "Head to {n}. You can do it.", "{n}. Watch for crossings."],
+            homeCall: ["Now bring it home.", "All nine. Return home safely."],
+            trapped: ["That way is blocked. Stay calm.", "No clear route this time."],
+            foulCross: ["That crossed a line. Foul.", "Lines crossed. Good effort."],
+            foulNode: ["That touched the wrong node.", "Wrong node. Stay focused."],
+            foulWall: ["That touched the wall.", "Careful. The wall counts."],
+            foulTime: ["Time ran out. Good try.", "The clock wins this one."],
+            win: ["Perfectly done. Clean and clear.", "Wonderful tracing. You win!"],
+            lose: ["Good effort. Try once more.", "Every hero gets back up."]
+          }
+        },
+        batman: {
+          label: 'Batman style', short: 'Batman', desc: 'Low, terse, black & yellow',
+          pitch: 0.4, rate: 0.85, voiceHints: ['Fred', 'David', 'Arthur'],
+          inkLight: '#18181B', inkDark: '#E8C93A', accent: '#D9B93A', accent2: '#6E6E78',
+          homeColor: '#18181B', swatches: ['#141416', '#6E6E78', '#D9B93A'],
+          lines: {
+            test: ["I'm watching. Trace clean.", "No crossings. Understood?"],
+            start: ["Begin. No mistakes.", "Your move."],
+            call: ["{n}. Go.", "Number {n}. Carefully.", "{n}. Don't cross."],
+            homeCall: ["Back home. Now.", "All nine. Return."],
+            trapped: ["No way through.", "Blocked. Completely."],
+            foulCross: ["You crossed. Foul.", "Lines crossed. Sloppy."],
+            foulNode: ["Wrong node.", "That node wasn't called."],
+            foulWall: ["Wall. Foul.", "You hit the boundary."],
+            foulTime: ["Time's up.", "Too slow."],
+            win: ["Clean. Well done.", "Zero crossings. Good."],
+            lose: ["Again. Focus.", "Learn from it."]
+          }
+        },
+        hulk: {
+          label: 'Hulk style', short: 'Hulk', desc: 'Deep, loud, green & purple',
+          pitch: 0.35, rate: 0.8, voiceHints: ['Fred', 'Arthur', 'George'],
+          inkLight: '#1E7A34', inkDark: '#7ED957', accent: '#66BB6A', accent2: '#9B6DD6',
+          homeColor: '#2E7D32', swatches: ['#2E7D32', '#66BB6A', '#7B4FB3'],
+          lines: {
+            test: ["Hulk ready! Hulk trace!", "Hulk smash... path! Gently!"],
+            start: ["Hulk go! Draw line!", "Start! Hulk watch!"],
+            call: ["Number {n}! Hulk point!", "Go {n}! No cross!", "{n}! Hulk believe!"],
+            homeCall: ["Home now! Hulk happy!", "All numbers! Go home!"],
+            trapped: ["No way! Hulk stuck!", "Path blocked! Hulk mad!"],
+            foulCross: ["Lines cross! Hulk foul!", "Crossed! Hulk smash path!"],
+            foulNode: ["Wrong number! Hulk oops!", "Hulk touch wrong node!"],
+            foulWall: ["Wall! Hulk bonk!", "Hit wall! Hulk careful!"],
+            foulTime: ["Time up! Hulk slow!", "Clock beat Hulk!"],
+            win: ["Hulk win! Line clean!", "Hulk best tracer! Yay!"],
+            lose: ["Hulk lose. Hulk try again!", "Hulk sad. One more!"]
+          }
+        }
+      };
+      const HERO_ORDER = ['spiderman', 'ironman', 'thor', 'superman', 'batman', 'hulk'];
+
+      const heroVoice = {
+        unlocked: false,   // set after first user interaction (autoplay rules)
+        cachedVoices: [],
+        lastLineByEvent: {},
+        available() {
+          return typeof window !== 'undefined' &&
+            'speechSynthesis' in window &&
+            typeof window.SpeechSynthesisUtterance === 'function';
+        },
+        refreshVoices() {
+          if (!this.available()) return;
+          try { this.cachedVoices = window.speechSynthesis.getVoices() || []; } catch { this.cachedVoices = []; }
+        },
+        pickVoice(hero) {
+          if (!this.cachedVoices.length) this.refreshVoices();
+          const voices = this.cachedVoices;
+          if (!voices.length) return null;
+          const english = voices.filter(v => /^en([-_]|$)/i.test(v.lang || ''));
+          const pool = english.length ? english : voices;
+          for (const hint of hero.voiceHints) {
+            const hit = pool.find(v => (v.name || '').toLowerCase().includes(hint.toLowerCase()));
+            if (hit) return hit;
+          }
+          const femaleNames = ['samantha', 'karen', 'moira', 'fiona', 'zira', 'aria', 'jenny', 'susan', 'catherine', 'tessa', 'veena', 'female'];
+          const maleish = pool.find(v => !femaleNames.some(f => (v.name || '').toLowerCase().includes(f)));
+          return maleish || pool[0];
+        },
+        prime() {
+          // First user gesture: prime speech synthesis (iOS requires the
+          // first utterance inside a gesture) with a silent tick.
+          this.unlocked = true;
+          if (!this.available() || !prefs.voiceOn || !soundFX.enabled) return;
+          try {
+            const u = new window.SpeechSynthesisUtterance(' ');
+            u.volume = 0;
+            window.speechSynthesis.speak(u);
+          } catch {}
+        },
+        cancel() {
+          if (!this.available()) return;
+          try { window.speechSynthesis.cancel(); } catch {}
+        },
+        speak(text) {
+          if (!text || !this.unlocked || !prefs.voiceOn || !soundFX.enabled || !this.available()) return;
+          const hero = HEROES[prefs.hero] || HEROES.spiderman;
+          try {
+            // No pile-up: a new message replaces whatever is speaking.
+            window.speechSynthesis.cancel();
+            const u = new window.SpeechSynthesisUtterance(text);
+            u.pitch = hero.pitch;
+            u.rate = hero.rate;
+            u.volume = 1;
+            const voice = this.pickVoice(hero);
+            if (voice) u.voice = voice;
+            window.speechSynthesis.speak(u);
+          } catch {}
+        },
+        say(event, vars) {
+          const hero = HEROES[prefs.hero] || HEROES.spiderman;
+          const variants = hero.lines[event];
+          if (!variants || !variants.length) return;
+          let idx = Math.floor(Math.random() * variants.length);
+          if (variants.length > 1 && this.lastLineByEvent[event] === idx) {
+            idx = (idx + 1) % variants.length;
+          }
+          this.lastLineByEvent[event] = idx;
+          let text = variants[idx];
+          if (vars) {
+            for (const key of Object.keys(vars)) {
+              text = text.split('{' + key + '}').join(String(vars[key]));
+            }
+          }
+          this.speak(text);
+        }
+      };
+      if (heroVoice.available()) {
+        heroVoice.refreshVoices();
+        try {
+          window.speechSynthesis.addEventListener('voiceschanged', () => heroVoice.refreshVoices());
+        } catch {}
+      }
+
+      // Apply hero theme + ink. Never touches game state, scores or
+      // timers, so switching mid-match only recolours and re-voices.
+      function applyHero(heroId, speakTest) {
+        const hero = HEROES[heroId] || HEROES.spiderman;
+        prefs.hero = HEROES[heroId] ? heroId : 'spiderman';
+        document.body.dataset.hero = prefs.hero;
+        // Auto ink follows the hero; a manually chosen ink is never
+        // overwritten by switching hero.
+        if (prefs.inkMode === 'auto') {
+          prefs.lineColor = prefs.theme === 'slate' ? hero.inkDark : hero.inkLight;
+        }
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          const bg = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+          if (bg) meta.setAttribute('content', bg);
+        }
+        HERO_ORDER.forEach(id => {
+          const btn = document.getElementById('hero-' + id);
+          if (btn) {
+            btn.classList.toggle('active', id === prefs.hero);
+            btn.setAttribute('aria-pressed', id === prefs.hero ? 'true' : 'false');
+          }
+        });
+        const cycleBtn = document.getElementById('btn-cycle-hero');
+        if (cycleBtn) cycleBtn.textContent = 'Hero: ' + hero.short;
+        refreshInkSwatches();
+        if (typeof updatePrefsSummary === 'function') updatePrefsSummary();
+        if (game) {
+          if (!screens.play.classList.contains('hidden')) updatePlayUI();
+          else if (!screens.result.classList.contains('hidden')) drawBoard($('result-canvas'), game, null);
+        }
+        if (speakTest) heroVoice.say('test');
+      }
 
       function saveStats() {
-        try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch {}
+        // Session stats only; nothing is stored between visits.
       }
 
       function clearTimers() {
+        gameGeneration += 1;
+        soundFX.clearPending();
+        heroVoice.cancel();
         if (aiTimer) { clearTimeout(aiTimer); clearInterval(aiTimer); aiTimer = null; }
         if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
         if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+        const replayBtn = document.getElementById('btn-watch-replay');
+        if (replayBtn) replayBtn.disabled = false;
       }
 
       function resetPointerState() {
         isDrawing = false;
         activePointerId = null;
         reticlePoint = null;
-        pointerEntryBlend = 0;
+        fingerPoint = null;
+        pendingJumpPoint = null;
       }
 
       // ==========================================
@@ -1691,6 +2368,10 @@
 
       function showScreen(name) {
         Object.keys(screens).forEach(k => screens[k].classList.toggle('hidden', k !== name));
+        if (name !== 'play') {
+          $('btn-concede').classList.add('hidden');
+          $('play-main').classList.remove('has-concede');
+        }
         if (name === 'home') refreshHomeStats();
       }
 
@@ -1701,7 +2382,7 @@
       }
 
       function updatePrefsSummary() {
-        const parts = [];
+        const parts = [(HEROES[prefs.hero] || HEROES.spiderman).label];
         if (prefs.mode === 'pass_and_play') {
           parts.push(`Handoff ${prefs.handoff ? 'On' : 'Off'}`);
         }
@@ -1711,21 +2392,114 @@
         $('prefs-summary').textContent = parts.join(' · ');
       }
 
-      // Build Color Swatches
+      // Build Color Swatches: Auto (hero) is the default; picking a colour
+      // switches to manual, which then sticks across hero switches until
+      // Auto is reselected.
       const swatchesEl = $('color-swatches');
+      const inkAutoBtn = document.createElement('button');
+      inkAutoBtn.type = 'button';
+      inkAutoBtn.id = 'ink-auto';
+      inkAutoBtn.className = 'swatch active';
+      inkAutoBtn.setAttribute('aria-pressed', 'true');
+      inkAutoBtn.setAttribute('aria-label', 'Auto line ink, follows hero theme');
+      const inkAutoDot = document.createElement('span');
+      inkAutoDot.className = 'dot';
+      const inkAutoLabel = document.createElement('span');
+      inkAutoLabel.textContent = 'Auto (hero)';
+      inkAutoBtn.appendChild(inkAutoDot);
+      inkAutoBtn.appendChild(inkAutoLabel);
+      inkAutoBtn.onclick = () => {
+        haptics.tap();
+        prefs.inkMode = 'auto';
+        const hero = HEROES[prefs.hero] || HEROES.spiderman;
+        prefs.lineColor = prefs.theme === 'slate' ? hero.inkDark : hero.inkLight;
+        refreshInkSwatches();
+      };
+      swatchesEl.appendChild(inkAutoBtn);
       LINE_COLORS.forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'swatch' + (prefs.lineColor === opt.hex ? ' active' : '');
+        btn.className = 'swatch';
+        btn.dataset.ink = opt.hex;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.setAttribute('aria-label', opt.label + ' line ink');
         btn.innerHTML = `<span class="dot" style="background:${opt.hex}"></span><span>${opt.label}</span>`;
         btn.onclick = () => {
           haptics.tap();
+          prefs.inkMode = 'manual';
           prefs.lineColor = opt.hex;
-          Array.from(swatchesEl.children).forEach(c => c.classList.remove('active'));
-          btn.classList.add('active');
+          refreshInkSwatches();
         };
         swatchesEl.appendChild(btn);
       });
+
+      function refreshInkSwatches() {
+        const hero = HEROES[prefs.hero] || HEROES.spiderman;
+        inkAutoDot.style.background = 'linear-gradient(135deg, ' + hero.accent + ' 50%, ' + hero.accent2 + ' 50%)';
+        const autoActive = prefs.inkMode === 'auto';
+        inkAutoBtn.classList.toggle('active', autoActive);
+        inkAutoBtn.setAttribute('aria-pressed', autoActive ? 'true' : 'false');
+        Array.from(swatchesEl.children).forEach(btn => {
+          if (btn === inkAutoBtn) return;
+          const active = prefs.inkMode === 'manual' && prefs.lineColor === btn.dataset.ink;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      // Hero voice & theme picker
+      const heroGridEl = $('hero-grid');
+      HERO_ORDER.forEach(id => {
+        const hero = HEROES[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'hero-' + id;
+        btn.className = 'choice-card' + (prefs.hero === id ? ' active' : '');
+        btn.setAttribute('aria-pressed', prefs.hero === id ? 'true' : 'false');
+        btn.setAttribute('aria-label', hero.label + ' voice and theme');
+        btn.innerHTML =
+          '<div class="choice-title">' + hero.label + '</div>' +
+          '<div class="choice-desc">' + hero.desc + '</div>' +
+          '<div class="hero-swatch">' + hero.swatches.map(c => '<span style="background:' + c + '"></span>').join('') + '</div>';
+        btn.onclick = () => {
+          haptics.tap();
+          heroVoice.prime();
+          applyHero(id, true);
+          showVoiceFeedback(voiceUnavailableMessage());
+        };
+        heroGridEl.appendChild(btn);
+      });
+
+      $('toggle-voice').onclick = () => {
+        haptics.tap();
+        prefs.voiceOn = !prefs.voiceOn;
+        $('toggle-voice').textContent = prefs.voiceOn ? 'On' : 'Off';
+        $('toggle-voice').classList.toggle('on', prefs.voiceOn);
+        $('toggle-voice').setAttribute('aria-pressed', prefs.voiceOn ? 'true' : 'false');
+        if (!prefs.voiceOn) heroVoice.cancel();
+        else { heroVoice.prime(); heroVoice.say('test'); }
+        showVoiceFeedback(voiceUnavailableMessage());
+        updatePrefsSummary();
+      };
+      $('btn-test-voice').onclick = () => {
+        haptics.tap();
+        const problem = voiceUnavailableMessage();
+        if (problem) {
+          // Never silent with no explanation.
+          showVoiceFeedback(problem);
+          announce(problem, true);
+          return;
+        }
+        showVoiceFeedback('');
+        heroVoice.prime();
+        heroVoice.say('test');
+      };
+      $('btn-cycle-hero').onclick = () => {
+        haptics.tap();
+        heroVoice.prime();
+        const next = HERO_ORDER[(HERO_ORDER.indexOf(prefs.hero) + 1) % HERO_ORDER.length];
+        applyHero(next, true);
+      };
 
       // Preferences Drawer Toggle
       $('btn-toggle-prefs').onclick = () => {
@@ -1742,7 +2516,9 @@
         haptics.tap();
         prefs.mode = 'vs_ai';
         $('mode-vs-ai').classList.add('active');
+        $('mode-vs-ai').setAttribute('aria-pressed', 'true');
         $('mode-pass').classList.remove('active');
+        $('mode-pass').setAttribute('aria-pressed', 'false');
         $('panel-ai').classList.remove('hidden');
         $('panel-pass').classList.add('hidden');
         $('row-handoff').classList.add('hidden');
@@ -1752,7 +2528,9 @@
         haptics.tap();
         prefs.mode = 'pass_and_play';
         $('mode-pass').classList.add('active');
+        $('mode-pass').setAttribute('aria-pressed', 'true');
         $('mode-vs-ai').classList.remove('active');
+        $('mode-vs-ai').setAttribute('aria-pressed', 'false');
         $('panel-pass').classList.remove('hidden');
         $('panel-ai').classList.add('hidden');
         $('row-handoff').classList.remove('hidden');
@@ -1763,22 +2541,33 @@
         haptics.tap();
         prefs.humanRole = 'tracer';
         $('role-tracer').classList.add('active');
+        $('role-tracer').setAttribute('aria-pressed', 'true');
         $('role-caller').classList.remove('active');
+        $('role-caller').setAttribute('aria-pressed', 'false');
       };
       $('role-caller').onclick = () => {
         haptics.tap();
         prefs.humanRole = 'caller';
         $('role-caller').classList.add('active');
+        $('role-caller').setAttribute('aria-pressed', 'true');
         $('role-tracer').classList.remove('active');
+        $('role-tracer').setAttribute('aria-pressed', 'false');
       };
 
+      const DIFF_HINTS = {
+        casual: 'Friendly calls, and the AI tracer rushes and wobbles — great for learning.',
+        tactician: 'Smart calls, but it makes mistakes — a good tracer wins often.',
+        grandmaster: 'Its strongest calls and cleanest tracing — still beatable.'
+      };
       ['casual', 'tactician', 'grandmaster'].forEach(d => {
         $('diff-' + d).onclick = () => {
           haptics.tap();
           prefs.difficulty = d;
           ['casual', 'tactician', 'grandmaster'].forEach(x => {
             $('diff-' + x).classList.toggle('active', x === d);
+            $('diff-' + x).setAttribute('aria-pressed', x === d ? 'true' : 'false');
           });
+          $('diff-hint').textContent = DIFF_HINTS[d];
         };
       });
 
@@ -1787,6 +2576,7 @@
         prefs.handoff = !prefs.handoff;
         $('toggle-handoff').textContent = prefs.handoff ? 'On' : 'Off';
         $('toggle-handoff').classList.toggle('on', prefs.handoff);
+        $('toggle-handoff').setAttribute('aria-pressed', prefs.handoff ? 'true' : 'false');
         updatePrefsSummary();
       };
 
@@ -1795,6 +2585,7 @@
         prefs.timedMode = !prefs.timedMode;
         $('toggle-timer').textContent = prefs.timedMode ? 'On' : 'Off';
         $('toggle-timer').classList.toggle('on', prefs.timedMode);
+        $('toggle-timer').setAttribute('aria-pressed', prefs.timedMode ? 'true' : 'false');
         updatePrefsSummary();
       };
 
@@ -1803,6 +2594,13 @@
         prefs.theme = prefs.theme === 'studio' ? 'slate' : 'studio';
         $('toggle-theme').textContent = prefs.theme === 'studio' ? 'Light' : 'Dark';
         $('toggle-theme').classList.toggle('on', prefs.theme === 'slate');
+        $('toggle-theme').setAttribute('aria-pressed', prefs.theme === 'slate' ? 'true' : 'false');
+        // Auto ink swaps to the variant that stays visible on the newly
+        // chosen board style; a manual ink is left exactly as picked.
+        if (prefs.inkMode === 'auto') {
+          const hero = HEROES[prefs.hero] || HEROES.spiderman;
+          prefs.lineColor = prefs.theme === 'slate' ? hero.inkDark : hero.inkLight;
+        }
         updatePrefsSummary();
       };
 
@@ -1811,6 +2609,7 @@
         prefs.touchOffset = !prefs.touchOffset;
         $('toggle-touch-offset').textContent = prefs.touchOffset ? 'On' : 'Off';
         $('toggle-touch-offset').classList.toggle('on', prefs.touchOffset);
+        $('toggle-touch-offset').setAttribute('aria-pressed', prefs.touchOffset ? 'true' : 'false');
         updatePrefsSummary();
       };
 
@@ -1818,6 +2617,9 @@
         haptics.tap();
         soundFX.enabled = !soundFX.enabled;
         $('btn-toggle-sound-home').textContent = 'Sound: ' + (soundFX.enabled ? 'On' : 'Off');
+        $('btn-toggle-sound-home').setAttribute('aria-pressed', soundFX.enabled ? 'true' : 'false');
+        if (!soundFX.enabled) heroVoice.cancel();
+        showVoiceFeedback(voiceUnavailableMessage());
       };
 
       $('btn-open-guide-home').onclick = () => {
@@ -1834,16 +2636,18 @@
       // ==========================================
       function drawBoard(canvas, state, replayProgress) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        if (canvas.width !== BOARD_WIDTH * dpr) {
-          canvas.width = BOARD_WIDTH * dpr;
-          canvas.height = BOARD_HEIGHT * dpr;
+        const targetW = Math.round(BOARD_WIDTH * dpr);
+        const targetH = Math.round(BOARD_HEIGHT * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
         }
         const ctx = canvas.getContext('2d');
         const theme = THEMES[prefs.theme];
         const allClaimed = state.nodes.every(n => n.claimed);
 
         ctx.save();
-        ctx.scale(dpr, dpr);
+        ctx.setTransform(canvas.width / BOARD_WIDTH, 0, 0, canvas.height / BOARD_HEIGHT, 0, 0);
 
         ctx.fillStyle = theme.bg;
         ctx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
@@ -1872,15 +2676,13 @@
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 10; }
+          // Draw exactly through every traced point. A smoothing curve
+          // cuts corners and visibly leaves the finger on sharp turns.
           ctx.beginPath();
           ctx.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length - 1; i++) {
-            const xc = (pts[i].x + pts[i + 1].x) / 2;
-            const yc = (pts[i].y + pts[i + 1].y) / 2;
-            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x, pts[i].y);
           }
-          const last = pts[pts.length - 1];
-          ctx.lineTo(last.x, last.y);
           ctx.stroke();
           ctx.restore();
         }
@@ -1897,16 +2699,30 @@
               color: '#DC2626'
             });
           }
-          const totalPts = replayLegs.reduce((sum, leg) => sum + leg.points.length, 0);
-          if (totalPts > 1) {
-            let remaining = Math.max(2, Math.floor(totalPts * replayProgress));
-            for (const leg of replayLegs) {
-              if (remaining <= 1) break;
-              const take = Math.min(leg.points.length, remaining);
-              if (take >= 2) {
-                drawPolyline(leg.points.slice(0, take), leg.color, LINE_STROKE_WIDTH, true);
+          // Slice by segment fraction so empty/tiny legs and very small
+          // progress draw a short partial segment instead of jumping.
+          const validLegs = replayLegs.filter(leg => leg.points && leg.points.length >= 2);
+          const totalSegments = validLegs.reduce((sum, leg) => sum + (leg.points.length - 1), 0);
+          if (totalSegments > 0) {
+            let remaining = totalSegments * Math.max(0, Math.min(1, replayProgress));
+            for (const leg of validLegs) {
+              if (remaining <= 0) break;
+              const legSegments = leg.points.length - 1;
+              if (remaining >= legSegments) {
+                drawPolyline(leg.points, leg.color, LINE_STROKE_WIDTH, true);
+                remaining -= legSegments;
+              } else {
+                const whole = Math.floor(remaining);
+                const frac = remaining - whole;
+                const pts = leg.points.slice(0, whole + 1);
+                if (frac > 0) {
+                  const a = leg.points[whole];
+                  const b = leg.points[whole + 1];
+                  pts.push({ x: a.x + (b.x - a.x) * frac, y: a.y + (b.y - a.y) * frac });
+                }
+                if (pts.length >= 2) drawPolyline(pts, leg.color, LINE_STROKE_WIDTH, true);
+                remaining = 0;
               }
-              remaining -= take;
             }
           }
         } else {
@@ -1934,19 +2750,20 @@
         // Home Hub
         const isHomeTarget = state.phase === 'RETURN_HOME';
         const isHomeCallPrompt = state.phase === 'CALLING' && allClaimed;
+        const hero = HEROES[prefs.hero] || HEROES.spiderman;
         ctx.save();
         if (isHomeTarget || isHomeCallPrompt) {
           ctx.beginPath();
           ctx.arc(state.home.x, state.home.y, state.home.radius + 11, 0, Math.PI * 2);
-          ctx.fillStyle = isHomeTarget ? 'rgba(5,150,105,0.14)' : 'rgba(37,99,235,0.14)';
+          ctx.fillStyle = isHomeTarget ? 'rgba(5,150,105,0.14)' : hero.accent + '24';
           ctx.fill();
-          ctx.strokeStyle = isHomeTarget ? '#059669' : '#2563EB';
+          ctx.strokeStyle = isHomeTarget ? '#059669' : hero.accent;
           ctx.lineWidth = 3;
           ctx.stroke();
         }
         ctx.beginPath();
         ctx.arc(state.home.x, state.home.y, state.home.radius, 0, Math.PI * 2);
-        ctx.fillStyle = isHomeTarget ? '#059669' : isHomeCallPrompt ? '#2563EB' : theme.homeBg;
+        ctx.fillStyle = isHomeTarget ? '#059669' : isHomeCallPrompt ? hero.accent : hero.homeColor;
         ctx.fill();
         ctx.lineWidth = 2.5;
         ctx.strokeStyle = theme.homeStroke;
@@ -1967,7 +2784,7 @@
 
         ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = isHomeCallPrompt ? '#2563EB' : isHomeTarget ? '#059669' : theme.isDark ? '#A1A1AA' : '#52525B';
+        ctx.fillStyle = isHomeCallPrompt ? hero.accent : isHomeTarget ? '#059669' : theme.isDark ? '#A1A1AA' : '#52525B';
         ctx.fillText(isHomeCallPrompt ? 'TAP HOME' : 'HOME', state.home.x, state.home.y + state.home.radius + 18);
         ctx.restore();
 
@@ -2023,9 +2840,25 @@
           ctx.restore();
         }
 
-        // Live Offset Reticle Ring during active human drawing
-        if (typeof replayProgress !== 'number' && isDrawing && reticlePoint && tracingActive) {
+        // Live Offset Reticle Ring when optional touch offset is active:
+        // ring = where the line is, dot + dashed link = your finger, so
+        // the deliberate shift is never a mystery.
+        if (typeof replayProgress !== 'number' && isDrawing && reticlePoint && tracingActive && prefs.touchOffset && activePointerType === 'touch') {
           ctx.save();
+          if (fingerPoint) {
+            ctx.beginPath();
+            ctx.setLineDash([4, 5]);
+            ctx.strokeStyle = prefs.lineColor;
+            ctx.lineWidth = 1.6;
+            ctx.moveTo(fingerPoint.x, fingerPoint.y);
+            ctx.lineTo(reticlePoint.x, reticlePoint.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(fingerPoint.x, fingerPoint.y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = prefs.lineColor + '55';
+            ctx.fill();
+          }
           ctx.beginPath();
           ctx.arc(reticlePoint.x, reticlePoint.y, 13, 0, Math.PI * 2);
           ctx.fillStyle = prefs.lineColor + '24';
@@ -2078,6 +2911,28 @@
           (prefs.mode === 'pass_and_play' || prefs.humanRole === 'tracer');
       }
 
+      // The tracer is a human (vs-AI tracer role, or Player 2 in Pass & Play).
+      function isHumanTracerTurn() {
+        return Boolean(game) && (prefs.mode === 'pass_and_play' || prefs.humanRole === 'tracer');
+      }
+
+      // True only while a human is the player who must act. The turn timer
+      // runs exclusively on human turns — never during AI turns.
+      function isHumanTurn() {
+        if (!game) return false;
+        if (game.phase === 'CALLING') return canHumanCall();
+        if (game.phase === 'TRACING' || game.phase === 'RETURN_HOME') return canHumanTrace();
+        return false;
+      }
+
+      // A human tracer is trapped when the solver finds no clean route to
+      // the called target. Surfaced on screen with a Concede path so the
+      // player is never forced to foul just to end the match.
+      function detectTrapped(targetPoint, targetId, isReturningHome) {
+        if (!isHumanTracerTurn()) return false;
+        return !solveAILeg(game.anchor, targetPoint, game.committedLegs, game.home, game.nodes, targetId, isReturningHome);
+      }
+
       function getFoulDescriptor(col) {
         if (!col) return { typeLabel: 'Path Intersection Foul', detail: 'The drawn path crossed an earlier segment.' };
         if (col.reason === 'timeout') return { typeLabel: 'Turn Timer Expired', detail: 'Ran out of time before completing the path segment.' };
@@ -2105,11 +2960,12 @@
         $('result-board-frame').classList.toggle('dark', prefs.theme === 'slate');
 
         const banner = $('turn-banner');
-        banner.classList.remove('foul', 'won');
+        banner.classList.remove('foul', 'won', 'trapped');
         const badge = $('target-badge');
         badge.classList.add('hidden');
 
         let title = '', sub = '';
+        let showConcede = false;
         if (game.phase === 'CALLING') {
           if (allClaimed) {
             if (canHumanCall()) {
@@ -2130,7 +2986,13 @@
           badge.classList.remove('hidden');
           badge.textContent = String(game.targetNodeId);
           badge.style.background = prefs.lineColor;
-          if (canHumanTrace() || (prefs.mode === 'pass_and_play' && game.handoffPending)) {
+          if (game.trapped && isHumanTracerTurn()) {
+            banner.classList.add('trapped');
+            title = `Trapped · No safe path to #${game.targetNodeId}`;
+            sub = `No clean route to #${game.targetNodeId} was found. Concede to end the match without a foul, or try anyway.`;
+            showConcede = !game.handoffPending;
+            if (showConcede) badge.classList.add('hidden');
+          } else if (canHumanTrace() || (prefs.mode === 'pass_and_play' && game.handoffPending)) {
             title = `Player 2 · Drag to #${game.targetNodeId}`;
             sub = `Start inside ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel} and hold to #${game.targetNodeId}.`;
           } else {
@@ -2138,8 +3000,15 @@
             sub = 'Any crossed line, wrong node, or wall touch is a foul.';
           }
         } else if (game.phase === 'RETURN_HOME') {
-          title = canHumanTrace() ? 'Final Step · Return to Home' : 'AI returning to Home...';
-          sub = 'Trace cleanly back to Home without fouling.';
+          if (game.trapped && isHumanTracerTurn()) {
+            banner.classList.add('trapped');
+            title = 'Trapped · No safe path Home';
+            sub = 'No clean route back Home was found. Concede to end the match without a foul, or try anyway.';
+            showConcede = !game.handoffPending;
+          } else {
+            title = canHumanTrace() ? 'Final Step · Return to Home' : 'AI returning to Home...';
+            sub = 'Trace cleanly back to Home without fouling.';
+          }
         } else if (game.phase === 'COLLISION') {
           banner.classList.add('foul');
           const desc = getFoulDescriptor(game.collision);
@@ -2151,8 +3020,20 @@
           sub = 'All 9 numbers connected without a foul.';
         }
 
+        const finalSub = game.statusNote
+          ? (game.trapped && isHumanTracerTurn() ? game.statusNote + ' ' + sub : game.statusNote)
+          : sub;
         $('banner-title').textContent = title;
-        $('banner-sub').textContent = game.statusNote || sub;
+        $('banner-sub').textContent = finalSub;
+        const concedeBtn = $('btn-concede');
+        concedeBtn.classList.toggle('hidden', !showConcede);
+        concedeBtn.setAttribute('aria-label', game.phase === 'RETURN_HOME'
+          ? 'Concede match — no safe path Home'
+          : `Concede match — no safe path to number ${game.targetNodeId}`);
+        $('play-main').classList.toggle('has-concede', showConcede);
+        $('play-canvas').setAttribute('aria-label',
+          `SmartPath game board. ${claimedCount} of 9 numbers connected. ${title}. ${finalSub}`);
+        announce(title + '. ' + finalSub);
 
         const p1 = prefs.mode === 'vs_ai' ? (prefs.humanRole === 'caller' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 1';
         const p2 = prefs.mode === 'vs_ai' ? (prefs.humanRole === 'tracer' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 2';
@@ -2164,7 +3045,9 @@
         $('handoff-overlay').classList.toggle('hidden', !game.handoffPending);
         if (game.handoffPending) {
           $('handoff-title').textContent = game.phase === 'RETURN_HOME' ? 'Target: Return HOME' : `Target: Node #${game.targetNodeId}`;
-          $('handoff-desc').textContent = `Hand the device to Player 2. Tap below to drag from ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel}.`;
+          $('handoff-desc').textContent = game.trapped
+            ? 'Hand the device to Player 2. No safe path was found — Player 2 can concede without a foul, or try anyway.'
+            : `Hand the device to Player 2. Tap below to drag from ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel}.`;
         }
 
         drawBoard($('play-canvas'), game, null);
@@ -2174,7 +3057,7 @@
         if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
         const badge = $('play-timer');
         if (!prefs.timedMode || !game || game.handoffPending || pendingFoulFinish ||
-            (game.phase !== 'CALLING' && game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
+            game.trapped || !isHumanTurn()) {
           badge.classList.add('hidden');
           return;
         }
@@ -2184,7 +3067,12 @@
         badge.classList.remove('urgent');
 
         turnTimer = setInterval(() => {
-          if (!game || game.handoffPending || pendingFoulFinish) return;
+          if (!game || game.handoffPending || pendingFoulFinish || game.trapped || !isHumanTurn()) {
+            clearInterval(turnTimer);
+            turnTimer = null;
+            badge.classList.add('hidden');
+            return;
+          }
           game.secondsLeft -= 1;
           badge.textContent = `${game.secondsLeft}s`;
           badge.classList.toggle('urgent', game.secondsLeft <= 5);
@@ -2192,9 +3080,10 @@
             clearInterval(turnTimer);
             turnTimer = null;
             if (game.phase === 'CALLING' && canHumanCall()) {
+              // Announced auto-call: first open number (or HOME), never silent.
               const open = game.nodes.filter(n => !n.claimed);
-              if (open.length > 0) selectNode(open[0].id);
-              else selectHome();
+              if (open.length > 0) selectNode(open[0].id, { autoCalled: true });
+              else selectHome({ autoCalled: true });
             } else if ((game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && canHumanTrace()) {
               const foulPt = game.activeStroke.length ? game.activeStroke[game.activeStroke.length - 1] : game.anchor;
               triggerFoul({ point: foulPt, reason: 'timeout' });
@@ -2211,6 +3100,9 @@
 
         const board = createBoard();
         game = {
+          mode: prefs.mode,
+          humanRole: prefs.humanRole,
+          difficulty: prefs.difficulty,
           home: board.home,
           nodes: board.nodes,
           phase: 'CALLING',
@@ -2221,28 +3113,33 @@
           committedLegs: [],
           activeStroke: [],
           collision: null,
+          trapped: false,
           statusNote: '',
           handoffPending: false,
           secondsLeft: 20,
           startTime: Date.now()
         };
 
+        lastAnnounced = '';
         showScreen('play');
         updatePlayUI();
         startTurnTimer();
+        if (!(prefs.mode === 'vs_ai' && prefs.humanRole === 'tracer')) heroVoice.say('start');
         scheduleAITurnIfNeeded();
       }
 
-      function finishMatch(winner) {
+      function finishMatch(winner, reason) {
         clearTimers();
         resetPointerState();
         const connected = game.nodes.filter(n => n.claimed).length;
         const totalLen = Math.round(game.committedLegs.reduce((s, l) => s + computePolylineLength(l.points), 0));
         const durationSec = Math.max(1, Math.round((Date.now() - game.startTime) / 1000));
 
-        if (prefs.mode === 'vs_ai') {
+        if (game.mode === 'vs_ai') {
           stats.matches += 1;
-          if (winner === prefs.humanRole) {
+          // winner is 'caller' (P1) or 'tracer' (P2); count a win only when
+          // the role the human played at match start is the winning role.
+          if (winner === game.humanRole) {
             stats.wins += 1;
             stats.streak += 1;
             if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
@@ -2252,13 +3149,22 @@
           saveStats();
         }
 
-        $('result-mode-label').textContent = prefs.mode === 'vs_ai' ? `Player vs. AI (${prefs.difficulty})` : 'Local Pass & Play';
-        $('result-headline').textContent = winner === 'tracer' ? 'Player 2 Wins · Clean Return' : 'Player 1 Wins · Foul Committed';
-        if (prefs.mode === 'vs_ai') {
-          $('result-sub').textContent = winner === prefs.humanRole ? 'Great match! You won this round.' : 'The AI won this round. Try another strategy!';
+        $('result-mode-label').textContent = game.mode === 'vs_ai' ? `Player vs. AI (${game.difficulty})` : 'Local Pass & Play';
+        $('result-headline').textContent = reason === 'concede'
+          ? 'Player 1 Wins · No Safe Path'
+          : winner === 'tracer' ? 'Player 2 Wins · Clean Return' : 'Player 1 Wins · Foul Committed';
+        if (reason === 'concede') {
+          $('result-sub').textContent = game.mode === 'vs_ai'
+            ? 'No clean route was left, so you conceded without a foul. Try another strategy!'
+            : 'Player 2 conceded — no clean route was left. Swap roles next round to test both sides.';
+        } else if (game.mode === 'vs_ai') {
+          $('result-sub').textContent = winner === game.humanRole ? 'Great match! You won this round.' : 'The AI won this round. Try another strategy!';
         } else {
           $('result-sub').textContent = 'Swap roles next round to test both sides.';
         }
+        $('result-canvas').setAttribute('aria-label',
+          `Final SmartPath board. ${connected} of 9 numbers connected. ${$('result-headline').textContent}.`);
+        announce($('result-headline').textContent + '. ' + $('result-sub').textContent, true);
 
         $('res-connected').textContent = `${connected}/9`;
         $('res-length').textContent = `${totalLen}px`;
@@ -2266,6 +3172,11 @@
 
         showScreen('result');
         drawBoard($('result-canvas'), game, null);
+        if (game.mode === 'vs_ai') {
+          heroVoice.say(winner === game.humanRole ? 'win' : 'lose');
+        } else {
+          heroVoice.say(winner === 'tracer' ? 'win' : 'lose');
+        }
       }
 
       function triggerFoul(col) {
@@ -2273,14 +3184,15 @@
         clearTimers();
         resetPointerState();
         game.collision = col;
+        game.trapped = false;
         game.phase = 'COLLISION';
         soundFX.collision();
         haptics.foul();
         updatePlayUI();
 
         const desc = getFoulDescriptor(col);
-        const offender = prefs.mode === 'vs_ai'
-          ? (prefs.humanRole === 'caller' ? `SmartPath AI (${prefs.difficulty})` : 'You (Path Tracer)')
+        const offender = game.mode === 'vs_ai'
+          ? (game.humanRole === 'caller' ? `SmartPath AI (${game.difficulty})` : 'You (Path Tracer)')
           : 'Player 2 (Path Tracer)';
 
         $('foul-title').textContent = desc.typeLabel;
@@ -2288,36 +3200,79 @@
         $('foul-offender').innerHTML = `${offender} committed a foul. <strong>Player 1 (Caller) wins.</strong>`;
         pendingFoulFinish = () => finishMatch('caller');
         $('foul-modal').classList.remove('hidden');
+        announce(desc.typeLabel + '. ' + desc.detail + ' Player 1 (Caller) wins.', true);
+        if (col && col.reason === 'hit_wall') heroVoice.say('foulWall');
+        else if (col && col.reason === 'hit_unintended_node') heroVoice.say('foulNode', { n: col.hitNodeId || '' });
+        else if (col && col.reason === 'timeout') heroVoice.say('foulTime');
+        else heroVoice.say('foulCross');
       }
 
-      function selectNode(nodeId) {
+      function selectNode(nodeId, opts) {
         if (!game || game.phase !== 'CALLING') return;
         const node = game.nodes.find(n => n.id === nodeId && !n.claimed);
         if (!node) return;
+        const autoCalled = Boolean(opts && opts.autoCalled);
         soundFX.selectNode(game.step);
         haptics.tap();
         game.targetNodeId = node.id;
         game.activeStroke = [];
-        game.statusNote = '';
         game.phase = 'TRACING';
+        game.trapped = detectTrapped(node, node.id, false);
+        game.statusNote = autoCalled
+          ? `Time up — auto-called #${node.id} (first open number).`
+          : '';
         if (prefs.mode === 'pass_and_play' && prefs.handoff) game.handoffPending = true;
         updatePlayUI();
         startTurnTimer();
+        if (autoCalled) {
+          heroVoice.speak(game.trapped
+            ? `Time up. Auto-called number ${node.id}. No safe path — trapped. Concede is available.`
+            : `Time up. Auto-called number ${node.id}.`);
+        } else if (game.trapped) {
+          heroVoice.say('trapped');
+        } else if (prefs.mode === 'vs_ai' && prefs.humanRole === 'tracer') {
+          heroVoice.say('call', { n: node.id });
+        }
         scheduleAITurnIfNeeded();
       }
 
-      function selectHome() {
+      function selectHome(opts) {
         if (!game || game.phase !== 'CALLING' || !game.nodes.every(n => n.claimed)) return;
+        const autoCalled = Boolean(opts && opts.autoCalled);
         soundFX.selectNode(game.step);
         haptics.tap();
         game.targetNodeId = null;
         game.activeStroke = [];
-        game.statusNote = '';
         game.phase = 'RETURN_HOME';
+        game.trapped = detectTrapped(game.home, null, true);
+        game.statusNote = autoCalled
+          ? 'Time up — auto-called HOME (all 9 connected).'
+          : '';
         if (prefs.mode === 'pass_and_play' && prefs.handoff) game.handoffPending = true;
         updatePlayUI();
         startTurnTimer();
+        if (autoCalled) {
+          heroVoice.speak(game.trapped
+            ? 'Time up. Auto-called home. No safe path — trapped. Concede is available.'
+            : 'Time up. Auto-called home.');
+        } else if (game.trapped) {
+          heroVoice.say('trapped');
+        } else if (prefs.mode === 'vs_ai' && prefs.humanRole === 'tracer') {
+          heroVoice.say('homeCall');
+        }
         scheduleAITurnIfNeeded();
+      }
+
+      // Acknowledge a trapped call: Caller wins, no foul committed.
+      function concedeMatch() {
+        if (!game || !game.trapped || !isHumanTracerTurn() || game.handoffPending) return;
+        if (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME') return;
+        clearTimers();
+        resetPointerState();
+        game.activeStroke = [];
+        game.trapped = false;
+        game.phase = 'CONCEDED';
+        finishMatch('caller', 'concede');
       }
 
       function completeLeg(finalPts) {
@@ -2339,6 +3294,8 @@
         game.anchorLabel = String(targetNode.id);
         game.targetNodeId = null;
         game.activeStroke = [];
+        game.trapped = false;
+        game.statusNote = '';
         game.step += 1;
         game.phase = 'CALLING';
         updatePlayUI();
@@ -2348,8 +3305,6 @@
 
       function completeReturnHome(finalPts) {
         resetPointerState();
-        soundFX.roundWon();
-        haptics.win();
         game.committedLegs.push({
           id: 'leg-home',
           step: game.step,
@@ -2359,20 +3314,35 @@
           color: prefs.lineColor
         });
         game.activeStroke = [];
+        game.trapped = false;
+        game.statusNote = '';
         game.phase = 'TRACER_WON';
-        updatePlayUI();
+        // Cancel stale AI/turn/replay timers first, THEN schedule the win
+        // arpeggio — clearing afterwards used to cancel every note.
+        // Exit/restart still clearTimers(), so pending notes never leak
+        // into the next screen or match.
         clearTimers();
-        setTimeout(() => finishMatch('tracer'), 850);
+        updatePlayUI();
+        soundFX.roundWon();
+        haptics.win();
+        const finishedGame = game;
+        const gen = gameGeneration;
+        setTimeout(() => {
+          if (gen === gameGeneration && game === finishedGame && game.phase === 'TRACER_WON') finishMatch('tracer');
+        }, 850);
       }
 
       function scheduleAITurnIfNeeded() {
         if (prefs.mode !== 'vs_ai' || !game) return;
         if (aiTimer) { clearTimeout(aiTimer); clearInterval(aiTimer); aiTimer = null; }
+        const gen = gameGeneration;
+        const gameRef = game;
+        const isStale = () => gen !== gameGeneration || game !== gameRef;
 
         // AI Caller
         if (prefs.humanRole === 'tracer' && game.phase === 'CALLING') {
           aiTimer = setTimeout(() => {
-            if (!game || game.phase !== 'CALLING') return;
+            if (isStale() || !game || game.phase !== 'CALLING') return;
             if (game.nodes.every(n => n.claimed)) {
               selectHome();
             } else {
@@ -2389,76 +3359,50 @@
           const targetPt = isReturning ? game.home : game.nodes.find(n => n.id === game.targetNodeId);
           if (!targetPt) return;
 
-          const solved = solveAILeg(
+          const planned = planAITracerLeg(
             game.anchor, targetPt, game.committedLegs, game.home, game.nodes,
-            isReturning ? null : game.targetNodeId, isReturning
+            isReturning ? null : game.targetNodeId, isReturning, prefs.difficulty
           );
-
           soundFX.startTrace();
+          if (!planned || planned.points.length < 2) return;
 
-          if (solved && solved.points.length >= 2) {
-            const pts = solved.points;
-            const drawn = [pts[0]];
-            let idx = 1;
-            const intervalMs = Math.max(16, Math.min(34, Math.floor(850 / pts.length)));
+          // Animate the planned polyline faithfully: evenly resampled
+          // points lying exactly on it, revealed at constant speed.
+          // No smoothing, no excursions — what was planned is drawn,
+          // and the foul check judges each revealed segment live.
+          const pts = resamplePolyline(planned.points, 10);
+          const drawn = [pts[0]];
+          let idx = 1;
+          const totalLen = computePolylineLength(pts);
+          const durationMs = Math.max(600, Math.min(1500, totalLen * 1.15));
+          const intervalMs = Math.max(14, Math.min(40, Math.floor(durationMs / Math.max(1, pts.length - 1))));
 
-            aiTimer = setInterval(() => {
-              if (!game || (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
-                clearInterval(aiTimer); aiTimer = null; return;
-              }
-              const prevPt = drawn[drawn.length - 1];
-              const nextPt = pts[idx];
-              const safety = checkContinuousSegmentSafety(
-                prevPt, nextPt, drawn, game.committedLegs, game.anchor, game.home,
-                game.nodes, isReturning ? null : game.targetNodeId, isReturning
-              );
-              drawn.push(nextPt);
-              game.activeStroke = drawn.slice();
+          aiTimer = setInterval(() => {
+            if (isStale() || !game || (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
+              clearInterval(aiTimer); aiTimer = null; return;
+            }
+            const prevPt = drawn[drawn.length - 1];
+            const nextPt = pts[idx];
+            const safety = checkContinuousSegmentSafety(
+              prevPt, nextPt, drawn, game.committedLegs, game.anchor, game.home,
+              game.nodes, isReturning ? null : game.targetNodeId, isReturning
+            );
+            drawn.push(nextPt);
+            game.activeStroke = drawn.slice();
 
-              if (safety.collision) {
-                clearInterval(aiTimer); aiTimer = null;
-                triggerFoul(safety.collision);
-                return;
-              }
-              updatePlayUI();
-              idx += 1;
-              if (idx >= pts.length) {
-                clearInterval(aiTimer); aiTimer = null;
-                if (isReturning) completeReturnHome(drawn);
-                else completeLeg(drawn);
-              }
-            }, intervalMs);
-          } else {
-            // Trapped AI attempts straight line until hitting line/node/wall foul
-            const steps = Math.max(24, Math.ceil(dist(game.anchor, targetPt) / 10));
-            const startPt = { x: game.anchor.x, y: game.anchor.y };
-            const probe = [startPt];
-            let stepIdx = 0;
-
-            aiTimer = setInterval(() => {
-              if (!game || (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME')) {
-                clearInterval(aiTimer); aiTimer = null; return;
-              }
-              stepIdx += 1;
-              const t = stepIdx / steps;
-              const nextPt = {
-                x: startPt.x + (targetPt.x - startPt.x) * t,
-                y: startPt.y + (targetPt.y - startPt.y) * t
-              };
-              const safety = checkContinuousSegmentSafety(
-                probe[probe.length - 1], nextPt, probe, game.committedLegs, game.anchor, game.home,
-                game.nodes, isReturning ? null : game.targetNodeId, isReturning
-              );
-              probe.push(nextPt);
-              game.activeStroke = probe.slice();
-              updatePlayUI();
-
-              if (safety.collision || stepIdx >= steps) {
-                clearInterval(aiTimer); aiTimer = null;
-                triggerFoul(safety.collision || { point: nextPt, reason: 'crossed_path' });
-              }
-            }, 26);
-          }
+            if (safety.collision) {
+              clearInterval(aiTimer); aiTimer = null;
+              triggerFoul(safety.collision);
+              return;
+            }
+            updatePlayUI();
+            idx += 1;
+            if (idx >= pts.length) {
+              clearInterval(aiTimer); aiTimer = null;
+              if (isReturning) completeReturnHome(drawn);
+              else completeLeg(drawn);
+            }
+          }, intervalMs);
         }
       }
 
@@ -2467,33 +3411,36 @@
       // ==========================================
       const playCanvas = $('play-canvas');
 
+      // Exact 1:1 mapping: client (CSS) pixels -> board units via the
+      // canvas's displayed rect. The backing store / devicePixelRatio
+      // only affects rendering sharpness (drawBoard scales the context),
+      // never this mapping, so the traced point sits exactly under the
+      // finger or stylus at every board position. The only deliberate
+      // shift is the opt-in Touch Offset preference (default off).
       function toBoardCoords(clientX, clientY, applyTouchOffset) {
+        if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
         const rect = playCanvas.getBoundingClientRect();
-        const scaleX = BOARD_WIDTH / rect.width;
-        const scaleY = BOARD_HEIGHT / rect.height;
-        const rawY = (clientY - rect.top) * scaleY;
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        const rawX = ((clientX - rect.left) / rect.width) * BOARD_WIDTH;
+        const rawY = ((clientY - rect.top) / rect.height) * BOARD_HEIGHT;
         const useOffset = Boolean(applyTouchOffset && prefs.touchOffset);
         return clampToBoard({
-          x: (clientX - rect.left) * scaleX,
-          y: useOffset ? rawY - TOUCH_FINGER_OFFSET_Y * scaleY : rawY
-        });
-      }
-
-      function applySmoothEntry(rawTargetPt) {
-        if (!game || pointerEntryBlend >= 1) return rawTargetPt;
-        pointerEntryBlend = Math.min(1, pointerEntryBlend + 0.22);
-        const t = pointerEntryBlend;
-        const eased = t * t * (3 - 2 * t);
-        return clampToBoard({
-          x: game.anchor.x + (rawTargetPt.x - game.anchor.x) * eased,
-          y: game.anchor.y + (rawTargetPt.y - game.anchor.y) * eased
+          x: rawX,
+          y: useOffset ? rawY - TOUCH_FINGER_OFFSET_Y : rawY
         });
       }
 
       playCanvas.addEventListener('pointerdown', (e) => {
         if (!game) return;
         e.preventDefault();
+        if (!e.isPrimary) return;
+        if (e.pointerType !== 'touch' && e.button !== 0) return;
+
+        // Ignore palm rests / second fingers while already drawing a stroke
+        if (isDrawing && activePointerId !== null) return;
+
         const rawPt = toBoardCoords(e.clientX, e.clientY, false);
+        if (!rawPt) return;
 
         if (game.phase === 'CALLING' && canHumanCall()) {
           if (game.nodes.every(n => n.claimed)) {
@@ -2510,23 +3457,33 @@
         }
 
         if ((game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && canHumanTrace()) {
-          const isTouch = e.pointerType === 'touch';
-          const offsetPt = isTouch ? toBoardCoords(e.clientX, e.clientY, true) : rawPt;
-          const anchorRadius = (dist(game.anchor, game.home) < 5 ? game.home.radius : NODE_RADIUS) + 30;
+          const useTouchOffset = e.pointerType === 'touch' && prefs.touchOffset;
+          const offsetPt = useTouchOffset ? toBoardCoords(e.clientX, e.clientY, true) : rawPt;
+          const anchorIsHome = dist(game.anchor, game.home) < 5;
+          const anchorHubRadius = anchorIsHome ? game.home.radius : NODE_RADIUS;
+          // Tight grab pad (was +30): upper-row nodes 1-3 accept only starts
+          // close to the hub so touch offset cannot grab sloppily from above.
+          const isUpperRowAnchor = !anchorIsHome && game.anchor.y < BOARD_HEIGHT * 0.25;
+          const grabPad = anchorIsHome ? 16 : isUpperRowAnchor ? 8 : 14;
+          const anchorRadius = anchorHubRadius + grabPad;
 
-          if (dist(rawPt, game.anchor) <= anchorRadius || (isTouch && dist(offsetPt, game.anchor) <= anchorRadius)) {
+          if (dist(rawPt, game.anchor) <= anchorRadius || (useTouchOffset && offsetPt && dist(offsetPt, game.anchor) <= anchorRadius)) {
             isDrawing = true;
             activePointerId = e.pointerId;
             activePointerType = e.pointerType;
-            pointerEntryBlend = (isTouch && prefs.touchOffset) ? 0.15 : 1;
-            reticlePoint = isTouch ? offsetPt : rawPt;
-            playCanvas.setPointerCapture(e.pointerId);
+            pendingJumpPoint = null;
+            fingerPoint = rawPt;
+            reticlePoint = useTouchOffset && offsetPt ? offsetPt : rawPt;
+            try { playCanvas.setPointerCapture(e.pointerId); } catch {}
             game.activeStroke = [{ x: game.anchor.x, y: game.anchor.y }];
             game.statusNote = '';
             soundFX.startTrace();
             haptics.tap();
             updatePlayUI();
-            if (!isTouch) handleTracePoint(rawPt);
+            // The grab point is only where the finger landed inside the
+            // anchor — not a drawn move. Tracing it could foul the player
+            // before they move (e.g. landing on the side the previous leg
+            // arrived from); the stroke proper starts on pointermove.
           }
         }
       });
@@ -2535,55 +3492,119 @@
         if (!game || !isDrawing) return;
         const pts = game.activeStroke;
         if (pts.length === 0) return;
-        const prevPt = pts[pts.length - 1];
-        if (dist(prevPt, pt) < 3.5) {
+        const startPt = pts[pts.length - 1];
+        const jump = dist(startPt, pt);
+        if (jump < 3) {
           updatePlayUI();
           return;
         }
 
+        // Subdivide the move into short steps so a fast swipe is judged
+        // along the whole path the finger took — it cannot tunnel over
+        // a line/node/wall and foul (or capture) somewhere else, and the
+        // drawn line follows the finger step by step.
         const isReturning = game.phase === 'RETURN_HOME';
-        const safety = checkContinuousSegmentSafety(
-          prevPt, pt, pts, game.committedLegs, game.anchor, game.home,
-          game.nodes, isReturning ? null : game.targetNodeId, isReturning
-        );
-
-        pts.push(pt);
-        if (safety.collision) {
-          triggerFoul(safety.collision);
-          return;
-        }
-
-        if (game.phase === 'TRACING' && game.targetNodeId !== null) {
-          const targetNode = game.nodes.find(n => n.id === game.targetNodeId);
-          if (targetNode && dist(pt, targetNode) <= NODE_RADIUS + 4) {
-            completeLeg([...pts, { x: targetNode.x, y: targetNode.y }]);
+        const steps = Math.max(1, Math.ceil(jump / 12));
+        for (let stepIdx = 1; stepIdx <= steps; stepIdx++) {
+          if (!isDrawing || !game) return;
+          const t = stepIdx / steps;
+          const subPt = {
+            x: startPt.x + (pt.x - startPt.x) * t,
+            y: startPt.y + (pt.y - startPt.y) * t
+          };
+          const prevPt = pts[pts.length - 1];
+          const safety = checkContinuousSegmentSafety(
+            prevPt, subPt, pts, game.committedLegs, game.anchor, game.home,
+            game.nodes, isReturning ? null : game.targetNodeId, isReturning
+          );
+          pts.push(subPt);
+          if (safety.collision) {
+            triggerFoul(safety.collision);
+            return;
+          }
+          if (game.phase === 'TRACING' && game.targetNodeId !== null) {
+            const targetNode = game.nodes.find(n => n.id === game.targetNodeId);
+            if (targetNode && dist(subPt, targetNode) <= NODE_RADIUS + 4) {
+              completeLeg([...pts, ...straightLinePoints(subPt, targetNode, 12).slice(1)]);
+              return;
+            }
+          }
+          if (game.phase === 'RETURN_HOME' && dist(subPt, game.home) <= game.home.radius + 4) {
+            completeReturnHome([...pts, ...straightLinePoints(subPt, game.home, 12).slice(1)]);
             return;
           }
         }
-
-        if (game.phase === 'RETURN_HOME' && dist(pt, game.home) <= game.home.radius + 4) {
-          completeReturnHome([...pts, { x: game.home.x, y: game.home.y }]);
-          return;
-        }
-
         updatePlayUI();
       }
 
-      playCanvas.addEventListener('pointermove', (e) => {
-        if (!isDrawing || activePointerId !== e.pointerId) return;
-        e.preventDefault();
-        const isTouch = activePointerType === 'touch' || e.pointerType === 'touch';
-        const rawTarget = toBoardCoords(e.clientX, e.clientY, isTouch);
-        const pt = isTouch ? applySmoothEntry(rawTarget) : rawTarget;
+      // One active pointer only. A sample that teleports far from the
+      // line (>200 board units in one sample — a palm edge, a second
+      // contact, a glitch) is held unconfirmed: if the next sample
+      // continues away from the line it was a genuine fast swipe and
+      // both points are traced; if it comes back, the spike is dropped
+      // and the line never flings across the board.
+      function acceptTraceSample(pt, rawPt) {
+        if (!game || !isDrawing) return;
+        const pts = game.activeStroke;
+        const lastPt = pts.length ? pts[pts.length - 1] : null;
+        if (lastPt && !pendingJumpPoint && dist(lastPt, pt) > 200) {
+          pendingJumpPoint = { pt, rawPt };
+          return;
+        }
+        if (pendingJumpPoint && lastPt) {
+          const held = pendingJumpPoint;
+          pendingJumpPoint = null;
+          const continuesAway = dist(lastPt, pt) > dist(lastPt, held.pt) - 40;
+          if (continuesAway) {
+            fingerPoint = held.rawPt;
+            reticlePoint = held.pt;
+            handleTracePoint(held.pt);
+            if (!isDrawing) return;
+          }
+          // else: spike discarded; fall through with the current sample.
+          if (dist(lastPt, pt) > 200 && !continuesAway) {
+            pendingJumpPoint = { pt, rawPt };
+            return;
+          }
+        }
+        fingerPoint = rawPt;
         reticlePoint = pt;
         handleTracePoint(pt);
+      }
+
+      playCanvas.addEventListener('pointermove', (e) => {
+        // Single-pointer tracking: other fingers/palms never move the line.
+        if (!isDrawing || activePointerId !== e.pointerId || !e.isPrimary) return;
+        e.preventDefault();
+
+        // Prevent stylus hover or released mouse buttons from pulling the line
+        if ((activePointerType === 'pen' || activePointerType === 'mouse') && e.buttons === 0) {
+          handlePointerEnd(e);
+          return;
+        }
+
+        const useTouchOffset = activePointerType === 'touch' && prefs.touchOffset;
+        const samples = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+        const events = samples.length > 0 ? samples : [e];
+
+        for (const ev of events) {
+          if (!isDrawing) break;
+          if (ev.pointerId !== undefined && ev.pointerId !== activePointerId) continue;
+          const rawPt = toBoardCoords(ev.clientX, ev.clientY, false);
+          if (!rawPt) continue;
+          const pt = useTouchOffset ? toBoardCoords(ev.clientX, ev.clientY, true) : rawPt;
+          if (!pt) continue;
+          acceptTraceSample(pt, rawPt);
+        }
       });
 
       function handlePointerEnd(e) {
-        if (!isDrawing || activePointerId !== e.pointerId) return;
-        const endedId = e.pointerId;
+        if (!isDrawing || (e && e.pointerId !== undefined && activePointerId !== e.pointerId)) return;
+        const endedId = activePointerId;
         resetPointerState();
-        try { playCanvas.releasePointerCapture(endedId); } catch {}
+        if (endedId !== null) {
+          try { playCanvas.releasePointerCapture(endedId); } catch {}
+        }
         if (game && (game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && game.activeStroke.length > 0) {
           game.activeStroke = [];
           game.statusNote = game.phase === 'RETURN_HOME'
@@ -2595,20 +3616,40 @@
 
       playCanvas.addEventListener('pointerup', handlePointerEnd);
       playCanvas.addEventListener('pointercancel', handlePointerEnd);
+      playCanvas.addEventListener('lostpointercapture', handlePointerEnd);
+
+      // Non-passive touch listeners stop iOS Safari / Android scrolling, zoom, and Scribble while dragging
+      const preventCanvasDefault = (e) => { e.preventDefault(); };
+      playCanvas.addEventListener('touchstart', preventCanvasDefault, { passive: false });
+      playCanvas.addEventListener('touchmove', preventCanvasDefault, { passive: false });
+      playCanvas.addEventListener('contextmenu', preventCanvasDefault);
+      playCanvas.addEventListener('selectstart', preventCanvasDefault);
+
+      const handleWindowInterrupt = () => {
+        if (isDrawing) handlePointerEnd();
+      };
+      const handleVisibilityChange = () => {
+        if (document.hidden && isDrawing) handlePointerEnd();
+      };
+      window.addEventListener('blur', handleWindowInterrupt);
+      document.addEventListener('visibilitychange', handleVisibilityChange);
 
       // ==========================================
       // 9. BUTTONS & MODALS
       // ==========================================
       $('btn-start-match').onclick = () => {
         haptics.tap();
+        heroVoice.prime();
         startNewMatch();
       };
       $('btn-restart-play').onclick = () => {
         haptics.tap();
+        heroVoice.prime();
         startNewMatch();
       };
       $('btn-play-again').onclick = () => {
         haptics.tap();
+        heroVoice.prime();
         startNewMatch();
       };
 
@@ -2639,6 +3680,11 @@
         startTurnTimer();
       };
 
+      $('btn-concede').onclick = () => {
+        haptics.tap();
+        concedeMatch();
+      };
+
       $('btn-foul-ok').onclick = () => {
         haptics.tap();
         $('foul-modal').classList.add('hidden');
@@ -2648,9 +3694,10 @@
       };
 
       $('btn-watch-replay').onclick = () => {
-        if (!game) return;
+        if (!game || replayTimer) return;
         haptics.tap();
-        if (replayTimer) clearInterval(replayTimer);
+        const replayBtn = $('btn-watch-replay');
+        replayBtn.disabled = true;
         let prog = 0.02;
         const canvas = $('result-canvas');
         drawBoard(canvas, game, prog);
@@ -2660,11 +3707,13 @@
           if (prog >= 1) {
             clearInterval(replayTimer);
             replayTimer = null;
+            replayBtn.disabled = false;
             drawBoard(canvas, game, null);
           }
         }, 30);
       };
 
+      applyHero(prefs.hero, false);
       updatePrefsSummary();
       refreshHomeStats();
     })();
