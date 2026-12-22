@@ -16,10 +16,16 @@ https://albertbaretto.github.io/SmartPath/
 
 ## Features
 
-- Play vs AI as the Tracer or the Caller, or Pass & Play with a friend
+- Play with Computer as the Tracer or the Caller, Pass & Play with a friend,
+  or a private online friend room with invite link/code (V24)
 - Three difficulties: Casual, Tactician, Grandmaster
-- Hero voice styles and colour themes that talk back on fouls, traps and wins
+- Original guide voice styles and colour themes, tutorial, SmartPath Helper
+- Guest play with no login; optional any-email account, saved records,
+  Scores, Friends and League
 - Exact 1:1 finger and stylus tracing
+
+Current live version: **V24** (22 Dec 2026). V23 remains in this
+repository as `smartpath v23 muse.html` and in commit history.
 
 ## Copyright
 

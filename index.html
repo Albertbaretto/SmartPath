@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#F7F8FC" />
-  <title>SmartPath V23 — Strategic Path-Tracing Game</title>
+  <title>SmartPath V24 — One Line. Zero Crossings.</title>
   <style>
     :root {
       --bg: #F7F8FC;
@@ -98,45 +98,45 @@
     }
 
 
-    /* Hero colour themes — follows the selected hero voice.
+    /* Hero colour themes — follows the selected guide voice.
        Board canvas keeps its own light/dark preference for readability;
        hero colours drive chrome, accents, buttons and trace ink. */
-    body[data-hero="spiderman"] {
+    body[data-hero="weaver"] {
       --bg:#F7F8FC; --surface:#FFFFFF; --well:#EEF1F8; --well-hover:#E2E8F5;
       --ink:#17233F; --body:#45506B; --muted:#5B657D; --danger-text:#B91C1C; --border:#DFE4F0; --divider:#EDF0F7;
       --accent:#1D4ED8; --accent-dark:#1E40AF; --accent-soft:#EAF0FE; --hero-2:#D7263D;
       --primary:#C81E33; --primary-hover:#A8162A; --primary-text:#FFFFFF;
       --pill-bg:#1D4ED8; --pill-text:#FFFFFF; --topbar-bg:rgba(247,248,252,0.92);
     }
-    body[data-hero="ironman"] {
+    body[data-hero="engineer"] {
       --bg:#171310; --surface:#241C15; --well:#2E241A; --well-hover:#3A2D20;
       --ink:#F7EBD4; --body:#DCC9A6; --muted:#B39B74; --danger-text:#FCA5A5; --border:#423322; --divider:#332818;
       --accent:#E3B341; --accent-dark:#C9972E; --accent-soft:#3A2C14; --hero-2:#C1272D;
       --primary:#C1272D; --primary-hover:#A31F24; --primary-text:#FFF6E3;
       --pill-bg:#E3B341; --pill-text:#2A1D08; --topbar-bg:rgba(23,19,16,0.92);
     }
-    body[data-hero="thor"] {
+    body[data-hero="herald"] {
       --bg:#EDF1F5; --surface:#FFFFFF; --well:#E3EAF0; --well-hover:#D3DEE8;
       --ink:#21303E; --body:#45596B; --muted:#4E6579; --danger-text:#B91C1C; --border:#D5DEE7; --divider:#E6EDF3;
       --accent:#2F5D7C; --accent-dark:#244A64; --accent-soft:#E4EEF5; --hero-2:#B02A30;
       --primary:#2F5D7C; --primary-hover:#244A64; --primary-text:#FFFFFF;
       --pill-bg:#D9A91F; --pill-text:#2A2003; --topbar-bg:rgba(237,241,245,0.92);
     }
-    body[data-hero="superman"] {
+    body[data-hero="guardian"] {
       --bg:#F4F8FF; --surface:#FFFFFF; --well:#E9F0FD; --well-hover:#D9E6FC;
       --ink:#16294D; --body:#3E5178; --muted:#54678C; --danger-text:#B91C1C; --border:#DCE6F7; --divider:#EAF0FB;
       --accent:#1E4FD8; --accent-dark:#173FAE; --accent-soft:#E7EEFE; --hero-2:#D7263D;
       --primary:#1E4FD8; --primary-hover:#173FAE; --primary-text:#FFFFFF;
       --pill-bg:#F2C230; --pill-text:#3A2B00; --topbar-bg:rgba(244,248,255,0.92);
     }
-    body[data-hero="batman"] {
+    body[data-hero="watcher"] {
       --bg:#0F0F11; --surface:#1B1B1F; --well:#242429; --well-hover:#2E2E35;
       --ink:#F2F1EA; --body:#C9C8BE; --muted:#9C9B91; --danger-text:#FCA5A5; --border:#33333B; --divider:#26262D;
       --accent:#D9B93A; --accent-dark:#B99B26; --accent-soft:#33300F; --hero-2:#6E6E78;
       --primary:#D9B93A; --primary-hover:#C4A62E; --primary-text:#191803;
       --pill-bg:#D9B93A; --pill-text:#191803; --topbar-bg:rgba(15,15,17,0.94);
     }
-    body[data-hero="hulk"] {
+    body[data-hero="titan"] {
       --bg:#0F1710; --surface:#1A261C; --well:#233325; --well-hover:#2C4230;
       --ink:#EDF6EC; --body:#C4DCC2; --muted:#93B291; --danger-text:#FCA5A5; --border:#2F4A33; --divider:#243829;
       --accent:#66BB6A; --accent-dark:#43A047; --accent-soft:#1E3823; --hero-2:#9B6DD6;
@@ -471,47 +471,6 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 9px;
-    }
-
-    /* Collapsible Preferences Drawer */
-    .prefs-trigger {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 2px 0;
-      text-align: left;
-      min-height: 48px;
-    }
-
-    .prefs-summary {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .prefs-chevron {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      background: var(--well);
-      color: var(--body);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease;
-    }
-
-    .prefs-chevron.open {
-      transform: rotate(180deg);
     }
 
     .prefs-body {
@@ -868,9 +827,75 @@
       margin: 0 auto;
       width: 100%;
     }
+
+    /* ===== V24: simplified first screen ===== */
+    /* Store readiness (Capacitor iOS/Android later): safe-area padding,
+       portrait mobile-first, >=52px touch targets, no hover-only actions.
+       Offline: Play vs AI and Pass & Play never depend on Firebase/network. */
+    #screen-home .container{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+    .topbar{padding-top:calc(10px + env(safe-area-inset-top))}
+    .icon-btn,.toggle-pill{min-height:48px}
+    .v24-guide{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:16px 0 4px;text-align:center}
+    .v24-step{flex:1}.v24-step .dot{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent-dark);border:2px solid var(--accent)}
+    .v24-step.home .dot{background:var(--primary);border-color:var(--primary);color:var(--primary-text)}
+    .v24-step span{font-size:13px;font-weight:700;color:var(--body)}
+    .v24-arrow{font-size:20px;color:var(--muted);padding-bottom:22px}
+    .v24-choices{display:grid;gap:12px}
+    .v24-choice{width:100%;min-height:76px;text-align:left;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--surface);border:2px solid var(--border);box-shadow:var(--shadow-card)}
+    .v24-choice .ic{font-size:30px;width:44px;text-align:center;flex-shrink:0}
+    .v24-choice b{display:block;font-size:20px;color:var(--ink)}
+    .v24-choice small{display:block;font-size:14.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+    .v24-choice.primary{background:var(--primary);border-color:var(--primary)}
+    .v24-choice.primary b,.v24-choice.primary small{color:var(--primary-text)}
+    .v24-choice.selected{border-color:var(--accent);outline:3px solid var(--accent-soft)}
+    .v24-guest{font-size:14.5px;color:var(--muted);text-align:center;margin:14px 4px 0;line-height:1.45}
+    .v24-input{width:100%;min-height:54px;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--border);background:var(--surface);color:var(--ink);margin:6px 0 10px}
+    .v24-lobby-btn{width:100%;min-height:58px;font-size:17px;font-weight:800;border-radius:14px;margin-top:10px;background:var(--accent);color:var(--pill-text)}
+    .v24-lobby-btn.secondary{background:var(--well);color:var(--ink)}
+    .v24-status{font-size:15px;line-height:1.5;color:var(--body);background:var(--accent-soft);border-radius:14px;padding:12px 14px;margin-top:12px}
+    #screen-home .seg-btn{min-height:52px;font-size:16px}
+    #screen-home .choice-card{min-height:64px}
+    #btn-start-match{min-height:62px;font-size:19px}
+    .turn-title{font-size:19px !important}.turn-sub{font-size:15px !important}
+
+    /* ===== V24 revamp: elegant, minimal, all-ages ===== */
+    body{background:radial-gradient(900px 500px at 50% -10%,var(--accent-soft),transparent 60%),var(--bg)}
+    .topbar{border-bottom:0;background:transparent;backdrop-filter:none}
+    #screen-home .container{max-width:560px;gap:18px;padding-top:8px}
+    .landing-hero{text-align:center;padding:18px 8px 2px}
+    .mascot{width:92px;height:92px;margin:0 auto 10px;display:block;filter:drop-shadow(0 10px 22px rgba(24,24,27,.12))}
+    .landing-hero .h1{font-size:clamp(34px,9vw,46px);letter-spacing:-.04em}
+    .tagline{font-size:17px;color:var(--body);margin:8px 0 0}
+    .landing-card{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--border);border-radius:28px;padding:20px;box-shadow:0 18px 50px rgba(24,24,27,.07)}
+    .v24-choice{border-radius:22px;border-width:1px;min-height:82px;padding:18px 20px}
+    .v24-choice .ic{width:48px;height:48px;border-radius:16px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .v24-choice.primary .ic{background:rgba(255,255,255,.18)}
+    .v24-choice .ic svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--accent-dark)}
+    .v24-choice.primary .ic svg{color:var(--primary-text)}
+    .gear-btn{width:48px;height:48px;padding:0;border-radius:50%}
+    .gear-btn svg,.helper-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .landing-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .text-link{min-height:48px;padding:0 16px;border-radius:999px;color:var(--accent-dark);font-weight:700;background:var(--surface);border:1px solid var(--border)}
+    .stars{letter-spacing:3px;color:#D9A91F;font-size:20px;text-align:center}
+    .praise-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--safe-bottom));z-index:45;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;box-shadow:0 16px 40px rgba(0,0,0,.22)}
+    .sheet-card{max-width:560px;max-height:88dvh;overflow:auto;text-align:left}
+    .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    .helper-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+    .helper-chip{min-height:48px;padding:0 14px;border-radius:999px;background:var(--well);border:1px solid var(--border);font-weight:700;color:var(--ink)}
+    .helper-answer{background:var(--accent-soft);border-radius:18px;padding:16px;font-size:16px;line-height:1.55;color:var(--ink);min-height:76px}
+    .helper-row{display:flex;gap:8px;margin-top:12px}.helper-row input{flex:1;min-height:54px;border-radius:16px;border:1px solid var(--border);padding:0 14px;font-size:16px;background:var(--surface);color:var(--ink);min-width:0}
+    .mic-btn{min-width:54px;min-height:54px;border-radius:16px;background:var(--primary);color:var(--primary-text);font-size:22px}
+    .mic-btn.listening{outline:4px solid var(--accent-soft);animation:pulse 1s infinite alternate}
+    @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+    .tutorial-board{width:100%;max-width:340px;margin:12px auto;display:block;touch-action:none}
+    .tut-node{cursor:pointer}.tut-node circle{fill:var(--surface);stroke:var(--border);stroke-width:2}.tut-node text{font:700 15px var(--font-sans);fill:var(--ink);text-anchor:middle}
+    .tut-node.glow circle{fill:var(--accent-soft);stroke:var(--accent);stroke-width:4}
+    .tut-node.done circle{fill:var(--success-soft);stroke:var(--success)}
+    .gate-input{width:100%;min-height:56px;font-size:20px;text-align:center;border-radius:16px;border:1px solid var(--border);margin:12px 0;background:var(--surface);color:var(--ink)}
+    .play-tools{display:flex;gap:8px}.play-tools .icon-btn{min-height:44px}
   </style>
 </head>
-<body data-hero="spiderman">
+<body data-hero="weaver">
   <!-- Screen-reader announcements for banner, foul and result messages. -->
   <div id="aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
@@ -886,94 +911,175 @@
           <circle class="logo-dot" cx="26" cy="26" r="2.6" />
         </svg>
         <span>SmartPath</span>
-        <span class="version-pill">V23</span>
+        <span class="version-pill">V24</span>
       </div>
       <div class="topbar-actions">
-        <button id="btn-open-guide-home" class="icon-btn" type="button" aria-label="How to play">? Rules</button>
-        <button id="btn-toggle-sound-home" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">Sound: On</button>
+        <button id="btn-helper-home" class="icon-btn helper-btn" type="button" aria-label="Ask SmartPath Helper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg><span>Helper</span></button>
+        <button id="btn-scores-home" class="icon-btn gear-btn" type="button" aria-label="Scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3M12 14v3M8 20h8M10 17h4v3h-4z"/></svg></button>
+        <button id="btn-toggle-prefs" class="icon-btn gear-btn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
       </div>
     </header>
 
     <main class="container">
-      <div class="card">
-        <h1 class="h1">One line. Zero crossings.</h1>
-        <p class="sub">
-          P1 calls <strong>1–9</strong>; P2 draws one continuous line from <strong>Home</strong> through every number and back without crossing paths, nodes, or walls.
-        </p>
-
-        <div class="stats-row" style="margin-top: 10px;">
-          <div class="stat-box">
-            <div class="stat-label">Matches</div>
-            <div id="stat-matches" class="stat-val tabular">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Wins</div>
-            <div id="stat-wins" class="stat-val tabular">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Best Streak</div>
-            <div id="stat-streak" class="stat-val tabular">0</div>
-          </div>
+      <div class="landing-hero">
+        <svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="Pathy, the SmartPath guide">
+          <circle cx="60" cy="60" r="46" fill="var(--accent-soft)"/>
+          <path d="M32 82 C32 52 48 52 60 34 C72 52 88 52 88 82" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="60" cy="34" r="8" fill="var(--primary)"/><circle cx="32" cy="82" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="4"/><circle cx="88" cy="82" r="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="4"/>
+          <circle cx="52" cy="62" r="3" fill="var(--ink)"/><circle cx="68" cy="62" r="3" fill="var(--ink)"/><path d="M52 72 Q60 78 68 72" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h1 class="h1">SmartPath</h1>
+        <p class="tagline">One line. Zero crossings.</p>
+      </div>
+      <div class="landing-card">
+        <div class="v24-guide" aria-label="How to play: start at Home, clear numbers 1 to 9, return Home">
+          <div class="v24-step home"><div class="dot">HOME</div><span>Start here</span></div><div class="v24-arrow">→</div>
+          <div class="v24-step"><div class="dot">1–9</div><span>Clear every number</span></div><div class="v24-arrow">→</div>
+          <div class="v24-step home"><div class="dot">HOME</div><span>Come back</span></div>
         </div>
+        <p class="sub" style="text-align:center;font-weight:700">Don't cross your line, touch a wrong number, or hit a wall.</p>
+        <div class="landing-links"><button id="btn-open-tutorial" class="text-link" type="button">How to play · 15-second practice</button><button id="btn-open-guide-home" class="text-link" type="button">Rules</button></div>
+
       </div>
 
-      <div class="card">
-        <div class="field-label">Game Mode</div>
-        <div class="segmented" role="group" aria-label="Game mode">
-          <button id="mode-vs-ai" class="seg-btn active" type="button" aria-pressed="true">Play vs. AI</button>
-          <button id="mode-pass" class="seg-btn" type="button" aria-pressed="false">Pass &amp; Play (2P)</button>
+      <div id="continue-card" class="landing-card hidden" style="margin-bottom:12px">
+        <div class="field-label" style="font-size:15px">Continue where you left off</div>
+        <p id="continue-text" class="sub" role="status"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-continue-game" class="v24-lobby-btn" type="button">Continue game</button>
+          <button id="btn-discard-continue" class="v24-lobby-btn secondary" type="button">Discard</button>
         </div>
+      </div>
+      <div class="landing-card">
+        <div class="field-label" style="font-size:15px">How do you want to play?</div>
+        <div class="v24-choices" role="group" aria-label="Choose how to play">
+          <button id="v24-choice-ai" class="v24-choice primary selected" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M8 13h.01M16 13h.01M9 17h6"/></svg></span><span><b>Play with Computer</b><small>Vs AI · Casual, you draw · tap Start below</small></span></button>
+          <button id="v24-choice-online" class="v24-choice" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2-5 5-5s5 2 5 5M11 19c0-3 2-5 5-5s5 2 5 5"/></svg></span><span><b>Play with Friend</b><small>Online invite · friend on another phone</small></span></button>
+          <button id="v24-choice-pass" class="v24-choice" type="button"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Two Players, One Phone</b><small>Pass &amp; Play · take turns together</small></span></button>
+        </div>
+        <div class="segmented hidden" role="group" aria-label="Game mode" aria-hidden="true">
+          <button id="mode-vs-ai" class="seg-btn active" type="button" aria-pressed="true" tabindex="-1">Play vs. AI</button>
+          <button id="mode-pass" class="seg-btn" type="button" aria-pressed="false" tabindex="-1">Pass &amp; Play (2P)</button>
+        </div>
+        <p class="v24-guest">Play as a guest — no login needed.<br>Optional login later will accept <strong>any email</strong>: Hotmail, Outlook, Yahoo or company email.</p>
 
         <!-- VS AI Options -->
-        <div id="panel-ai" style="margin-top: 12px;">
-          <div class="field-label">Your Role</div>
+        <div id="panel-ai" class="hidden" style="margin-top: 16px;">
+          <div class="field-label" style="font-size:15px">You can change these — or just tap Start below</div><div class="field-label">Your role</div>
           <div class="choice-grid">
             <button id="role-tracer" class="choice-card active" type="button" aria-pressed="true">
-              <div class="choice-title">Path Tracer (P2)</div>
-              <div class="choice-desc">Draw clean lines to AI calls.</div>
+              <div class="choice-title">I draw the line</div>
+              <div class="choice-desc">The AI calls numbers. You trace them.</div>
             </button>
             <button id="role-caller" class="choice-card" type="button" aria-pressed="false">
-              <div class="choice-title">Number Caller (P1)</div>
-              <div class="choice-desc">Call numbers to trap the AI.</div>
+              <div class="choice-title">I call the numbers</div>
+              <div class="choice-desc">You call numbers to trap the AI.</div>
             </button>
           </div>
 
-          <div class="field-label" style="margin-top: 12px;">AI Difficulty</div>
+          <div class="field-label" style="margin-top: 12px;">Difficulty</div>
           <div class="segmented seg-3" role="group" aria-label="AI difficulty">
             <button id="diff-casual" class="seg-btn active" type="button" aria-pressed="true">Casual</button>
             <button id="diff-tactician" class="seg-btn" type="button" aria-pressed="false">Tactician</button>
             <button id="diff-grandmaster" class="seg-btn" type="button" aria-pressed="false">Grandmaster</button>
           </div>
+          <button id="btn-rewarded-hint" class="toggle-pill" type="button" style="min-height:52px;width:100%;margin-top:12px">Hints during a computer game (coming later)</button>
+          <p id="hint-note" class="voice-feedback hidden" role="status"></p>
           <p id="diff-hint" class="sub" style="margin-top: 8px; font-size: 12.5px;">Friendly calls, and the AI tracer rushes and wobbles — great for learning.</p>
         </div>
 
         <!-- Pass and Play Info -->
         <div id="panel-pass" class="hidden" style="margin-top: 10px;">
           <p class="sub" style="margin-top: 0;">
-            Two players share one device. P1 taps a target number; P2 traces from the active anchor without lifting.
+            Player 1 taps a number, then passes the phone. Player 2 draws to it. Tap Start below when both of you are ready.
           </p>
         </div>
+        <!-- V24 online lobby (Firebase integration point; not yet connected) -->
+        <div id="panel-online" class="hidden" style="margin-top:16px">
+          <div class="field-label" style="font-size:15px">Play with Friend online</div>
+          <label for="online-name" style="font-size:14.5px;font-weight:700">Your name</label>
+          <input id="online-name" class="v24-input" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Albert">
+          <button id="btn-online-create" class="v24-lobby-btn" type="button">Create a room &amp; invite a friend</button>
+          <label for="online-code" style="font-size:14.5px;font-weight:700;display:block;margin-top:16px">Have a room code?</label>
+          <input id="online-code" class="v24-input" type="text" maxlength="12" autocapitalize="characters" placeholder="Enter code">
+          <button id="btn-online-join" class="v24-lobby-btn secondary" type="button">Join friend's room</button>
+          <p id="online-status" class="v24-status" role="status" aria-live="polite">Private invite-only rooms. Guest play needs no login; optional login later will accept any email — Hotmail, Outlook, Yahoo or company email. No chat, no strangers.</p>
+          <div id="online-room-box" class="hidden" style="margin-top:14px">
+            <div class="field-label">Your private room</div>
+            <p id="online-players" class="sub" role="status" aria-live="polite"></p>
+            <label for="online-invite" style="font-size:14.5px;font-weight:700">Invite link</label>
+            <input id="online-invite" class="v24-input" type="text" readonly>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button id="btn-online-copy" class="v24-lobby-btn secondary" type="button">Copy invite</button>
+              <button id="btn-online-share" class="v24-lobby-btn secondary" type="button">Share invite</button>
+              <button id="btn-online-ready" class="v24-lobby-btn" type="button">I am ready</button>
+              <button id="btn-online-leave" class="v24-lobby-btn secondary" type="button">Leave room</button>
+            </div>
+            <div id="online-grace" class="hidden" style="margin-top:10px">
+              <p id="online-grace-text" class="sub" role="alert"></p>
+              <button id="btn-online-claim" class="v24-lobby-btn secondary" type="button" disabled>Claim win after 60s</button>
+              <button id="btn-online-cancel" class="v24-lobby-btn secondary" type="button">Cancel match</button>
+            </div>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Collapsible Preferences Drawer -->
-      <div class="card">
-        <button id="btn-toggle-prefs" class="prefs-trigger" type="button" aria-expanded="false" aria-controls="prefs-drawer-body">
-          <div style="min-width: 0;">
-            <div class="h2">Preferences</div>
-            <div id="prefs-summary" class="prefs-summary">Spider-Man style · Offset Off · Light · 20s Off</div>
+      <div id="scores-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="scores-title">
+       <div class="modal-card sheet-card">
+        <div class="sheet-head"><h2 id="scores-title" class="modal-title" style="margin:0">Scores</h2><button id="btn-close-scores" class="icon-btn gear-btn" type="button" aria-label="Close scores">✕</button></div>
+        <div class="field-label" style="font-size:15px">My Scores</div>
+        <div id="scores-mine" class="sub" role="status"></div>
+        <div id="scores-breakdown" class="sub"></div>
+        <div class="field-label" style="font-size:15px;margin-top:16px">Recent games</div>
+        <div id="scores-recent" class="sub"></div>
+        <div class="field-label" style="font-size:15px;margin-top:16px">Friends League</div>
+        <div class="segmented" role="tablist" aria-label="League tabs" style="flex-wrap:wrap">
+          <button id="league-tab-mine" class="seg-btn active" type="button" role="tab" aria-selected="true">★ My League</button>
+          <button id="league-tab-friends" class="seg-btn" type="button" role="tab" aria-selected="false">Friends</button>
+          <button id="league-tab-country" class="seg-btn" type="button" role="tab" aria-selected="false">Country</button>
+          <button id="league-tab-world" class="seg-btn" type="button" role="tab" aria-selected="false">World</button>
+          <button id="league-tab-club" class="seg-btn" type="button" disabled title="Planned later">Club Leagues · later</button>
+        </div>
+        <p id="league-countdown" class="sub" role="status"></p>
+        <div id="friends-list-tools" class="hidden">
+          <label for="friends-search" style="font-size:14.5px;font-weight:700">Search your friends</label>
+          <input id="friends-search" class="v24-input" type="search" placeholder="Search by name or username" autocomplete="off">
+          <label for="friends-add-code" style="font-size:14.5px;font-weight:700;display:block;margin-top:10px">Add by private room code</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="friends-add-code" class="v24-input" type="text" maxlength="36" autocapitalize="characters" placeholder="Private code or invite" style="flex:1;min-width:160px">
+            <button id="btn-friends-add-code" class="v24-lobby-btn secondary" type="button">Join &amp; add</button>
           </div>
-          <span id="prefs-chevron" class="prefs-chevron" aria-hidden="true">▼</span>
-        </button>
-
-        <div id="prefs-drawer-body" class="prefs-body hidden">
+          <p class="sub">Search only looks through friends you already added. No public stranger search.</p>
+        </div>
+        <button id="btn-league-last-week" class="toggle-pill" type="button">Last week results</button>
+        <div id="league-last-week" class="sub hidden"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px"><input id="league-public-optin" type="checkbox"> Show me in Country / World (grown-up approval)</label>
+        <label for="league-country" style="font-size:14.5px;font-weight:700;display:block;margin-top:8px">Country code (optional, e.g. AE)</label>
+        <input id="league-country" class="v24-input" type="text" maxlength="2" autocapitalize="characters" placeholder="AE">
+        <p class="sub">Private friends only. No public leaderboard, no stranger discovery, no chat.</p>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input id="scores-share-optin" type="checkbox"> Share my score summary with my friends</label>
+        <div id="scores-friends" class="sub" style="margin-top:10px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button id="btn-scores-add-friend" class="v24-lobby-btn secondary" type="button">Add friend from current room</button>
+          <button id="btn-scores-invite" class="v24-lobby-btn secondary" type="button">Invite friend by private room</button>
+        </div>
+        <p id="scores-status" class="v24-status" role="status" aria-live="polite"></p>
+       </div>
+      </div>
+      <!-- Settings live behind the gear icon -->
+      <div id="settings-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+       <div class="modal-card sheet-card">
+        <div class="sheet-head"><h2 id="settings-title" class="modal-title" style="margin:0">Settings</h2><button id="btn-close-settings" class="icon-btn gear-btn" type="button" aria-label="Close settings">✕</button></div>
+        <div id="prefs-drawer-body" class="prefs-body">
           <div style="padding-bottom: 11px; border-bottom: 1px solid var(--divider); margin-bottom: 11px;">
-            <div style="font-size: 13px; font-weight: 600;">Hero Voice &amp; Theme</div>
-            <div style="font-size: 12px; color: var(--muted); margin: 2px 0 9px;">Spoken replies in a hero style, colours to match. Tap to hear it.</div>
-            <div id="hero-grid" class="hero-grid" role="group" aria-label="Hero voice and theme"></div>
+            <div style="font-size: 13px; font-weight: 600;">Guide Voice &amp; Theme</div>
+            <div style="font-size: 12px; color: var(--muted); margin: 2px 0 9px;">Spoken replies in an original guide style, colours to match. Tap to hear it.</div>
+            <div id="hero-grid" class="hero-grid" role="group" aria-label="Guide voice and theme"></div>
             <div class="toggle-row" style="border-top: none; padding-bottom: 0;">
               <div>
                 <div style="font-size: 13px; font-weight: 600;">Voice Replies</div>
-                <div style="font-size: 12px; color: var(--muted);">Hero speaks fouls, calls and results</div>
+                <div style="font-size: 12px; color: var(--muted);">Your guide speaks calls, help and results</div>
               </div>
               <div style="display: flex; gap: 7px; flex-shrink: 0;">
                 <button id="btn-test-voice" class="toggle-pill" type="button" aria-describedby="voice-feedback">Test voice</button>
@@ -1017,16 +1123,48 @@
 
           <div style="margin-top: 10px; padding-top: 11px; border-top: 1px solid var(--divider);">
             <div style="font-size: 12.5px; font-weight: 600; color: var(--ink);">Line Ink Color</div>
-            <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">Auto follows your hero. A colour you pick yourself stays until you choose Auto again.</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">Auto follows your guide. A colour you pick yourself stays until you choose Auto again.</div>
             <div id="color-swatches" class="swatches" role="group" aria-label="Line ink colour"></div>
           </div>
+          <div class="toggle-row">
+            <div><div style="font-size:13px;font-weight:600">Sound</div><div style="font-size:12px;color:var(--muted)">Game sounds and spoken replies</div></div>
+            <button id="btn-toggle-sound-home" class="toggle-pill on" type="button" aria-label="Toggle sound" aria-pressed="true">Sound: On</button>
+          </div>
+          <div style="margin-top:14px;padding-top:11px;border-top:1px solid var(--divider)">
+            <div style="font-size:13px;font-weight:600">Privacy, support &amp; account</div>
+            <div style="font-size:12.5px;color:var(--muted);margin:4px 0 8px;line-height:1.5">Guest play needs no login and stays signed in on this device. Optional account accepts any email (Hotmail, Outlook, Yahoo, company) and keeps records across devices. Privacy policy and support contact will be linked here before app-store release.</div>
+            <p id="account-status" class="sub" role="status" aria-live="polite">You stay signed in on this device as a guest. No need to log in every time.</p>
+            <div id="account-box">
+              <label for="account-email" style="font-size:14.5px;font-weight:700">Email (any provider)</label>
+              <input id="account-email" class="v24-input" type="email" autocomplete="email" placeholder="you@hotmail.com">
+              <label for="account-password" style="font-size:14.5px;font-weight:700;display:block;margin-top:10px">Password</label>
+              <input id="account-password" class="v24-input" type="password" autocomplete="current-password" placeholder="Your password">
+              <p class="sub">Your password goes only to Firebase sign-in. SmartPath never stores it.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="btn-account-create" class="toggle-pill" type="button">Create account / save guest progress</button>
+                <button id="btn-account-signin" class="toggle-pill" type="button">Sign in</button>
+                <button id="btn-account-reset" class="toggle-pill" type="button">Forgot password</button>
+                <button id="btn-account-signout" class="toggle-pill" type="button">Sign out</button>
+                <button id="btn-account-delete" class="toggle-pill" type="button">Delete account &amp; data</button>
+              </div>
+            </div>
+            <button id="btn-privacy-planned" class="toggle-pill" type="button">Privacy &amp; support (coming soon)</button>
+            <p id="privacy-planned-note" class="voice-feedback hidden" role="status"></p>
+            <div style="margin-top:14px">
+              <div style="font-size:13px;font-weight:600">Remove Ads / Premium</div>
+              <div style="font-size:12.5px;color:var(--muted);margin:4px 0 8px;line-height:1.5">Coming with the app-store release. The game stays free; Premium will remove ads and add cosmetics. No pay-to-win in friend matches.</div>
+              <button id="btn-premium-planned" class="toggle-pill" type="button">Remove Ads / Premium (coming soon)</button>
+              <p id="premium-planned-note" class="voice-feedback hidden" role="status"></p>
+            </div>
+          </div>
         </div>
+       </div>
       </div>
     </main>
 
-    <div class="sticky-dock">
+    <div class="sticky-dock" id="start-dock">
       <div class="sticky-dock-inner">
-        <button id="btn-start-match" class="btn-primary" type="button">Start Match</button>
+        <button id="btn-start-match" class="btn-primary" type="button">▶ Start playing</button>
       </div>
     </div>
   </section>
@@ -1040,7 +1178,9 @@
       </div>
       <div class="topbar-actions">
         <span id="play-timer" class="timer-badge hidden">20s</span>
-        <button id="btn-cycle-hero" class="icon-btn" type="button" aria-label="Change hero voice and theme">Hero: Spidey</button>
+        <button id="btn-helper-play" class="icon-btn" type="button" aria-label="Ask SmartPath Helper">Helper</button>
+        <button id="btn-hint-play" class="icon-btn" type="button" aria-label="Get a hint">Hint</button>
+        <button id="btn-cycle-hero" class="icon-btn" type="button" aria-label="Change guide voice and theme">Guide: Weaver</button>
         <button id="btn-restart-play" class="icon-btn" type="button" aria-label="Restart match">↻</button>
       </div>
     </header>
@@ -1071,6 +1211,7 @@
         </div>
       </div>
 
+      <div id="play-stars" class="stars" aria-label="Numbers cleared stars"></div>
       <div class="play-footer">
         <span id="footer-players">P1: Player · P2: AI</span>
         <span id="footer-seq" class="tabular">Home</span>
@@ -1094,6 +1235,7 @@
         <div id="result-mode-label" style="font-size: 12px; font-weight: 600; color: var(--muted);">Player vs. AI</div>
         <h1 id="result-headline" class="h1" style="margin-top: 4px;">Player 2 Wins!</h1>
         <p id="result-sub" class="sub">All 9 numbers connected and returned Home cleanly.</p>
+        <div id="result-stars" class="stars" aria-label="Progress stars"></div>
 
         <div class="stats-row" style="margin-top: 12px;">
           <div class="stat-box">
@@ -1112,6 +1254,10 @@
 
         <div class="btn-row" style="margin-top: 14px;">
           <button id="btn-play-again" class="btn-primary" type="button">Play Again</button>
+        <!-- Monetization placement (planned): post-match natural-break ad slot.
+             Never during tracing, never before first game, frequency-capped.
+             No ad SDK/fake ad yet. Analytics later: ad_offered/ad_started/ad_completed. -->
+        <div id="post-match-ad-slot" class="hidden" aria-hidden="true"></div>
           <button id="btn-watch-replay" class="btn-secondary" type="button">Watch Replay</button>
         </div>
         <button id="btn-change-mode" class="btn-secondary" type="button" style="margin-top: 8px;">Change Mode / Settings</button>
@@ -1132,11 +1278,11 @@
   <div id="foul-modal" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="foul-title" aria-describedby="foul-desc">
     <div class="modal-card">
       <div class="foul-icon" aria-hidden="true">✕</div>
-      <p class="foul-tag">Foul Committed</p>
-      <h2 id="foul-title" class="modal-title">Path Intersection Foul</h2>
+      <p class="foul-tag">Good try</p>
+      <h2 id="foul-title" class="modal-title">Oops, lines touched</h2>
       <p id="foul-desc" class="modal-desc">The drawn path crossed an earlier segment.</p>
-      <div id="foul-offender" class="modal-meta">Player 2 committed a foul. <strong>Player 1 (Caller) wins.</strong></div>
-      <button id="btn-foul-ok" class="btn-primary" type="button">OK</button>
+      <div id="foul-offender" class="modal-meta">Good try. <strong>The Caller wins this round.</strong></div>
+      <button id="btn-foul-ok" class="btn-primary" type="button">See result</button>
     </div>
   </div>
 
@@ -1147,12 +1293,64 @@
       <ol style="margin: 0 0 16px; padding-left: 18px; font-size: 13.5px; color: var(--body); line-height: 1.55;">
         <li><strong>Player 1 (Caller)</strong> taps an open number (1–9) to challenge Player 2.</li>
         <li><strong>Player 2 (Tracer)</strong> drags one continuous line from the active anchor to the called number without lifting.</li>
-        <li><strong>Instant Fouls:</strong> Crossing any previous line, looping into your own line, touching any other number/Home mid-game, hitting the outer arena wall, or timing out ends the match immediately (Player 1 wins).</li>
+        <li><strong>Oops moments:</strong> Crossing a line, looping into your own line, touching a wrong number/Home early, hitting the wall, or timing out ends the round and the Caller wins.</li>
         <li><strong>Return Home:</strong> Once all 9 numbers are connected, Player 1 taps <strong>HOME</strong> and Player 2 must trace cleanly back to Home to win.</li>
-        <li><strong>Trapped:</strong> If no clean route to the called number (or Home) exists, the banner says so. Player 2 can tap <strong>Concede</strong> to end the match without committing a foul — Player 1 still wins.</li>
-        <li><strong>20s Turn Timer (optional):</strong> The clock counts down only on a human player's turn — it pauses and hides during AI turns. If the Caller's time runs out, the first open number is auto-called for them (or HOME once all 9 are connected), and the game announces it on screen and by voice. If the Tracer's time runs out mid-draw, that is a foul and Player 1 wins.</li>
+        <li><strong>Trapped:</strong> If no clean route to the called number (or Home) exists, the banner says so. Player 2 can tap <strong>Concede</strong> to end the match without crossing a line — Player 1 still wins.</li>
+        <li><strong>20s Turn Timer (optional):</strong> The clock counts down only on a human player's turn — it pauses and hides during AI turns. If the Caller's time runs out, the first open number is auto-called for them (or HOME once all 9 are connected), and the game announces it on screen and by voice. If the Tracer's time runs out mid-draw, that ends the round and Player 1 wins.</li>
       </ol>
-      <button id="btn-close-guide" class="btn-primary" type="button">Got It</button>
+      <button id="btn-guide-practice" class="btn-secondary" type="button" style="margin-bottom:8px">Try 15-second practice</button><button id="btn-close-guide" class="btn-primary" type="button">Got It</button>
+    </div>
+  </div>
+
+  <div id="praise-toast" class="praise-toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="tutorial-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal-card sheet-card" style="text-align:center">
+      <div class="sheet-head"><h2 id="tutorial-title" class="modal-title" style="margin:0">Practice with Pathy</h2><button id="btn-close-tutorial" class="icon-btn gear-btn" type="button" aria-label="Close practice">✕</button></div>
+      <p id="tutorial-step" class="modal-desc" aria-live="polite">Tap HOME to begin.</p>
+      <svg id="tutorial-board" class="tutorial-board" viewBox="0 0 300 220" role="img" aria-label="Practice board: Home, number 5, and Home again">
+        <path id="tutorial-path" d="" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="tut-home-start" class="tut-node glow" data-tut="home-start" tabindex="0" role="button" aria-label="Tap Home"><circle cx="55" cy="165" r="30"/><text x="55" y="161">HOME</text><text x="55" y="178">start</text></g>
+        <g id="tut-five" class="tut-node" data-tut="five" tabindex="0" role="button" aria-label="Draw to number 5"><circle cx="150" cy="55" r="30"/><text x="150" y="62">5</text></g>
+        <g id="tut-home-end" class="tut-node" data-tut="home-end" tabindex="0" role="button" aria-label="Return Home"><circle cx="245" cy="165" r="30"/><text x="245" y="161">HOME</text><text x="245" y="178">finish</text></g>
+      </svg>
+      <div id="tutorial-stars" class="stars" aria-live="polite"></div>
+      <div class="btn-row"><button id="btn-tutorial-skip" class="btn-secondary" type="button">Skip</button><button id="btn-tutorial-replay" class="btn-secondary" type="button">Replay practice</button></div>
+      <button id="btn-tutorial-start" class="btn-primary hidden" type="button" style="margin-top:8px">Start playing</button>
+    </div>
+  </div>
+
+  <div id="helper-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="helper-title">
+    <div class="modal-card sheet-card">
+      <div class="sheet-head"><h2 id="helper-title" class="modal-title" style="margin:0">Ask Pathy</h2><button id="btn-close-helper" class="icon-btn gear-btn" type="button" aria-label="Close Helper">✕</button></div>
+      <p class="sub">Tap a question, type, or press the microphone and speak. Pathy only helps with SmartPath.</p>
+      <div class="helper-chips" role="group" aria-label="Suggested questions">
+        <button class="helper-chip" type="button" data-q="How do I play?">How do I play?</button>
+        <button class="helper-chip" type="button" data-q="What do I do now?">What do I do now?</button>
+        <button class="helper-chip" type="button" data-q="I am stuck, give me a hint">I'm stuck</button>
+        <button class="helper-chip" type="button" data-q="Why did my line end the round?">Why did that happen?</button>
+        <button class="helper-chip" type="button" data-q="How do I invite a friend?">Invite a friend</button>
+        <button class="helper-chip" type="button" data-q="Can I log in with Hotmail?">Hotmail login?</button>
+      </div>
+      <div id="helper-answer" class="helper-answer" role="status" aria-live="polite">Hello! Ask me how to play, or tap “What do I do now?” during a game.</div>
+      <p id="helper-status" class="voice-feedback hidden" role="status" aria-live="polite"></p>
+      <div class="helper-row">
+        <input id="helper-input" type="text" maxlength="160" placeholder="Type your SmartPath question" aria-label="Type your SmartPath question">
+        <button id="btn-helper-ask" class="toggle-pill on" type="button">Ask</button>
+        <button id="btn-helper-mic" class="mic-btn" type="button" aria-label="Speak your question" aria-pressed="false">🎤</button>
+      </div>
+      <p class="sub">Microphone is push-to-talk only, never always listening. Your device browser may use its speech service; Pathy does not store your voice or question.</p>
+    </div>
+  </div>
+
+  <div id="parental-gate-modal" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-desc">
+    <div class="modal-card">
+      <h2 id="gate-title" class="modal-title">Grown-ups only</h2>
+      <p id="gate-desc" class="modal-desc">Please ask a parent or grown-up to answer:</p>
+      <p id="gate-question" class="h2" aria-live="polite"></p>
+      <input id="gate-input" class="gate-input" type="number" inputmode="numeric" aria-label="Parental gate answer">
+      <p id="gate-feedback" class="voice-feedback hidden" role="status" aria-live="polite"></p>
+      <div class="btn-row"><button id="btn-gate-cancel" class="btn-secondary" type="button">Cancel</button><button id="btn-gate-submit" class="btn-primary" type="button">Continue</button></div>
     </div>
   </div>
 
@@ -2042,14 +2240,15 @@
       }
 
       const prefs = {
-        mode: 'vs_ai',          // 'vs_ai' | 'pass_and_play'
+        mode: 'vs_ai',          // 'vs_ai' | 'pass_and_play' | 'online'
+        onlineRole: 'tracer',   // my role in an online friend match
         humanRole: 'tracer',    // 'tracer' | 'caller'
         difficulty: 'casual',   // first run starts Casual; the player's choice is kept for the session
         handoff: true,
         timedMode: false,
         theme: 'studio',        // 'studio' | 'slate'
         touchOffset: false,
-        hero: 'spiderman',      // hero voice style + colour theme
+        hero: 'weaver',      // guide voice style + colour theme
         voiceOn: true,
         inkMode: 'auto',        // 'auto' = ink follows hero; 'manual' = player's colour sticks
         lineColor: '#1D4ED8'
@@ -2080,7 +2279,7 @@
       }
 
       function heroDisplayName() {
-        return ((HEROES[prefs.hero] || HEROES.spiderman).label || '').replace(/ style$/, '');
+        return ((HEROES[prefs.hero] || HEROES.weaver).label || '').replace(/ style$/, '');
       }
 
       // Why Test voice would be silent right now ('' when it will speak).
@@ -2103,17 +2302,17 @@
       // 4b. HERO VOICES & THEMES
       // ==========================================
       // Character-STYLE synthesized voices: the browser's own speech
-      // synthesis with per-hero pitch/rate and phrasing. No recordings,
+      // synthesis with per-guide pitch/rate and phrasing. No recordings,
       // no actor voice clones, no external audio. Colours only for the
       // matching themes — no logos, emblems or artwork.
       const HEROES = {
-        spiderman: {
-          label: 'Spider-Man style', short: 'Spidey', desc: 'Quick, witty, red & blue',
+        weaver: {
+          label: 'Crimson Weaver style', short: 'Weaver', desc: 'Quick, witty, red & blue',
           pitch: 1.2, rate: 1.08, voiceHints: ['Alex', 'Daniel', 'Google US English'],
           inkLight: '#1D4ED8', inkDark: '#7FB0FF', accent: '#1D4ED8', accent2: '#D7263D',
           homeColor: '#C81E33', swatches: ['#D7263D', '#1D4ED8', '#FFFFFF'],
           lines: {
-            test: ["Hey! Spidey here. Let's trace!", "Your friendly tracer, reporting in!"],
+            test: ["Hey! Weaver here. Let's trace!", "Your friendly tracer, reporting in!"],
             start: ["Let's go! One clean line!", "Ready? Swing that line home!"],
             call: ["Number {n}! You got this!", "Go for {n}! Easy does it!", "{n}! Watch the crossings!"],
             homeCall: ["Now swing back home!", "All nine! Head home!"],
@@ -2126,13 +2325,13 @@
             lose: ["So close! Run it back!", "Shake it off. Again!"]
           }
         },
-        ironman: {
-          label: 'Iron Man style', short: 'Iron Man', desc: 'Confident, techy, red & gold',
+        engineer: {
+          label: 'Solar Engineer style', short: 'Engineer', desc: 'Confident, techy, red & gold',
           pitch: 0.9, rate: 1.02, voiceHints: ['David', 'Christopher', 'Google UK English Male'],
           inkLight: '#B91C1C', inkDark: '#E3B341', accent: '#E3B341', accent2: '#C1272D',
           homeColor: '#8F1D22', swatches: ['#C1272D', '#E3B341', '#2B2118'],
           lines: {
-            test: ["Systems online. Let's build a path.", "Suit up. Trace clean."],
+            test: ["Systems online. Let's build a path.", "Tools ready. Trace clean."],
             start: ["Initiating. Keep it precise.", "Your move. Make it count."],
             call: ["Target {n}. Plot carefully.", "Number {n}. No shortcuts.", "{n}. I ran the numbers."],
             homeCall: ["Return to base. Home.", "All targets done. Come home."],
@@ -2145,13 +2344,13 @@
             lose: ["We learn. We iterate. Again.", "Not this time. Upgrade and retry."]
           }
         },
-        thor: {
-          label: 'Thor style', short: 'Thor', desc: 'Deep, heroic, storm & gold',
+        herald: {
+          label: 'Storm Herald style', short: 'Herald', desc: 'Deep, heroic, storm & gold',
           pitch: 0.6, rate: 0.9, voiceHints: ['Arthur', 'George', 'Daniel'],
           inkLight: '#2F5D7C', inkDark: '#9CC3E5', accent: '#2F5D7C', accent2: '#D9A91F',
           homeColor: '#B02A30', swatches: ['#3E6B8C', '#C0C8D0', '#D9A91F'],
           lines: {
-            test: ["By thunder! Let us trace!", "The storm answers your call!"],
+            test: ["Storm winds! Let us trace!", "The storm answers your call!"],
             start: ["Begin! Draw with courage!", "Forward! One mighty line!"],
             call: ["To number {n}, brave tracer!", "Seek {n}! Mind the crossings!", "{n}! The storm guides you!"],
             homeCall: ["Return home in glory!", "All nine claimed! Homeward!"],
@@ -2160,12 +2359,12 @@
             foulNode: ["Wrong node, brave one!", "That node was not called!"],
             foulWall: ["You struck the arena wall!", "The wall stands unmoved!"],
             foulTime: ["Time has claimed this round!", "The hourglass is empty!"],
-            win: ["Victory! A line worthy of legend!", "Glorious! Zero crossings!"],
+            win: ["Victory! A line worthy of a legend!", "Glorious! Zero crossings!"],
             lose: ["Defeat today. Glory tomorrow!", "Rise, and trace again!"]
           }
         },
-        superman: {
-          label: 'Superman style', short: 'Superman', desc: 'Warm, calm, blue & red',
+        guardian: {
+          label: 'Sky Guardian style', short: 'Guardian', desc: 'Warm, calm, blue & red',
           pitch: 0.85, rate: 0.95, voiceHints: ['Christopher', 'Eric', 'David'],
           inkLight: '#1E4FD8', inkDark: '#7FA8FF', accent: '#1E4FD8', accent2: '#D7263D',
           homeColor: '#1E4FD8', swatches: ['#1E4FD8', '#D7263D', '#F2C230'],
@@ -2180,11 +2379,11 @@
             foulWall: ["That touched the wall.", "Careful. The wall counts."],
             foulTime: ["Time ran out. Good try.", "The clock wins this one."],
             win: ["Perfectly done. Clean and clear.", "Wonderful tracing. You win!"],
-            lose: ["Good effort. Try once more.", "Every hero gets back up."]
+            lose: ["Good effort. Try once more.", "Every player gets back up."]
           }
         },
-        batman: {
-          label: 'Batman style', short: 'Batman', desc: 'Low, terse, black & yellow',
+        watcher: {
+          label: 'Night Watcher style', short: 'Watcher', desc: 'Low, terse, black & yellow',
           pitch: 0.4, rate: 0.85, voiceHints: ['Fred', 'David', 'Arthur'],
           inkLight: '#18181B', inkDark: '#E8C93A', accent: '#D9B93A', accent2: '#6E6E78',
           homeColor: '#18181B', swatches: ['#141416', '#6E6E78', '#D9B93A'],
@@ -2202,27 +2401,27 @@
             lose: ["Again. Focus.", "Learn from it."]
           }
         },
-        hulk: {
-          label: 'Hulk style', short: 'Hulk', desc: 'Deep, loud, green & purple',
+        titan: {
+          label: 'Jade Titan style', short: 'Titan', desc: 'Deep, loud, green & purple',
           pitch: 0.35, rate: 0.8, voiceHints: ['Fred', 'Arthur', 'George'],
           inkLight: '#1E7A34', inkDark: '#7ED957', accent: '#66BB6A', accent2: '#9B6DD6',
           homeColor: '#2E7D32', swatches: ['#2E7D32', '#66BB6A', '#7B4FB3'],
           lines: {
-            test: ["Hulk ready! Hulk trace!", "Hulk smash... path! Gently!"],
-            start: ["Hulk go! Draw line!", "Start! Hulk watch!"],
-            call: ["Number {n}! Hulk point!", "Go {n}! No cross!", "{n}! Hulk believe!"],
-            homeCall: ["Home now! Hulk happy!", "All numbers! Go home!"],
-            trapped: ["No way! Hulk stuck!", "Path blocked! Hulk mad!"],
-            foulCross: ["Lines cross! Hulk foul!", "Crossed! Hulk smash path!"],
-            foulNode: ["Wrong number! Hulk oops!", "Hulk touch wrong node!"],
-            foulWall: ["Wall! Hulk bonk!", "Hit wall! Hulk careful!"],
-            foulTime: ["Time up! Hulk slow!", "Clock beat Hulk!"],
-            win: ["Hulk win! Line clean!", "Hulk best tracer! Yay!"],
-            lose: ["Hulk lose. Hulk try again!", "Hulk sad. One more!"]
+            test: ["Titan ready! Titan trace!", "Titan smash... path! Gently!"],
+            start: ["Titan go! Draw line!", "Start! Titan watch!"],
+            call: ["Number {n}! Titan point!", "Go {n}! No cross!", "{n}! Titan believe!"],
+            homeCall: ["Home now! Titan happy!", "All numbers! Go home!"],
+            trapped: ["No way! Titan stuck!", "Path blocked! Titan mad!"],
+            foulCross: ["Lines cross! Titan foul!", "Crossed! Titan smash path!"],
+            foulNode: ["Wrong number! Titan oops!", "Titan touch wrong node!"],
+            foulWall: ["Wall! Titan bonk!", "Hit wall! Titan careful!"],
+            foulTime: ["Time up! Titan slow!", "Clock beat Titan!"],
+            win: ["Titan win! Line clean!", "Titan best tracer! Yay!"],
+            lose: ["Titan lose. Titan try again!", "Titan sad. One more!"]
           }
         }
       };
-      const HERO_ORDER = ['spiderman', 'ironman', 'thor', 'superman', 'batman', 'hulk'];
+      const HERO_ORDER = ['weaver', 'engineer', 'herald', 'guardian', 'watcher', 'titan'];
 
       const heroVoice = {
         unlocked: false,   // set after first user interaction (autoplay rules)
@@ -2268,7 +2467,7 @@
         },
         speak(text) {
           if (!text || !this.unlocked || !prefs.voiceOn || !soundFX.enabled || !this.available()) return;
-          const hero = HEROES[prefs.hero] || HEROES.spiderman;
+          const hero = HEROES[prefs.hero] || HEROES.weaver;
           try {
             // No pile-up: a new message replaces whatever is speaking.
             window.speechSynthesis.cancel();
@@ -2282,7 +2481,7 @@
           } catch {}
         },
         say(event, vars) {
-          const hero = HEROES[prefs.hero] || HEROES.spiderman;
+          const hero = HEROES[prefs.hero] || HEROES.weaver;
           const variants = hero.lines[event];
           if (!variants || !variants.length) return;
           let idx = Math.floor(Math.random() * variants.length);
@@ -2309,8 +2508,8 @@
       // Apply hero theme + ink. Never touches game state, scores or
       // timers, so switching mid-match only recolours and re-voices.
       function applyHero(heroId, speakTest) {
-        const hero = HEROES[heroId] || HEROES.spiderman;
-        prefs.hero = HEROES[heroId] ? heroId : 'spiderman';
+        const hero = HEROES[heroId] || HEROES.weaver;
+        prefs.hero = HEROES[heroId] ? heroId : 'weaver';
         document.body.dataset.hero = prefs.hero;
         // Auto ink follows the hero; a manually chosen ink is never
         // overwritten by switching hero.
@@ -2330,7 +2529,7 @@
           }
         });
         const cycleBtn = document.getElementById('btn-cycle-hero');
-        if (cycleBtn) cycleBtn.textContent = 'Hero: ' + hero.short;
+        if (cycleBtn) cycleBtn.textContent = 'Guide: ' + hero.short;
         refreshInkSwatches();
         if (typeof updatePrefsSummary === 'function') updatePrefsSummary();
         if (game) {
@@ -2340,9 +2539,7 @@
         if (speakTest) heroVoice.say('test');
       }
 
-      function saveStats() {
-        // Session stats only; nothing is stored between visits.
-      }
+      function saveStats() { if (window.__spPersistSave) window.__spPersistSave('stats'); }
 
       function clearTimers() {
         gameGeneration += 1;
@@ -2382,24 +2579,11 @@
         if (name === 'home') refreshHomeStats();
       }
 
-      function refreshHomeStats() {
-        $('stat-matches').textContent = stats.matches;
-        $('stat-wins').textContent = stats.wins;
-        $('stat-streak').textContent = stats.bestStreak;
-      }
+      function refreshHomeStats() { /* Home stats removed in revamp; session stats show on result screen. */ }
 
-      function updatePrefsSummary() {
-        const parts = [(HEROES[prefs.hero] || HEROES.spiderman).label];
-        if (prefs.mode === 'pass_and_play') {
-          parts.push(`Handoff ${prefs.handoff ? 'On' : 'Off'}`);
-        }
-        parts.push(`Offset ${prefs.touchOffset ? 'On' : 'Off'}`);
-        parts.push(prefs.theme === 'studio' ? 'Light' : 'Dark');
-        parts.push(`20s ${prefs.timedMode ? 'On' : 'Off'}`);
-        $('prefs-summary').textContent = parts.join(' · ');
-      }
+      function updatePrefsSummary() { /* Settings summary removed from landing in revamp. */ }
 
-      // Build Color Swatches: Auto (hero) is the default; picking a colour
+      // Build Color Swatches: Auto (guide) is the default; picking a colour
       // switches to manual, which then sticks across hero switches until
       // Auto is reselected.
       const swatchesEl = $('color-swatches');
@@ -2408,17 +2592,17 @@
       inkAutoBtn.id = 'ink-auto';
       inkAutoBtn.className = 'swatch active';
       inkAutoBtn.setAttribute('aria-pressed', 'true');
-      inkAutoBtn.setAttribute('aria-label', 'Auto line ink, follows hero theme');
+      inkAutoBtn.setAttribute('aria-label', 'Auto line ink, follows guide theme');
       const inkAutoDot = document.createElement('span');
       inkAutoDot.className = 'dot';
       const inkAutoLabel = document.createElement('span');
-      inkAutoLabel.textContent = 'Auto (hero)';
+      inkAutoLabel.textContent = 'Auto (guide)';
       inkAutoBtn.appendChild(inkAutoDot);
       inkAutoBtn.appendChild(inkAutoLabel);
       inkAutoBtn.onclick = () => {
         haptics.tap();
         prefs.inkMode = 'auto';
-        const hero = HEROES[prefs.hero] || HEROES.spiderman;
+        const hero = HEROES[prefs.hero] || HEROES.weaver;
         prefs.lineColor = prefs.theme === 'slate' ? hero.inkDark : hero.inkLight;
         refreshInkSwatches();
       };
@@ -2441,7 +2625,7 @@
       });
 
       function refreshInkSwatches() {
-        const hero = HEROES[prefs.hero] || HEROES.spiderman;
+        const hero = HEROES[prefs.hero] || HEROES.weaver;
         inkAutoDot.style.background = 'linear-gradient(135deg, ' + hero.accent + ' 50%, ' + hero.accent2 + ' 50%)';
         const autoActive = prefs.inkMode === 'auto';
         inkAutoBtn.classList.toggle('active', autoActive);
@@ -2508,15 +2692,13 @@
         applyHero(next, true);
       };
 
-      // Preferences Drawer Toggle
-      $('btn-toggle-prefs').onclick = () => {
-        haptics.tap();
-        const body = $('prefs-drawer-body');
-        const isHidden = body.classList.toggle('hidden');
-        const isOpen = !isHidden;
-        $('prefs-chevron').classList.toggle('open', isOpen);
-        $('btn-toggle-prefs').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      };
+      // Settings behind gear icon
+      function setSettingsOpen(open) {
+        $('settings-modal').classList.toggle('hidden', !open);
+        $('btn-toggle-prefs').setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      $('btn-toggle-prefs').onclick = () => { haptics.tap(); setSettingsOpen(true); };
+      $('btn-close-settings').onclick = () => { haptics.tap(); setSettingsOpen(false); };
 
       // Home Controls Wiring
       $('mode-vs-ai').onclick = () => {
@@ -2605,7 +2787,7 @@
         // Auto ink swaps to the variant that stays visible on the newly
         // chosen board style; a manual ink is left exactly as picked.
         if (prefs.inkMode === 'auto') {
-          const hero = HEROES[prefs.hero] || HEROES.spiderman;
+          const hero = HEROES[prefs.hero] || HEROES.weaver;
           prefs.lineColor = prefs.theme === 'slate' ? hero.inkDark : hero.inkLight;
         }
         updatePrefsSummary();
@@ -2757,7 +2939,7 @@
         // Home Hub
         const isHomeTarget = state.phase === 'RETURN_HOME';
         const isHomeCallPrompt = state.phase === 'CALLING' && allClaimed;
-        const hero = HEROES[prefs.hero] || HEROES.spiderman;
+        const hero = HEROES[prefs.hero] || HEROES.weaver;
         ctx.save();
         if (isHomeTarget || isHomeCallPrompt) {
           ctx.beginPath();
@@ -2909,18 +3091,18 @@
       // 7. GAMEPLAY CONTROLLER
       // ==========================================
       function canHumanCall() {
-        return game && game.phase === 'CALLING' && (prefs.mode === 'pass_and_play' || prefs.humanRole === 'caller');
+        return game && game.phase === 'CALLING' && (prefs.mode === 'pass_and_play' || (prefs.mode === 'online' ? prefs.onlineRole === 'caller' : prefs.humanRole === 'caller'));
       }
 
       function canHumanTrace() {
         return game && !game.handoffPending && !pendingFoulFinish &&
           (game.phase === 'TRACING' || game.phase === 'RETURN_HOME') &&
-          (prefs.mode === 'pass_and_play' || prefs.humanRole === 'tracer');
+          (prefs.mode === 'pass_and_play' || (prefs.mode === 'online' ? prefs.onlineRole === 'tracer' : prefs.humanRole === 'tracer'));
       }
 
       // The tracer is a human (vs-AI tracer role, or Player 2 in Pass & Play).
       function isHumanTracerTurn() {
-        return Boolean(game) && (prefs.mode === 'pass_and_play' || prefs.humanRole === 'tracer');
+        return Boolean(game) && (prefs.mode === 'pass_and_play' || (prefs.mode === 'online' ? prefs.onlineRole === 'tracer' : prefs.humanRole === 'tracer'));
       }
 
       // True only while a human is the player who must act. The turn timer
@@ -2934,27 +3116,27 @@
 
       // A human tracer is trapped when the solver finds no clean route to
       // the called target. Surfaced on screen with a Concede path so the
-      // player is never forced to foul just to end the match.
+      // player is never forced into a crossing just to end the match.
       function detectTrapped(targetPoint, targetId, isReturningHome) {
         if (!isHumanTracerTurn()) return false;
         return !solveAILeg(game.anchor, targetPoint, game.committedLegs, game.home, game.nodes, targetId, isReturningHome);
       }
 
       function getFoulDescriptor(col) {
-        if (!col) return { typeLabel: 'Path Intersection Foul', detail: 'The drawn path crossed an earlier segment.' };
-        if (col.reason === 'timeout') return { typeLabel: 'Turn Timer Expired', detail: 'Ran out of time before completing the path segment.' };
-        if (col.reason === 'hit_wall') return { typeLabel: 'Arena Wall Foul', detail: 'The drawn line touched the outer arena boundary wall.' };
+        if (!col) return { typeLabel: 'Oops, lines touched', detail: 'Your line crossed an earlier line. Look for a route with clear space around it.' };
+        if (col.reason === 'timeout') return { typeLabel: 'Time ran out', detail: 'The timer finished before the line reached its target. Try again, a little quicker.' };
+        if (col.reason === 'hit_wall') return { typeLabel: 'Oops, that touched the wall', detail: 'Your line touched the edge of the board. Stay inside the arena.' };
         if (col.reason === 'hit_unintended_node') {
-          if (col.hitNodeId === 0) return { typeLabel: 'Intermediate Node Foul', detail: 'Crossed through Home before the final return turn.' };
+          if (col.hitNodeId === 0) return { typeLabel: 'Oops, Home came too soon', detail: 'Your line touched Home before all 9 numbers were clear.' };
           return {
-            typeLabel: 'Intermediate Node Foul',
-            detail: col.hitNodeId ? `Touched unintended number node #${col.hitNodeId}.` : 'Touched an unintended number node.'
+            typeLabel: 'Oops, wrong number',
+            detail: col.hitNodeId ? `Your line touched number ${col.hitNodeId}, which was not called.` : 'Your line touched a number that was not called.'
           };
         }
-        if (col.reason === 'self_intersect') return { typeLabel: 'Self-Intersection Foul', detail: 'The drawn stroke looped back and touched itself.' };
+        if (col.reason === 'self_intersect') return { typeLabel: 'Oops, your line looped back', detail: 'Your line touched itself. Give your route more room.' };
         return {
-          typeLabel: 'Path Intersection Foul',
-          detail: col.hitStep ? `Crossed previously drawn path segment (step ${col.hitStep}).` : 'The drawn path crossed an earlier segment.'
+          typeLabel: 'Oops, lines touched',
+          detail: col.hitStep ? `Your line crossed the earlier line from step ${col.hitStep}.` : 'Your line crossed an earlier line.'
         };
       }
 
@@ -2963,6 +3145,7 @@
         const claimedCount = game.nodes.filter(n => n.claimed).length;
         const allClaimed = claimedCount === game.nodes.length;
         $('play-progress').textContent = `${claimedCount}/9`;
+        const starsEl = $('play-stars'); if (starsEl) starsEl.textContent = starText(claimedCount);
         $('play-board-frame').classList.toggle('dark', prefs.theme === 'slate');
         $('result-board-frame').classList.toggle('dark', prefs.theme === 'slate');
 
@@ -2979,14 +3162,14 @@
               title = 'Final Call · Tap HOME';
               sub = 'All numbers connected! Tap HOME to start the return leg.';
             } else {
-              title = 'AI Caller is tapping Home...';
+              title = prefs.mode === 'online' ? 'Friend is tapping Home...' : 'AI Caller is tapping Home...';
               sub = 'Prepare to trace back to Home.';
             }
           } else if (canHumanCall()) {
-            title = 'Player 1 Turn · Tap a Number';
+            title = prefs.mode === 'online' ? 'Your turn · Tap a Number' : 'Player 1 Turn · Tap a Number';
             sub = `Select an open number (${9 - claimedCount} left).`;
           } else {
-            title = 'AI Caller is choosing a number...';
+            title = prefs.mode === 'online' ? 'Friend is choosing a number...' : 'AI Caller is choosing a number...';
             sub = 'Watch the highlighted target node.';
           }
         } else if (game.phase === 'TRACING') {
@@ -2995,36 +3178,36 @@
           badge.style.background = prefs.lineColor;
           if (game.trapped && isHumanTracerTurn()) {
             banner.classList.add('trapped');
-            title = `Trapped · No safe path to #${game.targetNodeId}`;
-            sub = `No clean route to #${game.targetNodeId} was found. Concede to end the match without a foul, or try anyway.`;
+            title = `Stuck · No safe path to ${game.targetNodeId}`;
+            sub = `You are stuck: no clean route to ${game.targetNodeId}. Ask Helper for a hint, concede kindly, or try anyway.`;
             showConcede = !game.handoffPending;
             if (showConcede) badge.classList.add('hidden');
           } else if (canHumanTrace() || (prefs.mode === 'pass_and_play' && game.handoffPending)) {
-            title = `Player 2 · Drag to #${game.targetNodeId}`;
+            title = prefs.mode === 'online' ? `Your turn · Drag to #${game.targetNodeId}` : `Player 2 · Drag to #${game.targetNodeId}`;
             sub = `Start inside ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel} and hold to #${game.targetNodeId}.`;
           } else {
-            title = `AI Tracer drawing to #${game.targetNodeId}...`;
-            sub = 'Any crossed line, wrong node, or wall touch is a foul.';
+            title = prefs.mode === 'online' ? `Friend drawing to #${game.targetNodeId}...` : `AI Tracer drawing to #${game.targetNodeId}...`;
+            sub = 'Any crossed line, wrong node, or wall touch ends the round.';
           }
         } else if (game.phase === 'RETURN_HOME') {
           if (game.trapped && isHumanTracerTurn()) {
             banner.classList.add('trapped');
-            title = 'Trapped · No safe path Home';
-            sub = 'No clean route back Home was found. Concede to end the match without a foul, or try anyway.';
+            title = 'Stuck · No safe path Home';
+            sub = 'You are stuck: no clean route Home. Ask Helper for a hint, concede kindly, or try anyway.';
             showConcede = !game.handoffPending;
           } else {
-            title = canHumanTrace() ? 'Final Step · Return to Home' : 'AI returning to Home...';
+            title = canHumanTrace() ? 'Final Step · Return to Home' : (prefs.mode === 'online' ? 'Friend returning to Home...' : 'AI returning to Home...');
             sub = 'Trace cleanly back to Home without fouling.';
           }
         } else if (game.phase === 'COLLISION') {
           banner.classList.add('foul');
           const desc = getFoulDescriptor(game.collision);
-          title = `${desc.typeLabel} · Player 1 Wins`;
+          title = `${desc.typeLabel} · Caller wins this round`;
           sub = desc.detail;
         } else if (game.phase === 'TRACER_WON') {
           banner.classList.add('won');
           title = 'Returned Home Cleanly · Player 2 Wins';
-          sub = 'All 9 numbers connected without a foul.';
+          sub = 'All 9 numbers connected without crossing.';
         }
 
         const finalSub = game.statusNote
@@ -3042,8 +3225,8 @@
           `SmartPath game board. ${claimedCount} of 9 numbers connected. ${title}. ${finalSub}`);
         announce(title + '. ' + finalSub);
 
-        const p1 = prefs.mode === 'vs_ai' ? (prefs.humanRole === 'caller' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 1';
-        const p2 = prefs.mode === 'vs_ai' ? (prefs.humanRole === 'tracer' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 2';
+        const p1 = prefs.mode === 'online' ? (prefs.onlineRole === 'caller' ? 'You (Caller)' : 'Friend (Caller)') : prefs.mode === 'vs_ai' ? (prefs.humanRole === 'caller' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 1';
+        const p2 = prefs.mode === 'online' ? (prefs.onlineRole === 'tracer' ? 'You (Tracer)' : 'Friend (Tracer)') : prefs.mode === 'vs_ai' ? (prefs.humanRole === 'tracer' ? 'You' : `AI (${prefs.difficulty})`) : 'Player 2';
         $('footer-players').textContent = `P1: ${p1} · P2: ${p2}`;
         $('footer-seq').textContent = game.committedLegs.length
           ? 'Home → ' + game.committedLegs.map(l => l.toLabel).join(' → ')
@@ -3053,11 +3236,12 @@
         if (game.handoffPending) {
           $('handoff-title').textContent = game.phase === 'RETURN_HOME' ? 'Target: Return HOME' : `Target: Node #${game.targetNodeId}`;
           $('handoff-desc').textContent = game.trapped
-            ? 'Hand the device to Player 2. No safe path was found — Player 2 can concede without a foul, or try anyway.'
+            ? 'Hand the device to Player 2. No safe path was found — Player 2 can concede without crossing, or try anyway.'
             : `Hand the device to Player 2. Tap below to drag from ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel}.`;
         }
 
         drawBoard($('play-canvas'), game, null);
+        if (window.__spPersistSave) window.__spPersistSave('unfinished');
       }
 
       function startTurnTimer() {
@@ -3128,6 +3312,7 @@
         };
 
         lastAnnounced = '';
+        if (window.__spPersistNewMatch) window.__spPersistNewMatch();
         showScreen('play');
         updatePlayUI();
         startTurnTimer();
@@ -3156,14 +3341,17 @@
           saveStats();
         }
 
-        $('result-mode-label').textContent = game.mode === 'vs_ai' ? `Player vs. AI (${game.difficulty})` : 'Local Pass & Play';
+        if (window.__spPersistFinish) window.__spPersistFinish(winner, reason);
+        $('result-mode-label').textContent = game.mode === 'online' ? 'Online friend match' : game.mode === 'vs_ai' ? `Player vs. AI (${game.difficulty})` : 'Local Pass & Play';
         $('result-headline').textContent = reason === 'concede'
-          ? 'Player 1 Wins · No Safe Path'
-          : winner === 'tracer' ? 'Player 2 Wins · Clean Return' : 'Player 1 Wins · Foul Committed';
+          ? 'No safe path this time'
+          : winner === 'tracer' ? 'Great job! Clean return Home' : 'Caller wins this round';
         if (reason === 'concede') {
           $('result-sub').textContent = game.mode === 'vs_ai'
-            ? 'No clean route was left, so you conceded without a foul. Try another strategy!'
+            ? 'No clean route was left, so you conceded without crossing. Try another strategy!'
             : 'Player 2 conceded — no clean route was left. Swap roles next round to test both sides.';
+        } else if (game.mode === 'online') {
+          $('result-sub').textContent = winner === prefs.onlineRole ? 'Great match! You won this round. Tap Play Again to vote for a rematch with roles swapped.' : 'Your friend won this round. Tap Play Again to vote for a rematch with roles swapped.';
         } else if (game.mode === 'vs_ai') {
           $('result-sub').textContent = winner === game.humanRole ? 'Great match! You won this round.' : 'The AI won this round. Try another strategy!';
         } else {
@@ -3174,12 +3362,15 @@
         announce($('result-headline').textContent + '. ' + $('result-sub').textContent, true);
 
         $('res-connected').textContent = `${connected}/9`;
+        $('result-stars').textContent = starText(connected) + (connected === 9 ? ' Clean-clear badge!' : connected >= 6 ? ' Great progress!' : '');
         $('res-length').textContent = `${totalLen}px`;
         $('res-duration').textContent = `${durationSec}s`;
 
         showScreen('result');
         drawBoard($('result-canvas'), game, null);
-        if (game.mode === 'vs_ai') {
+        if (game.mode === 'online') {
+          heroVoice.say(winner === prefs.onlineRole ? 'win' : 'lose');
+        } else if (game.mode === 'vs_ai') {
           heroVoice.say(winner === game.humanRole ? 'win' : 'lose');
         } else {
           heroVoice.say(winner === 'tracer' ? 'win' : 'lose');
@@ -3193,6 +3384,7 @@
         game.collision = col;
         game.trapped = false;
         game.phase = 'COLLISION';
+        if (window.__spOnlineHook) window.__spOnlineHook('result', { winnerRole: 'caller', reason: (col && col.reason) || 'foul', collision: col });
         soundFX.collision();
         haptics.foul();
         updatePlayUI();
@@ -3204,10 +3396,10 @@
 
         $('foul-title').textContent = desc.typeLabel;
         $('foul-desc').textContent = desc.detail;
-        $('foul-offender').innerHTML = `${offender} committed a foul. <strong>Player 1 (Caller) wins.</strong>`;
+        $('foul-offender').innerHTML = `Good try, ${offender}. <strong>The Caller wins this round.</strong>`;
         pendingFoulFinish = () => finishMatch('caller');
         $('foul-modal').classList.remove('hidden');
-        announce(desc.typeLabel + '. ' + desc.detail + ' Player 1 (Caller) wins.', true);
+        announce(desc.typeLabel + '. ' + desc.detail + ' The Caller wins this round.', true);
         if (col && col.reason === 'hit_wall') heroVoice.say('foulWall');
         else if (col && col.reason === 'hit_unintended_node') heroVoice.say('foulNode', { n: col.hitNodeId || '' });
         else if (col && col.reason === 'timeout') heroVoice.say('foulTime');
@@ -3241,6 +3433,7 @@
           heroVoice.say('call', { n: node.id });
         }
         scheduleAITurnIfNeeded();
+        if (window.__spOnlineHook) window.__spOnlineHook('call', { target: node.id, autoCalled });
       }
 
       function selectHome(opts) {
@@ -3268,9 +3461,10 @@
           heroVoice.say('homeCall');
         }
         scheduleAITurnIfNeeded();
+        if (window.__spOnlineHook) window.__spOnlineHook('callHome', { autoCalled });
       }
 
-      // Acknowledge a trapped call: Caller wins, no foul committed.
+      // Acknowledge a trapped call: Caller wins, no crossing.
       function concedeMatch() {
         if (!game || !game.trapped || !isHumanTracerTurn() || game.handoffPending) return;
         if (game.phase !== 'TRACING' && game.phase !== 'RETURN_HOME') return;
@@ -3279,6 +3473,7 @@
         game.activeStroke = [];
         game.trapped = false;
         game.phase = 'CONCEDED';
+        if (window.__spOnlineHook) window.__spOnlineHook('result', { winnerRole: 'caller', reason: 'concede' });
         finishMatch('caller', 'concede');
       }
 
@@ -3306,8 +3501,10 @@
         game.step += 1;
         game.phase = 'CALLING';
         updatePlayUI();
+        showPraise(game.nodes.filter(n => n.claimed).length);
         startTurnTimer();
         scheduleAITurnIfNeeded();
+        if (window.__spOnlineHook) window.__spOnlineHook('leg', { leg: game.committedLegs[game.committedLegs.length - 1] });
       }
 
       function completeReturnHome(finalPts) {
@@ -3330,6 +3527,7 @@
         // into the next screen or match.
         clearTimers();
         updatePlayUI();
+        if (window.__spOnlineHook) window.__spOnlineHook('result', { winnerRole: 'tracer', reason: 'full_clear', leg: game.committedLegs[game.committedLegs.length - 1] });
         soundFX.roundWon();
         haptics.win();
         const finishedGame = game;
@@ -3542,6 +3740,7 @@
           }
         }
         updatePlayUI();
+        if (window.__spOnlineHook) window.__spOnlineHook('live', { points: game.activeStroke });
       }
 
       // One active pointer only. A sample that teleports far from the
@@ -3614,6 +3813,7 @@
         }
         if (game && (game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && game.activeStroke.length > 0) {
           game.activeStroke = [];
+          if (window.__spOnlineHook) window.__spOnlineHook('live', { points: [] });
           game.statusNote = game.phase === 'RETURN_HOME'
             ? 'Keep holding until you reach Home.'
             : `Keep holding until you reach #${game.targetNodeId}.`;
@@ -3650,30 +3850,33 @@
         startNewMatch();
       };
       $('btn-restart-play').onclick = () => {
-        haptics.tap();
-        heroVoice.prime();
+        haptics.tap(); heroVoice.prime();
+        if (prefs.mode === 'online' && window.__spOnlineHook) { window.__spOnlineHook('rematchVote', {}); return; }
         startNewMatch();
       };
       $('btn-play-again').onclick = () => {
-        haptics.tap();
-        heroVoice.prime();
+        haptics.tap(); heroVoice.prime();
+        if (prefs.mode === 'online' && window.__spOnlineHook) { window.__spOnlineHook('rematchVote', {}); return; }
         startNewMatch();
       };
 
       $('btn-exit-play').onclick = () => {
         haptics.tap();
+        if (prefs.mode === 'online' && window.__spOnlineHook) window.__spOnlineHook('leaveToHome', {});
         clearTimers();
         resetPointerState();
         showScreen('home');
       };
       $('btn-result-home').onclick = () => {
         haptics.tap();
+        if (prefs.mode === 'online' && window.__spOnlineHook) window.__spOnlineHook('leaveToHome', {});
         clearTimers();
         resetPointerState();
         showScreen('home');
       };
       $('btn-change-mode').onclick = () => {
         haptics.tap();
+        if (prefs.mode === 'online' && window.__spOnlineHook) window.__spOnlineHook('leaveToHome', {});
         clearTimers();
         resetPointerState();
         showScreen('home');
@@ -3720,10 +3923,1589 @@
         }, 30);
       };
 
-      applyHero(prefs.hero, false);
+      // ===== V24 revamp: praise, tutorial, Helper, parental gate =====
+      function starText(n) { return '★'.repeat(Math.min(9, Math.max(0, n))) + '☆'.repeat(9 - Math.min(9, Math.max(0, n))); }
+      let praiseTimer = null;
+      function showPraise(cleared) {
+        const words = ['Great job!', 'Lovely line!', 'You did it!', 'Clean and clever!', 'Super tracing!'];
+        const el = $('praise-toast');
+        el.textContent = words[(cleared - 1 + words.length) % words.length] + ' ' + starText(cleared);
+        el.classList.remove('hidden');
+        announce(el.textContent, true);
+        if (praiseTimer) clearTimeout(praiseTimer);
+        praiseTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+      // Tutorial: guided HOME -> 5 -> HOME, click or drag, skip/replay.
+      const tutorial = { step: 0, dragging: false };
+      function tutorialRender(message) {
+        const steps = ['Tap HOME to begin.', 'Great! Now draw or tap the glowing 5.', 'Well done! Now come back HOME.', 'You did it! Start HOME, clear numbers, return HOME.'];
+        $('tutorial-step').textContent = message || steps[tutorial.step];
+        [['tut-home-start',0],['tut-five',1],['tut-home-end',2]].forEach(([id,i]) => {
+          const el = $(id);
+          el.classList.toggle('glow', tutorial.step === i);
+          el.classList.toggle('done', tutorial.step > i || tutorial.step === 3);
+        });
+        $('tutorial-path').setAttribute('d', tutorial.step === 0 ? '' : tutorial.step === 1 ? 'M55 165 L55 165' : tutorial.step === 2 ? 'M55 165 Q95 70 150 55' : 'M55 165 Q95 70 150 55 Q205 70 245 165');
+        $('tutorial-stars').textContent = tutorial.step === 3 ? '★★★ Great job!' : '';
+        $('btn-tutorial-start').classList.toggle('hidden', tutorial.step !== 3);
+      }
+      function tutorialAdvance(target) {
+        const expected = ['home-start','five','home-end'][tutorial.step];
+        if (target !== expected) { tutorialRender('Almost! Follow the glowing step: ' + ['tap HOME.','draw to 5.','return HOME.'][tutorial.step]); return false; }
+        tutorial.step += 1;
+        haptics.lockIn();
+        tutorialRender();
+        if (tutorial.step === 3) { heroVoice.prime(); heroVoice.speak('Great job! Start at Home, clear the numbers, and come back Home.'); }
+        return true;
+      }
+      function openTutorial() { tutorial.step = 0; $('tutorial-modal').classList.remove('hidden'); $('guide-modal').classList.add('hidden'); tutorialRender(); }
+      function closeTutorial() { $('tutorial-modal').classList.add('hidden'); }
+      ['tut-home-start','tut-five','tut-home-end'].forEach(id => {
+        const el = $(id);
+        el.addEventListener('click', () => tutorialAdvance(el.dataset.tut));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tutorialAdvance(el.dataset.tut); } });
+        el.addEventListener('pointerdown', () => { tutorial.dragging = true; tutorialAdvance(el.dataset.tut); });
+        el.addEventListener('pointerenter', () => { if (tutorial.dragging) tutorialAdvance(el.dataset.tut); });
+      });
+      window.addEventListener('pointerup', () => { tutorial.dragging = false; });
+      $('btn-open-tutorial').onclick = () => { haptics.tap(); heroVoice.prime(); openTutorial(); };
+      $('btn-guide-practice').onclick = () => { haptics.tap(); heroVoice.prime(); openTutorial(); };
+      $('btn-close-tutorial').onclick = closeTutorial;
+      $('btn-tutorial-skip').onclick = closeTutorial;
+      $('btn-tutorial-replay').onclick = () => { tutorial.step = 0; tutorialRender(); };
+      $('btn-tutorial-start').onclick = () => { closeTutorial(); heroVoice.prime(); startNewMatch(); };
+      window.SmartPathTutorial = { open: openTutorial, advance: tutorialAdvance, state: () => tutorial.step };
+
+      // Parental gate: adult math, session unlock only, never blocks play.
+      let gateAnswer = null, gateCallback = null, gateUnlocked = false;
+      function openParentalGate(actionLabel, callback) {
+        if (gateUnlocked) { callback(); return; }
+        const a = 6 + Math.floor(Math.random() * 7), b = 5 + Math.floor(Math.random() * 8);
+        gateAnswer = a + b; gateCallback = callback;
+        $('gate-question').textContent = 'What is ' + a + ' + ' + b + '?';
+        $('gate-input').value = '';
+        $('gate-feedback').classList.add('hidden');
+        $('gate-desc').textContent = 'Please ask a parent or grown-up to answer before ' + actionLabel + ':';
+        $('parental-gate-modal').classList.remove('hidden');
+        if ($('gate-input').focus) $('gate-input').focus();
+      }
+      function submitParentalGate() {
+        if (Number($('gate-input').value) === gateAnswer) {
+          gateUnlocked = true;
+          $('parental-gate-modal').classList.add('hidden');
+          const cb = gateCallback; gateCallback = null;
+          if (cb) cb();
+          return true;
+        }
+        const f = $('gate-feedback');
+        f.textContent = 'Not quite. Please ask a grown-up to help.';
+        f.classList.remove('hidden');
+        return false;
+      }
+      $('btn-gate-submit').onclick = submitParentalGate;
+      $('btn-gate-cancel').onclick = () => { gateCallback = null; $('parental-gate-modal').classList.add('hidden'); };
+      window.SmartPathGate = openParentalGate;
+      window.SmartPathGateTest = { submit: submitParentalGate, unlocked: () => gateUnlocked, reset: () => { gateUnlocked = false; } };
+
+      // SmartPath Helper Phase 1: approved rule-based intents only.
+      function helperContext() {
+        if (!game || screens.play.classList.contains('hidden')) return 'Choose Play with Computer to start right away, Play with Friend for an online invite, or Two Players on one phone.';
+        const cleared = game.nodes.filter(n => n.claimed).length;
+        if (game.phase === 'CALLING') return canHumanCall() ? ('Tap an open number to call it. ' + cleared + ' of 9 are clear.') : 'The computer is choosing the next number. Watch the glowing target.';
+        if (game.phase === 'TRACING') {
+          if (game.trapped) return 'You are stuck: no clean route to ' + game.targetNodeId + ' was found. You can concede kindly, or try anyway. Next game, leave more space early.';
+          return canHumanTrace() ? ('Draw one line from ' + (game.anchorLabel === 'Home' ? 'HOME' : game.anchorLabel) + ' to the glowing ' + game.targetNodeId + '. Do not cross a line, touch a wrong number, or hit the wall.') : ('The computer is drawing to ' + game.targetNodeId + '. Watch for a crossing.');
+        }
+        if (game.phase === 'RETURN_HOME') return game.trapped ? 'You are stuck on the way Home. You can concede kindly or try anyway.' : 'All 9 are clear. Draw back HOME without crossing your line.';
+        if (game.phase === 'COLLISION') return 'That round ended because ' + getFoulDescriptor(game.collision).detail;
+        if (game.phase === 'TRACER_WON') return 'Great job! All 9 numbers are clear and the line came Home.';
+        return 'Tap Start playing, or ask me how to play.';
+      }
+      function helperAnswer(raw) {
+        const q = String(raw || '').toLowerCase().trim();
+        if (!q) return 'Ask me how to play, or tap a question above.';
+        if (/(password|otp|code sent|address|school|where do you live|phone number|meet me|stranger|hurt|medical|doctor|emergency)/.test(q))
+          return 'I cannot help with personal or safety questions. Please ask a parent, grown-up, or trusted adult.';
+        if (/(stuck|hint|trapped|help me draw|safe route)/.test(q)) {
+          if (game && !screens.play.classList.contains('hidden') && (game.phase === 'TRACING' || game.phase === 'RETURN_HOME'))
+            return helperContext() + ' Hint: look for the widest clear gap, curve gently, and keep away from old lines and wrong numbers.';
+          return 'During a computer game, tap Hint or ask me “What do I do now?” I will look at the glowing target and suggest a safe idea. Hints are never pay-to-win in friend matches.';
+        }
+        if (/(what do i do|now|next|my turn|target)/.test(q)) return helperContext();
+        if (/(why|foul|cross|wall|wrong number|ended|lose|lost)/.test(q))
+          return (game && game.collision) ? ('That happened because ' + getFoulDescriptor(game.collision).detail + ' Good try — leave more space next time.') : 'A round ends if your line crosses an old line, loops into itself, touches a wrong number or HOME too soon, hits the wall, or time runs out.';
+        if (/(how.*play|rules|tutorial|practice|learn)/.test(q))
+          return 'Start at HOME. One player calls a number from 1 to 9. The other draws one line to it without crossing. Clear all 9, then return HOME. Tap “How to play” on the home screen for 15-second practice.';
+        if (/(home)/.test(q)) return 'HOME is where every line begins and ends. Start inside HOME, clear 1 to 9, then draw back HOME. Do not touch HOME early.';
+        if (/(friend|online|invite|room|code)/.test(q))
+          return 'Tap Play with Friend, type a first name or nickname, then create a private room and share the invite link or code with your friend. Invite-only: no strangers, no public rooms, and no chat.';
+        if (/(two players|pass|same phone|together)/.test(q))
+          return 'Choose Two Players, One Phone. Player 1 taps a number, passes the phone, and Player 2 draws to it. Swap roles for a rematch.';
+        if (/(computer|\bai\b|casual|tactician|grandmaster|difficulty|caller|draw)/.test(q))
+          return 'Play with Computer starts Casual with you drawing. Tap that choice to change role or difficulty: Casual is friendly, Tactician is a real contest, Grandmaster is hardest. You can also choose “I call the numbers”.';
+        if (/(setting|gear|sound|voice|theme|guide|colour|color|ink|offset|board|dark|light)/.test(q))
+          return 'Tap the gear icon at the top corner for Settings. There you can change guide voice and colours, sound, timer, line colour, touch offset, board style, and handoff.';
+        if (/(timer|time|20)/.test(q))
+          return 'The 20-second timer is off unless you turn it on in Settings. It counts only on human turns, never during computer turns. If calling time runs out, the first open number is auto-called and announced.';
+        if (/(login|log in|sign in|account|email|hotmail|outlook|yahoo|gmail)/.test(q))
+          return 'You can play as a guest with no login. Optional login later will accept any email — Hotmail, Outlook, Yahoo, company email, or Gmail. It is never Gmail-only. Account actions are behind a grown-up gate.';
+        if (/(privacy|support|delete|data|premium|remove ads|buy|purchase|ads)/.test(q))
+          return 'Account and privacy options sit behind a grown-up gate in Settings, including Delete account & data. The full privacy policy and support contact will be linked there before the app-store release. Nothing to buy yet, and no pay-to-win.';
+        if (/\b(hello|hi|hey)\b/.test(q)) return 'Hello! I am Pathy. Ask me how to play, or tap “What do I do now?”';
+        return 'I can only help with SmartPath. Try asking how to play, what to do now, why a line ended, how to invite a friend, or about settings and login.';
+      }
+      let helperRecognition = null;
+      function helperSay(text) {
+        $('helper-answer').textContent = text;
+        announce(text, true);
+        heroVoice.prime();
+        heroVoice.speak(text);
+      }
+      function askHelper(q) { const a = helperAnswer(q); helperSay(a); return a; }
+      function openHelper() { $('helper-modal').classList.remove('hidden'); }
+      function closeHelper() {
+        $('helper-modal').classList.add('hidden');
+        if (helperRecognition) { try { helperRecognition.stop(); } catch {} }
+      }
+      $('btn-helper-home').onclick = () => { haptics.tap(); openHelper(); };
+      $('btn-helper-play').onclick = () => { haptics.tap(); openHelper(); askHelper('What do I do now?'); };
+      $('btn-hint-play').onclick = () => { haptics.tap(); openHelper(); askHelper('I am stuck, give me a hint'); };
+      $('btn-close-helper').onclick = closeHelper;
+      $('btn-helper-ask').onclick = () => askHelper($('helper-input').value);
+      $('helper-input').addEventListener('keydown', e => { if (e.key === 'Enter') askHelper($('helper-input').value); });
+      if (document.querySelectorAll) document.querySelectorAll('.helper-chip').forEach(chip => { chip.onclick = () => askHelper(chip.dataset.q); });
+      $('btn-helper-mic').onclick = () => {
+        const status = $('helper-status');
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          status.textContent = 'Speaking is not available in this browser. Please tap a question or type instead.';
+          status.classList.remove('hidden');
+          return;
+        }
+        try {
+          helperRecognition = new SR();
+          helperRecognition.lang = 'en-US';
+          helperRecognition.interimResults = false;
+          helperRecognition.maxAlternatives = 1;
+          const mic = $('btn-helper-mic');
+          mic.classList.add('listening'); mic.setAttribute('aria-pressed', 'true');
+          status.textContent = 'Listening… speak now.';
+          status.classList.remove('hidden');
+          helperRecognition.onresult = e => {
+            const text = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
+            $('helper-input').value = text;
+            askHelper(text);
+          };
+          helperRecognition.onerror = () => {
+            status.textContent = 'I could not hear that, or microphone permission was not given. Please tap a question or type instead.';
+            status.classList.remove('hidden');
+          };
+          helperRecognition.onend = () => { mic.classList.remove('listening'); mic.setAttribute('aria-pressed', 'false'); };
+          helperRecognition.start();
+        } catch {
+          status.textContent = 'Microphone could not start. Please tap a question or type instead.';
+          status.classList.remove('hidden');
+        }
+      };
+      window.SmartPathHelper = { answer: helperAnswer, ask: askHelper, open: openHelper, context: helperContext };
+
+
+      // ===== Firebase online friend mode (rules published 21 Dec 2026) =====
+      // Loaded lazily only when Play with Friend is used. No Firebase Analytics
+      // is initialized here (GTM remains the single analytics route).
+      const SP_FIREBASE_CONFIG = {"apiKey": "AIzaSyCT8ldaTYb-ZgukKz4HKAn4j_f-Lk3HQU0", "authDomain": "smartpath-55bd7.firebaseapp.com", "databaseURL": "https://smartpath-55bd7-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "smartpath-55bd7", "storageBucket": "smartpath-55bd7.firebasestorage.app", "messagingSenderId": "1009771291832", "appId": "1:1009771291832:web:028186e95120771b50404d"};
+      const SP_SDK = 'https://www.gstatic.com/firebasejs/11.10.0/';
+      const online = {
+        fb: null, auth: null, db: null, uid: null, roomId: null, code: null,
+        slot: null, room: null, unsub: null, applying: false, lastSeq: -1,
+        lastLiveAt: 0, graceTimer: null, startedMatchKey: '', resultShownKey: ''
+      };
+      const ONLINE_TTL_MS = 2 * 60 * 60 * 1000;
+      function onlineStatus(msg) { const el = $('online-status'); if (el) el.textContent = msg; announce(msg, true); }
+      function onlineCleanName(raw) {
+        return String(raw || '').replace(/[<>&"']/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      }
+      function onlineRandomToken(bytes) {
+        const arr = new Uint8Array(bytes || 18);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+        else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+      }
+      function onlineMakeCode() {
+        const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        const arr = new Uint8Array(8);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+        else for (let i = 0; i < 8; i++) arr[i] = Math.floor(Math.random() * 256);
+        return Array.from(arr, b => alphabet[b % alphabet.length]).join('');
+      }
+      function onlineNormalizePoints(points, max) {
+        const pts = Array.isArray(points) ? points : [];
+        const step = Math.max(1, Math.ceil(pts.length / (max || 220)));
+        const out = [];
+        for (let i = 0; i < pts.length; i += step) {
+          out.push([Math.round((pts[i].x / BOARD_WIDTH) * 10000) / 10000,
+                    Math.round((pts[i].y / BOARD_HEIGHT) * 10000) / 10000]);
+        }
+        if (pts.length && out.length && (out[out.length - 1][0] !== Math.round((pts[pts.length - 1].x / BOARD_WIDTH) * 10000) / 10000)) {
+          out.push([Math.round((pts[pts.length - 1].x / BOARD_WIDTH) * 10000) / 10000,
+                    Math.round((pts[pts.length - 1].y / BOARD_HEIGHT) * 10000) / 10000]);
+        }
+        return out.slice(0, max || 220);
+      }
+      function onlineDenormalizePoints(points) {
+        return (Array.isArray(points) ? points : []).filter(p => Array.isArray(p) && p.length === 2)
+          .map(p => ({ x: Math.max(0, Math.min(1, Number(p[0]) || 0)) * BOARD_WIDTH,
+                       y: Math.max(0, Math.min(1, Number(p[1]) || 0)) * BOARD_HEIGHT }));
+      }
+      function onlineInviteLink(roomId) {
+        const base = window.location ? window.location.href.split('#')[0].split('?')[0] : '';
+        return base + '?room=' + encodeURIComponent(roomId);
+      }
+      function onlineMyRole(room) {
+        if (!room || !room.match) return online.slot === 'host' ? 'caller' : 'tracer';
+        return room.match.callerUid === online.uid ? 'caller' : 'tracer';
+      }
+      function onlineOtherUid(room) {
+        if (!room) return null;
+        return online.uid === room.hostUid ? (room.guestUid || null) : room.hostUid;
+      }
+      async function onlineEnsureFirebase() {
+        if (online.fb) return online.fb;
+        const [appMod, authMod, dbMod] = await Promise.all([
+          import(SP_SDK + 'firebase-app.js'),
+          import(SP_SDK + 'firebase-auth.js'),
+          import(SP_SDK + 'firebase-database.js')
+        ]);
+        const app = appMod.initializeApp(SP_FIREBASE_CONFIG);
+        online.auth = authMod.getAuth(app);
+        // Stay signed in on this device (native builds use the platform equivalent).
+        try { await authMod.setPersistence(online.auth, authMod.browserLocalPersistence); } catch {}
+        online.db = dbMod.getDatabase(app);
+        online.fb = { appMod, authMod, dbMod, app };
+        const cred = online.auth.currentUser
+          ? { user: online.auth.currentUser }
+          : await authMod.signInAnonymously(online.auth);
+        online.uid = cred.user.uid;
+        try {
+          authMod.onAuthStateChanged(online.auth, user => {
+            if (user) { online.uid = user.uid; if (window.__spCloudLoad) window.__spCloudLoad(); }
+          });
+        } catch {}
+        if (window.__spCloudLoad) window.__spCloudLoad();
+        return online.fb;
+      }
+      function onlineRef(path) { return online.fb.dbMod.ref(online.db, path); }
+      function onlineInitialMatch(hostUid, guestUid, number, scoreHost, scoreGuest, callerUid) {
+        return {
+          number: number || 1, scoreHost: scoreHost || 0, scoreGuest: scoreGuest || 0,
+          callerUid, tracerUid: callerUid === hostUid ? guestUid : hostUid,
+          phase: 'CALLING', turnUid: callerUid, currentTarget: 0,
+          called: {}, legs: {}, live: { uid: '', points: [], seq: 0, updatedAt: 0 },
+          result: { winnerUid: '', reason: '', seq: 0 },
+          rematchVotes: {}, seq: 1, updatedAt: Date.now()
+        };
+      }
+      async function onlineWriteMatch(mutator, opts) {
+        if (!online.room || !online.room.match) return false;
+        const roomRef = onlineRef('rooms/' + online.roomId);
+        const { runTransaction } = online.fb.dbMod;
+        const res = await runTransaction(roomRef, room => {
+          if (!room || !room.match) return room;
+          const next = JSON.parse(JSON.stringify(room));
+          const beforeSeq = next.match.seq || 0;
+          const ok = mutator(next);
+          if (ok === false) return; // abort
+          next.match.seq = beforeSeq + 1;
+          next.match.updatedAt = Date.now();
+          next.updatedAt = Date.now();
+          next.expiresAt = Date.now() + ONLINE_TTL_MS;
+          return next;
+        });
+        return Boolean(res && res.committed);
+      }
+      function onlineSaveResume() {
+        try {
+          if (window.localStorage && online.roomId) {
+            localStorage.setItem('smartpath-online-resume', JSON.stringify({
+              roomId: online.roomId, code: online.code, slot: online.slot,
+              name: onlineCleanName($('online-name').value), savedAt: Date.now()
+            }));
+          }
+        } catch {}
+      }
+      function onlineClearResume() { try { if (window.localStorage) localStorage.removeItem('smartpath-online-resume'); } catch {} }
+      async function onlineSetPresence(ready) {
+        if (!online.roomId || !online.uid) return;
+        const { update, onDisconnect, serverTimestamp } = online.fb.dbMod;
+        const meRef = onlineRef('rooms/' + online.roomId + '/players/' + online.uid);
+        const patch = { online: true, lastSeen: Date.now() };
+        if (typeof ready === 'boolean') patch.ready = ready;
+        await update(meRef, patch);
+        try { onDisconnect(meRef).update({ online: false, lastSeen: serverTimestamp() }); } catch {}
+      }
+      function onlineSubscribe() {
+        if (online.unsub) { try { online.unsub(); } catch {} }
+        const { onValue } = online.fb.dbMod;
+        online.unsub = onValue(onlineRef('rooms/' + online.roomId), snap => {
+          const room = snap.val();
+          if (!room) { onlineStatus('This room has expired or was closed. Create a new private room to play again.'); return; }
+          online.room = room;
+          onlineRenderRoom(room);
+          onlineApplyRoom(room);
+        }, err => onlineStatus('Online room could not be read. ' + onlineFriendlyError(err)));
+      }
+      function onlineFriendlyError(err) {
+        const code = String((err && (err.code || err.message)) || '');
+        if (/PERMISSION_DENIED|permission/i.test(code)) return 'Access was denied. The private room rules may not be published yet, or this invite is not yours.';
+        if (/network|offline|unavailable/i.test(code)) return 'Network problem. Check your connection and try again.';
+        return 'Please try again in a moment.';
+      }
+      async function onlineCreateRoom(name) {
+        await onlineEnsureFirebase();
+        const clean = onlineCleanName(name);
+        if (!clean) throw new Error('Please type a first name or nickname only.');
+        const roomId = onlineRandomToken(18);
+        const code = onlineMakeCode();
+        const now = Date.now();
+        const room = {
+          v: 1, status: 'waiting', hostUid: online.uid, guestUid: '', code,
+          createdAt: now, updatedAt: now, expiresAt: now + ONLINE_TTL_MS,
+          players: { [online.uid]: { name: clean, slot: 'host', ready: false, online: true, lastSeen: now } },
+          match: onlineInitialMatch(online.uid, '', 1, 0, 0, online.uid)
+        };
+        const { update } = online.fb.dbMod;
+        const updates = {};
+        updates['rooms/' + roomId] = room;
+        updates['codes/' + code] = { roomId, hostUid: online.uid, createdAt: now, expiresAt: now + ONLINE_TTL_MS };
+        await update(onlineRef('/'), updates);
+        online.roomId = roomId; online.code = code; online.slot = 'host'; online.room = room; online.lastSeq = -1;
+        onlineSaveResume(); onlineSubscribe(); await onlineSetPresence(false);
+        onlineRenderRoom(room);
+        onlineStatus('Room created. Share the private invite link or code ' + code + ' with your friend, then tap I am ready.');
+        return { roomId, code, invite: onlineInviteLink(roomId) };
+      }
+      async function onlineJoinRoom(codeOrRoomId, name) {
+        await onlineEnsureFirebase();
+        const clean = onlineCleanName(name);
+        if (!clean) throw new Error('Please type a first name or nickname only.');
+        let roomId = String(codeOrRoomId || '').trim();
+        if (/^[A-Za-z0-9]{8}$/.test(roomId)) {
+          const { get } = online.fb.dbMod;
+          const snap = await get(onlineRef('codes/' + roomId.toUpperCase()));
+          const val = snap.val();
+          if (!val || !val.roomId || val.expiresAt < Date.now()) throw new Error('That room code was not found or has expired. Ask your friend for a new invite.');
+          roomId = val.roomId;
+        }
+        if (!/^[a-f0-9]{24,64}$/i.test(roomId)) throw new Error('That invite does not look right. Ask your friend to share the full invite link.');
+        const { runTransaction } = online.fb.dbMod;
+        let joinError = '';
+        const res = await runTransaction(onlineRef('rooms/' + roomId), room => {
+          if (!room) { joinError = 'notfound'; return; }
+          if (room.expiresAt < Date.now()) { joinError = 'expired'; return; }
+          if (room.hostUid === online.uid) return room;
+          if (room.guestUid && room.guestUid !== online.uid) { joinError = 'full'; return; }
+          const next = JSON.parse(JSON.stringify(room));
+          next.guestUid = online.uid;
+          next.status = 'waiting';
+          next.updatedAt = Date.now();
+          next.expiresAt = Date.now() + ONLINE_TTL_MS;
+          next.players = next.players || {};
+          next.players[online.uid] = { name: clean, slot: 'guest', ready: false, online: true, lastSeen: Date.now() };
+          if (!next.match || !next.match.tracerUid) {
+            next.match = onlineInitialMatch(next.hostUid, online.uid, 1, 0, 0, next.hostUid);
+          } else {
+            next.match.tracerUid = next.match.callerUid === next.hostUid ? online.uid : next.hostUid;
+          }
+          return next;
+        });
+        if (!res.committed) {
+          if (joinError === 'full') throw new Error('That room already has two players. Ask your friend to create a new room.');
+          if (joinError === 'expired') throw new Error('That room has expired. Ask your friend for a new invite.');
+          throw new Error('That room was not found. Ask your friend for a new invite.');
+        }
+        online.roomId = roomId; online.room = res.snapshot.val();
+        online.code = online.room.code || '';
+        online.slot = online.room.hostUid === online.uid ? 'host' : 'guest';
+        online.lastSeq = -1;
+        onlineSaveResume(); onlineSubscribe(); await onlineSetPresence(false);
+        onlineRenderRoom(online.room);
+        onlineStatus('You joined the private room. Tap I am ready when you are set.');
+        return { roomId, code: online.code, invite: onlineInviteLink(roomId) };
+      }
+      function onlineRenderRoom(room) {
+        const box = $('online-room-box'); if (box) box.classList.remove('hidden');
+        const invite = $('online-invite'); if (invite && online.roomId) invite.value = onlineInviteLink(online.roomId);
+        const players = room.players || {};
+        const host = players[room.hostUid] || {};
+        const guest = room.guestUid ? (players[room.guestUid] || {}) : null;
+        const role = onlineMyRole(room);
+        const lines = [
+          'Code: ' + (room.code || online.code || '—') + ' · You are the ' + (role === 'caller' ? 'Caller' : 'Tracer') + ' this match.',
+          'Host: ' + (host.name || 'waiting') + (host.online ? ' · online' : ' · offline') + (host.ready ? ' · ready' : ''),
+          guest ? ('Friend: ' + (guest.name || 'joined') + (guest.online ? ' · online' : ' · offline') + (guest.ready ? ' · ready' : ''))
+                : 'Waiting for your friend to join with the invite…'
+        ];
+        if (room.match) lines.push('Score — Host ' + (room.match.scoreHost || 0) + ' · Friend ' + (room.match.scoreGuest || 0) + ' · Match ' + (room.match.number || 1));
+        $('online-players').textContent = lines.join(' ');
+        const readyBtn = $('btn-online-ready');
+        const me = players[online.uid] || {};
+        if (readyBtn) readyBtn.textContent = me.ready ? 'Ready ✓ (tap to unready)' : 'I am ready';
+        onlineRenderGrace(room);
+      }
+      function onlineRenderGrace(room) {
+        const box = $('online-grace'); if (!box) return;
+        const otherUid = onlineOtherUid(room);
+        const other = otherUid && room.players ? room.players[otherUid] : null;
+        const inMatch = room.status === 'playing' && room.match && !room.match.result.winnerUid;
+        if (!inMatch || !other || other.online) {
+          box.classList.add('hidden');
+          if (online.graceTimer) { clearInterval(online.graceTimer); online.graceTimer = null; }
+          return;
+        }
+        box.classList.remove('hidden');
+        const tick = () => {
+          const elapsed = Date.now() - (other.lastSeen || Date.now());
+          const left = Math.max(0, Math.ceil((60000 - elapsed) / 1000));
+          $('online-grace-text').textContent = left > 0
+            ? ('Friend disconnected — waiting to reconnect (' + left + 's). The match is paused safely.')
+            : 'Friend has been away for over 60 seconds. You may claim the win or cancel without penalty.';
+          $('btn-online-claim').disabled = left > 0;
+          if (left <= 0 && online.graceTimer) { clearInterval(online.graceTimer); online.graceTimer = null; }
+        };
+        tick();
+        if (!online.graceTimer) online.graceTimer = setInterval(tick, 1000);
+      }
+      function onlineEnsureLocalGame(room) {
+        prefs.mode = 'online';
+        prefs.onlineRole = onlineMyRole(room);
+        const key = online.roomId + ':' + room.match.number;
+        if (!game || game.mode !== 'online' || online.startedMatchKey !== key) {
+          online.startedMatchKey = key;
+          online.resultShownKey = '';
+          startNewMatch();
+        }
+      }
+      function onlineApplyRoom(room) {
+        if (!room || !room.match) return;
+        if (room.status === 'waiting') {
+          const players = room.players || {};
+          const hostReady = room.hostUid && players[room.hostUid] && players[room.hostUid].ready;
+          const guestReady = room.guestUid && players[room.guestUid] && players[room.guestUid].ready;
+          if (hostReady && guestReady && online.uid === room.hostUid) {
+            onlineWriteMatch(next => { next.status = 'playing'; return true; }).catch(() => {});
+            // status lives on room, not match; write it directly too
+            online.fb.dbMod.update(onlineRef('rooms/' + online.roomId), { status: 'playing', updatedAt: Date.now() }).catch(() => {});
+          } else if (hostReady && guestReady) {
+            onlineStatus('Both ready — starting…');
+          }
+          return;
+        }
+        if (room.status !== 'playing' && room.status !== 'finished') return;
+        const seq = room.match.seq || 0;
+        const isNewSeq = seq !== online.lastSeq;
+        onlineEnsureLocalGame(room);
+        if (!isNewSeq && !room.match.live) return;
+        online.applying = true;
+        try {
+          const m = room.match;
+          prefs.onlineRole = onlineMyRole(room);
+          // Rebuild committed legs deterministically from synced data.
+          const board = createBoard();
+          game.home = board.home; game.nodes = board.nodes;
+          game.committedLegs = Object.keys(m.legs || {}).sort().map(k => {
+            const leg = m.legs[k];
+            return { id: k, step: leg.step, fromLabel: leg.fromLabel, toLabel: leg.toLabel,
+                     points: onlineDenormalizePoints(leg.points), color: prefs.lineColor };
+          });
+          game.nodes.forEach(n => { n.claimed = Boolean(m.called && m.called[String(n.id)]) && game.committedLegs.some(l => l.toLabel === String(n.id)); });
+          const lastLeg = game.committedLegs[game.committedLegs.length - 1];
+          if (lastLeg && lastLeg.toLabel !== 'Home') {
+            const node = game.nodes.find(n => String(n.id) === lastLeg.toLabel);
+            if (node) { game.anchor = { x: node.x, y: node.y }; game.anchorLabel = String(node.id); }
+          } else { game.anchor = { x: game.home.x, y: game.home.y }; game.anchorLabel = 'Home'; }
+          game.step = game.committedLegs.length + 1;
+          game.targetNodeId = m.currentTarget ? Number(m.currentTarget) : null;
+          game.phase = m.phase || 'CALLING';
+          game.trapped = false;
+          if ((game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && prefs.onlineRole === 'tracer') {
+            const targetPt = game.phase === 'RETURN_HOME' ? game.home : game.nodes.find(n => n.id === game.targetNodeId);
+            if (targetPt) game.trapped = detectTrapped(targetPt, game.phase === 'RETURN_HOME' ? null : game.targetNodeId, game.phase === 'RETURN_HOME');
+          }
+          game.activeStroke = (m.live && m.live.uid && m.live.uid !== online.uid)
+            ? onlineDenormalizePoints(m.live.points) : (isDrawing ? game.activeStroke : []);
+          game.statusNote = onlinePresenceNote(room);
+          if (m.result && m.result.winnerUid) {
+            game.phase = m.result.reason === 'full_clear' ? 'TRACER_WON' : 'COLLISION';
+            if (m.result.reason !== 'full_clear' && m.result.reason !== 'concede' && m.result.reason !== 'disconnect' && m.result.reason !== 'cancelled') {
+              game.collision = { reason: m.result.reason, point: game.activeStroke[game.activeStroke.length - 1] || game.anchor };
+            }
+            updatePlayUI();
+            const rkey = online.roomId + ':' + m.number + ':' + m.result.seq;
+            if (online.resultShownKey !== rkey) {
+              online.resultShownKey = rkey;
+              const winnerRole = m.result.winnerUid === m.callerUid ? 'caller' : 'tracer';
+              if (m.result.reason === 'cancelled') {
+                showScreen('home'); onlineStatus('Match cancelled without penalty. You can ready up again.');
+              } else {
+                finishMatch(winnerRole, m.result.reason === 'concede' ? 'concede' : undefined);
+              }
+            }
+          } else {
+            if (screens.result && !screens.result.classList.contains('hidden')) showScreen('play');
+            updatePlayUI();
+            startTurnTimer();
+          }
+          online.lastSeq = seq;
+        } finally { online.applying = false; }
+      }
+      function onlinePresenceNote(room) {
+        const otherUid = onlineOtherUid(room);
+        const other = otherUid && room.players ? room.players[otherUid] : null;
+        if (other && !other.online && room.status === 'playing') return 'Friend disconnected — waiting to reconnect.';
+        return '';
+      }
+      async function onlinePublishResult(winnerRole, reason, leg) {
+        await onlineWriteMatch(next => {
+          if (next.match.result.winnerUid) return false;
+          const winnerUid = winnerRole === 'caller' ? next.match.callerUid : next.match.tracerUid;
+          if (leg) {
+            const key = 'leg' + leg.step;
+            next.match.legs = next.match.legs || {};
+            next.match.legs[key] = { step: leg.step, fromLabel: leg.fromLabel, toLabel: leg.toLabel, points: onlineNormalizePoints(leg.points) };
+          }
+          next.match.result = { winnerUid, reason: reason || 'foul', seq: (next.match.seq || 0) + 1 };
+          next.match.phase = reason === 'full_clear' ? 'TRACER_WON' : 'COLLISION';
+          next.match.live = { uid: '', points: [], seq: (next.match.live.seq || 0) + 1, updatedAt: Date.now() };
+          if (winnerUid === next.hostUid) next.match.scoreHost = (next.match.scoreHost || 0) + 1;
+          else next.match.scoreGuest = (next.match.scoreGuest || 0) + 1;
+          next.status = 'finished';
+          return true;
+        });
+      }
+      window.__spOnlineHook = function (type, data) {
+        if (prefs.mode !== 'online' || online.applying || !online.roomId || !online.room) return;
+        const m = online.room.match;
+        if (!m) return;
+        if (type === 'live') {
+          if (prefs.onlineRole !== 'tracer') return;
+          const now = Date.now();
+          if (data.points.length && now - online.lastLiveAt < 120) return;
+          online.lastLiveAt = now;
+          const points = onlineNormalizePoints(data.points, 160);
+          online.fb.dbMod.update(onlineRef('rooms/' + online.roomId + '/match/live'), {
+            uid: online.uid, points, seq: now, updatedAt: now
+          }).catch(() => {});
+          return;
+        }
+        if (type === 'call' || type === 'callHome') {
+          if (prefs.onlineRole !== 'caller') return;
+          onlineWriteMatch(next => {
+            if (next.match.phase !== 'CALLING' || next.match.result.winnerUid) return false;
+            if (type === 'call') {
+              if (next.match.called && next.match.called[String(data.target)]) return false;
+              next.match.called = next.match.called || {};
+              next.match.called[String(data.target)] = true;
+              next.match.currentTarget = data.target;
+              next.match.phase = 'TRACING';
+            } else {
+              next.match.currentTarget = 0;
+              next.match.phase = 'RETURN_HOME';
+            }
+            next.match.turnUid = next.match.tracerUid;
+            next.match.live = { uid: '', points: [], seq: Date.now(), updatedAt: Date.now() };
+            return true;
+          }).catch(err => onlineStatus('Call could not be sent. ' + onlineFriendlyError(err)));
+          return;
+        }
+        if (type === 'leg') {
+          if (prefs.onlineRole !== 'tracer' || !data.leg) return;
+          onlineWriteMatch(next => {
+            if (next.match.result.winnerUid) return false;
+            const key = 'leg' + data.leg.step;
+            next.match.legs = next.match.legs || {};
+            if (next.match.legs[key]) return false;
+            next.match.legs[key] = { step: data.leg.step, fromLabel: data.leg.fromLabel, toLabel: data.leg.toLabel, points: onlineNormalizePoints(data.leg.points) };
+            next.match.currentTarget = 0;
+            next.match.phase = 'CALLING';
+            next.match.turnUid = next.match.callerUid;
+            next.match.live = { uid: '', points: [], seq: Date.now(), updatedAt: Date.now() };
+            return true;
+          }).catch(err => onlineStatus('Line could not be sent. ' + onlineFriendlyError(err)));
+          return;
+        }
+        if (type === 'result') {
+          // Only the Tracer reports foul/concede/full-clear; timeout by tracer too.
+          if (prefs.onlineRole !== 'tracer') return;
+          onlinePublishResult(data.winnerRole, data.reason, data.leg)
+            .catch(err => onlineStatus('Result could not be sent. ' + onlineFriendlyError(err)));
+          return;
+        }
+        if (type === 'rematchVote') {
+          onlineWriteMatch(next => {
+            next.match.rematchVotes = next.match.rematchVotes || {};
+            next.match.rematchVotes[online.uid] = true;
+            const votes = next.match.rematchVotes;
+            if (next.hostUid && next.guestUid && votes[next.hostUid] && votes[next.guestUid]) {
+              const prev = next.match;
+              const newCaller = prev.tracerUid;
+              next.match = onlineInitialMatch(next.hostUid, next.guestUid, (prev.number || 1) + 1,
+                prev.scoreHost || 0, prev.scoreGuest || 0, newCaller);
+              next.match.seq = (prev.seq || 0) + 1;
+              next.status = 'playing';
+              Object.keys(next.players || {}).forEach(uid => { next.players[uid].ready = true; });
+            }
+            return true;
+          }).then(() => onlineStatus('Rematch vote sent. When both players tap Play Again, roles swap and a new match starts.'))
+            .catch(err => onlineStatus('Rematch vote could not be sent. ' + onlineFriendlyError(err)));
+          return;
+        }
+        if (type === 'leaveToHome') {
+          onlineSetPresence(false).catch(() => {});
+          prefs.mode = 'vs_ai';
+        }
+      };
+      async function onlineLeaveRoom() {
+        if (!online.roomId) return;
+        try { await onlineSetPresence(false); } catch {}
+        if (online.unsub) { try { online.unsub(); } catch {} online.unsub = null; }
+        online.roomId = null; online.room = null; online.code = null; online.slot = null;
+        onlineClearResume();
+        $('online-room-box').classList.add('hidden');
+        prefs.mode = 'vs_ai';
+        onlineStatus('You left the room. Create or join a private room any time.');
+      }
+      window.SmartPathOnline = {
+        connected: false,
+        async createRoom(name) { const r = await onlineCreateRoom(name); this.connected = true; return r; },
+        async joinRoom(code, name) { const r = await onlineJoinRoom(code, name); this.connected = true; return r; },
+        onRoomState(cb) { online._cb = cb; },
+        _test: { cleanName: onlineCleanName, makeCode: onlineMakeCode, token: onlineRandomToken,
+                 normalize: onlineNormalizePoints, denormalize: onlineDenormalizePoints,
+                 invite: onlineInviteLink, initialMatch: onlineInitialMatch, state: () => online }
+      };
+      // Lobby wiring (replaces placeholder handlers defined later by rebinding after load)
+      (() => {
+        const createBtn = $('btn-online-create'), joinBtn = $('btn-online-join');
+        if (createBtn) createBtn.onclick = async () => {
+          const name = onlineCleanName($('online-name').value);
+          if (!name) { onlineStatus('Please type your display name first. Use a first name or nickname only.'); $('online-name').focus(); return; }
+          createBtn.disabled = true; onlineStatus('Creating your private room…');
+          try { await window.SmartPathOnline.createRoom(name); }
+          catch (err) { onlineStatus('Room could not be created. ' + (err.message || onlineFriendlyError(err))); }
+          finally { createBtn.disabled = false; }
+        };
+        if (joinBtn) joinBtn.onclick = async () => {
+          const name = onlineCleanName($('online-name').value);
+          const code = $('online-code').value.trim();
+          if (!name) { onlineStatus('Please type your display name first. Use a first name or nickname only.'); $('online-name').focus(); return; }
+          if (!code) { onlineStatus('Please type the room code your friend sent you.'); $('online-code').focus(); return; }
+          joinBtn.disabled = true; onlineStatus('Joining your friend’s private room…');
+          try { await window.SmartPathOnline.joinRoom(code, name); }
+          catch (err) { onlineStatus(err.message || ('Room could not be joined. ' + onlineFriendlyError(err))); }
+          finally { joinBtn.disabled = false; }
+        };
+        $('btn-online-ready').onclick = async () => {
+          if (!online.room) return;
+          const me = (online.room.players || {})[online.uid] || {};
+          try { await onlineSetPresence(!me.ready); onlineStatus(!me.ready ? 'You are ready. Waiting for your friend…' : 'Ready cancelled.'); }
+          catch (err) { onlineStatus('Ready could not be sent. ' + onlineFriendlyError(err)); }
+        };
+        $('btn-online-copy').onclick = async () => {
+          const link = $('online-invite').value;
+          try { await navigator.clipboard.writeText(link); onlineStatus('Invite link copied. Send it only to your friend.'); }
+          catch { $('online-invite').select && $('online-invite').select(); onlineStatus('Copy the invite link shown and send it only to your friend.'); }
+        };
+        $('btn-online-share').onclick = () => {
+          const link = $('online-invite').value;
+          const doShare = async () => {
+            if (navigator.share) { try { await navigator.share({ title: 'SmartPath', text: 'Play SmartPath with me — private room code ' + (online.code || ''), url: link }); } catch {} }
+            else { try { await navigator.clipboard.writeText(link); onlineStatus('Invite link copied. Send it only to your friend.'); } catch { onlineStatus('Copy the invite link shown and send it only to your friend.'); } }
+          };
+          // External sharing sits behind the grown-up gate; copying stays simple.
+          if (window.SmartPathGate) window.SmartPathGate('sharing an invite outside the game', doShare); else doShare();
+        };
+        $('btn-online-leave').onclick = () => onlineLeaveRoom();
+        $('btn-online-claim').onclick = async () => {
+          try {
+            await onlineWriteMatch(next => {
+              const otherUid = online.uid === next.hostUid ? next.guestUid : next.hostUid;
+              const other = next.players && next.players[otherUid];
+              if (!other || other.online || Date.now() - (other.lastSeen || 0) < 60000) return false;
+              if (next.match.result.winnerUid) return false;
+              next.match.result = { winnerUid: online.uid, reason: 'disconnect', seq: (next.match.seq || 0) + 1 };
+              next.match.phase = 'COLLISION';
+              if (online.uid === next.hostUid) next.match.scoreHost = (next.match.scoreHost || 0) + 1;
+              else next.match.scoreGuest = (next.match.scoreGuest || 0) + 1;
+              next.status = 'finished';
+              return true;
+            });
+          } catch (err) { onlineStatus('Claim could not be sent. ' + onlineFriendlyError(err)); }
+        };
+        $('btn-online-cancel').onclick = async () => {
+          try {
+            await onlineWriteMatch(next => {
+              if (next.match.result.winnerUid) return false;
+              next.match.result = { winnerUid: online.uid, reason: 'cancelled', seq: (next.match.seq || 0) + 1 };
+              next.status = 'waiting';
+              Object.keys(next.players || {}).forEach(uid => { next.players[uid].ready = false; });
+              return true;
+            });
+            showScreen('home');
+          } catch (err) { onlineStatus('Cancel could not be sent. ' + onlineFriendlyError(err)); }
+        };
+        // Invite link / resume on load: prefill only; joining still needs a name tap.
+        try {
+          const params = new URLSearchParams(window.location ? window.location.search : '');
+          const roomParam = params.get('room');
+          let resume = null;
+          try { resume = JSON.parse(localStorage.getItem('smartpath-online-resume') || 'null'); } catch {}
+          if (roomParam) {
+            $('v24-choice-online').click();
+            $('online-code').value = roomParam;
+            onlineStatus('You have a private SmartPath invite. Type a first name or nickname, then tap Join friend’s room.');
+          } else if (resume && resume.roomId && Date.now() - (resume.savedAt || 0) < ONLINE_TTL_MS) {
+            $('online-name').value = resume.name || '';
+            $('online-code').value = resume.code || resume.roomId;
+            onlineStatus('Welcome back. Tap Join friend’s room to resume your private room, or create a new one.');
+          }
+        } catch {}
+      })();
+
+      // ===== Saved login, profile, records, continue =====
+      // Firebase Auth owns credentials/session tokens. SmartPath stores only
+      // profile/preferences/stats/history/unfinished-game data, never passwords.
+      const SP_PROFILE_KEY = 'smartpath-profile-v1';
+      const SP_UNFINISHED_KEY = 'smartpath-unfinished-v1';
+      let spHistory = [];
+      let spBadges = [];
+      let spPersistTimer = null;
+      let spRestoring = false;
+      function spStorageGet(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
+      function spStorageSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+      function spStorageRemove(key) { try { localStorage.removeItem(key); } catch {} }
+      function spProfileSnapshot() {
+        return {
+          v: 1, updatedAt: Date.now(),
+          displayName: onlineCleanName(($('online-name') && $('online-name').value) || ''),
+          prefs: { mode: prefs.mode === 'online' ? 'vs_ai' : prefs.mode, humanRole: prefs.humanRole,
+                   difficulty: prefs.difficulty, handoff: prefs.handoff, timedMode: prefs.timedMode,
+                   theme: prefs.theme, touchOffset: prefs.touchOffset, hero: prefs.hero,
+                   voiceOn: prefs.voiceOn, inkMode: prefs.inkMode, lineColor: prefs.lineColor,
+                   soundOn: soundFX.enabled },
+          stats: { matches: stats.matches, wins: stats.wins, streak: stats.streak, bestStreak: stats.bestStreak },
+          history: spHistory.slice(-50), badges: spBadges.slice(0, 30)
+        };
+      }
+      function spApplyProfile(profile) {
+        if (!profile) return;
+        spRestoring = true;
+        try {
+          if (profile.prefs) {
+            ['humanRole','difficulty','handoff','timedMode','theme','touchOffset','hero','voiceOn','inkMode','lineColor']
+              .forEach(k => { if (profile.prefs[k] !== undefined) prefs[k] = profile.prefs[k]; });
+            if (profile.prefs.soundOn !== undefined) soundFX.enabled = Boolean(profile.prefs.soundOn);
+          }
+          if (profile.stats) {
+            stats.matches = Math.max(stats.matches || 0, profile.stats.matches || 0);
+            stats.wins = Math.max(stats.wins || 0, profile.stats.wins || 0);
+            stats.bestStreak = Math.max(stats.bestStreak || 0, profile.stats.bestStreak || 0);
+            stats.streak = profile.stats.streak || 0;
+          }
+          if (Array.isArray(profile.history)) spHistory = profile.history.slice(-50);
+          if (Array.isArray(profile.badges)) spBadges = profile.badges.slice(0, 30);
+          if (profile.displayName && $('online-name') && !$('online-name').value) $('online-name').value = profile.displayName;
+              applyHero(prefs.hero, false);
+          const setToggle = (id, on, label) => { const el = $(id); if (!el) return;
+            el.textContent = label || (on ? 'On' : 'Off'); el.classList.toggle('on', Boolean(on));
+            el.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+          setToggle('toggle-voice', prefs.voiceOn);
+          setToggle('toggle-handoff', prefs.handoff);
+          setToggle('toggle-timer', prefs.timedMode);
+          setToggle('toggle-touch-offset', prefs.touchOffset);
+          setToggle('toggle-theme', prefs.theme === 'slate', prefs.theme === 'slate' ? 'Dark' : 'Light');
+          const snd = $('btn-toggle-sound-home');
+          if (snd) { snd.textContent = 'Sound: ' + (soundFX.enabled ? 'On' : 'Off'); snd.setAttribute('aria-pressed', soundFX.enabled ? 'true' : 'false'); }
+        } finally { spRestoring = false; }
+      }
+      function spUnfinishedSnapshot() {
+        if (!game || game.mode === 'online') return null;
+        if (game.phase === 'COLLISION' || game.phase === 'TRACER_WON' || game.phase === 'CONCEDED') return null;
+        if (!game.committedLegs.length && game.phase === 'CALLING') return null;
+        return {
+          v: 1, savedAt: Date.now(), mode: game.mode, humanRole: game.humanRole,
+          difficulty: game.difficulty, phase: game.phase, step: game.step,
+          targetNodeId: game.targetNodeId, anchorLabel: game.anchorLabel,
+          called: game.nodes.filter(n => n.claimed).map(n => n.id),
+          legs: game.committedLegs.map(l => ({ step: l.step, fromLabel: l.fromLabel, toLabel: l.toLabel,
+                                               points: onlineNormalizePoints(l.points) }))
+        };
+      }
+      function spRenderContinue() {
+        const card = $('continue-card'); if (!card) return;
+        const saved = spStorageGet(SP_UNFINISHED_KEY);
+        const resume = spStorageGet('smartpath-online-resume');
+        if (saved && saved.legs) {
+          card.classList.remove('hidden');
+          $('continue-text').textContent = 'Unfinished ' + (saved.mode === 'pass_and_play' ? 'Two Players' : 'Computer') +
+            ' game · ' + saved.called.length + '/9 clear. Pick up exactly where you left off.';
+          $('btn-continue-game').textContent = 'Continue game';
+        } else if (resume && resume.roomId && Date.now() - (resume.savedAt || 0) < ONLINE_TTL_MS) {
+          card.classList.remove('hidden');
+          $('continue-text').textContent = 'Unfinished online friend room saved on this device.';
+          $('btn-continue-game').textContent = 'Resume online room';
+        } else card.classList.add('hidden');
+      }
+      async function spCloudSave() {
+        if (!online.fb || !online.uid || !online.db) return;
+        try {
+          const { update } = online.fb.dbMod;
+          const profile = spProfileSnapshot();
+          const updates = {};
+          updates['users/' + online.uid + '/profile'] = profile;
+          updates['users/' + online.uid + '/unfinished'] = spUnfinishedSnapshot();
+          await update(onlineRef('/'), updates);
+        } catch { /* local copy remains; rules may not be published yet */ }
+      }
+      async function spCloudLoad() {
+        if (!online.fb || !online.uid) return;
+        try {
+          const { get } = online.fb.dbMod;
+          const snap = await get(onlineRef('users/' + online.uid));
+          const val = snap.val();
+          if (val && val.profile) { spApplyProfile(val.profile); spStorageSet(SP_PROFILE_KEY, spProfileSnapshot()); }
+          if (val && val.unfinished && !spStorageGet(SP_UNFINISHED_KEY)) spStorageSet(SP_UNFINISHED_KEY, val.unfinished);
+          spRenderContinue();
+        } catch { /* local-first */ }
+      }
+      window.__spPersistSave = function () {
+        if (spRestoring) return;
+        spStorageSet(SP_PROFILE_KEY, spProfileSnapshot());
+        const unfinished = spUnfinishedSnapshot();
+        if (unfinished) spStorageSet(SP_UNFINISHED_KEY, unfinished);
+        spRenderContinue();
+        if (spPersistTimer) clearTimeout(spPersistTimer);
+        spPersistTimer = setTimeout(spCloudSave, 800);
+      };
+      window.__spPersistNewMatch = function () {
+        // A brand-new local match replaces any older unfinished save once it progresses;
+        // keep the old save until the first leg so an accidental tap loses nothing.
+        spRenderContinue();
+      };
+      window.__spPersistFinish = function (winner, reason) {
+        if (!game) return;
+        const connected = game.nodes.filter(n => n.claimed).length;
+        const entry = { at: Date.now(), mode: game.mode, winner, reason: reason || '',
+                        connected, difficulty: game.difficulty || '', role: game.mode === 'online' ? prefs.onlineRole : game.humanRole,
+                        opponentUid: game.mode === 'online' ? (onlineOtherUid(online.room) || '') : '',
+                        opponentName: game.mode === 'online' && online.room && online.room.players && onlineOtherUid(online.room) ? ((online.room.players[onlineOtherUid(online.room)] || {}).name || 'Friend') : '' };
+        spHistory.push(entry); spHistory = spHistory.slice(-50);
+        const addBadge = b => { if (!spBadges.includes(b)) spBadges.push(b); };
+        if (connected === 9) addBadge('Clean Clear');
+        if (connected >= 6) addBadge('Great Progress');
+        if (stats.bestStreak >= 3) addBadge('3-Win Streak');
+        if (game.mode === 'online') addBadge('Friend Match');
+        spStorageRemove(SP_UNFINISHED_KEY);
+        window.__spPersistSave('finish');
+        spRenderContinue();
+      };
+      function spContinueGame() {
+        const saved = spStorageGet(SP_UNFINISHED_KEY);
+        if (!saved) {
+          const resume = spStorageGet('smartpath-online-resume');
+          if (resume && resume.roomId) {
+            $('v24-choice-online').click();
+            if (resume.name) $('online-name').value = resume.name;
+            $('online-code').value = resume.code || resume.roomId;
+            onlineStatus('Tap Join friend’s room to resume. You stay signed in on this device.');
+          }
+          return;
+        }
+        prefs.mode = saved.mode === 'pass_and_play' ? 'pass_and_play' : 'vs_ai';
+        prefs.humanRole = saved.humanRole || 'tracer';
+        prefs.difficulty = saved.difficulty || 'casual';
+        startNewMatch();
+        const board = createBoard();
+        game.home = board.home; game.nodes = board.nodes;
+        game.committedLegs = (saved.legs || []).map(l => ({ id: 'leg-' + l.step, step: l.step,
+          fromLabel: l.fromLabel, toLabel: l.toLabel, points: onlineDenormalizePoints(l.points), color: prefs.lineColor }));
+        game.nodes.forEach(n => { n.claimed = (saved.called || []).includes(n.id); });
+        const last = game.committedLegs[game.committedLegs.length - 1];
+        if (last && last.toLabel !== 'Home') {
+          const node = game.nodes.find(n => String(n.id) === last.toLabel);
+          if (node) { game.anchor = { x: node.x, y: node.y }; game.anchorLabel = String(node.id); }
+        }
+        game.phase = saved.phase || 'CALLING';
+        game.targetNodeId = saved.targetNodeId || null;
+        game.step = saved.step || (game.committedLegs.length + 1);
+        game.activeStroke = []; game.trapped = false; game.handoffPending = false;
+        if ((game.phase === 'TRACING' || game.phase === 'RETURN_HOME') && isHumanTracerTurn()) {
+          const tp = game.phase === 'RETURN_HOME' ? game.home : game.nodes.find(n => n.id === game.targetNodeId);
+          if (tp) game.trapped = detectTrapped(tp, game.phase === 'RETURN_HOME' ? null : game.targetNodeId, game.phase === 'RETURN_HOME');
+        }
+        showScreen('play'); updatePlayUI(); startTurnTimer(); scheduleAITurnIfNeeded();
+        announce('Game restored. ' + (saved.called || []).length + ' of 9 clear.', true);
+      }
+      function spAccountStatus(msg) { const el = $('account-status'); if (el) el.textContent = msg; announce(msg, true); }
+      function spGateAccount(label, fn) {
+        if (window.SmartPathGate) window.SmartPathGate(label, fn); else fn();
+      }
+      async function spEnsureAuth() {
+        await onlineEnsureFirebase();
+        return online.auth;
+      }
+      function spWireAccount() {
+        const email = () => String($('account-email').value || '').trim();
+        const password = () => String($('account-password').value || '');
+        const clearPassword = () => { $('account-password').value = ''; };
+        $('btn-continue-game').onclick = () => { haptics.tap(); heroVoice.prime(); spContinueGame(); };
+        $('btn-discard-continue').onclick = () => {
+          spStorageRemove(SP_UNFINISHED_KEY); onlineClearResume(); spRenderContinue();
+          spAccountStatus('Saved unfinished game discarded on this device.');
+        };
+        $('btn-account-create').onclick = () => spGateAccount('creating an account', async () => {
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email())) { spAccountStatus('Please type a valid email — Hotmail, Outlook, Yahoo, company, or Gmail.'); return; }
+          if (password().length < 6) { spAccountStatus('Please choose a password of at least 6 characters.'); return; }
+          try {
+            const auth = await spEnsureAuth();
+            const { EmailAuthProvider, linkWithCredential, createUserWithEmailAndPassword } = online.fb.authMod;
+            if (auth.currentUser && auth.currentUser.isAnonymous) {
+              // Link keeps the same guest UID, so records/rooms are not lost.
+              await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(email(), password()));
+              spAccountStatus('Account saved. Your guest progress is now linked to ' + email() + '. You stay signed in on this device.');
+            } else if (!auth.currentUser) {
+              const cred = await createUserWithEmailAndPassword(auth, email(), password());
+              online.uid = cred.user.uid;
+              spAccountStatus('Account created for ' + email() + '. You stay signed in on this device.');
+            } else spAccountStatus('You are already signed in as ' + (auth.currentUser.email || 'guest') + '.');
+            await spCloudSave();
+          } catch (err) { spAccountStatus('Account could not be created. ' + spAuthError(err)); }
+          finally { clearPassword(); }
+        });
+        $('btn-account-signin').onclick = () => spGateAccount('signing in', async () => {
+          try {
+            const auth = await spEnsureAuth();
+            const { signInWithEmailAndPassword } = online.fb.authMod;
+            const cred = await signInWithEmailAndPassword(auth, email(), password());
+            online.uid = cred.user.uid;
+            await spCloudLoad(); await spCloudSave();
+            spAccountStatus('Signed in as ' + email() + '. Your records are restored and you stay signed in on this device.');
+          } catch (err) { spAccountStatus('Sign-in failed. ' + spAuthError(err)); }
+          finally { clearPassword(); }
+        });
+        $('btn-account-reset').onclick = () => spGateAccount('password reset', async () => {
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email())) { spAccountStatus('Type your email first, then tap Forgot password.'); return; }
+          try {
+            const auth = await spEnsureAuth();
+            await online.fb.authMod.sendPasswordResetEmail(auth, email());
+            spAccountStatus('Password reset email sent to ' + email() + ' if an account exists.');
+          } catch (err) { spAccountStatus('Reset email could not be sent. ' + spAuthError(err)); }
+          finally { clearPassword(); }
+        });
+        $('btn-account-signout').onclick = () => spGateAccount('signing out', async () => {
+          try {
+            const auth = await spEnsureAuth();
+            await spCloudSave();
+            await online.fb.authMod.signOut(auth);
+            online.uid = null;
+            spAccountStatus('Signed out. Records saved on this device remain until you discard them; sign in again to restore cloud records.');
+          } catch (err) { spAccountStatus('Sign-out failed. ' + spAuthError(err)); }
+        });
+        $('btn-account-delete').onclick = () => spGateAccount('deleting your account and data', async () => {
+          try {
+            const auth = await spEnsureAuth();
+            if (!auth.currentUser) { spAccountStatus('No account is signed in on this device.'); return; }
+            const uid = auth.currentUser.uid;
+            try { await online.fb.dbMod.remove(onlineRef('users/' + uid)); } catch {}
+            await online.fb.authMod.deleteUser(auth.currentUser);
+            online.uid = null;
+            spStorageRemove(SP_PROFILE_KEY); spStorageRemove(SP_UNFINISHED_KEY); onlineClearResume();
+            spHistory = []; spBadges = []; spRenderContinue();
+            spAccountStatus('Account and saved SmartPath data deleted.');
+          } catch (err) {
+            spAccountStatus('Deletion needs a fresh sign-in for safety. Sign in again, then delete. ' + spAuthError(err));
+          }
+        });
+      }
+      function spAuthError(err) {
+        const code = String((err && (err.code || err.message)) || '');
+        if (/email-already-in-use|credential-already-in-use/.test(code)) return 'That email already has an account. Tap Sign in instead.';
+        if (/invalid-credential|wrong-password|user-not-found/.test(code)) return 'Email or password was not recognised.';
+        if (/weak-password/.test(code)) return 'Please choose a stronger password.';
+        if (/requires-recent-login/.test(code)) return 'Please sign in again first.';
+        if (/network/.test(code)) return 'Network problem. Check your connection.';
+        return 'Please try again.';
+      }
+      // Restore local profile immediately (works offline, no login every time).
+      spApplyProfile(spStorageGet(SP_PROFILE_KEY));
+      spRenderContinue();
+      spWireAccount();
+      window.__spCloudLoad = spCloudLoad;
+      window.SmartPathProfile = { snapshot: spProfileSnapshot, apply: spApplyProfile,
+        history: () => spHistory.slice(), badges: () => spBadges.slice(),
+        continueGame: spContinueGame, unfinished: () => spStorageGet(SP_UNFINISHED_KEY) };
+
+      // ===== Scores: mine + private friends only =====
+      const SP_SCORES_KEY = 'smartpath-scores-v1';
+      let spFriends = {};      // uid -> {name, addedAt}
+      let spBlocked = {};      // uid -> true
+      let spFriendScores = {}; // uid -> shared summary cache
+      let spShareOptIn = false;
+      function spLoadScoresLocal() {
+        const saved = spStorageGet(SP_SCORES_KEY);
+        if (saved) { spFriends = saved.friends || {}; spBlocked = saved.blocked || {};
+                     spFriendScores = saved.friendScores || {}; spShareOptIn = Boolean(saved.shareOptIn); }
+      }
+      function spSaveScoresLocal() {
+        spStorageSet(SP_SCORES_KEY, { friends: spFriends, blocked: spBlocked,
+                                      friendScores: spFriendScores, shareOptIn: spShareOptIn });
+      }
+      function spMySummary() {
+        const wins = stats.wins || 0;
+        const matches = stats.matches || 0;
+        const onlineGames = spHistory.filter(h => h.mode === 'online');
+        const onlineWins = onlineGames.filter(h => h.winner === h.role).length;
+        const points = spHistory.reduce((sum, h) => sum + (h.connected || 0) * 10 + (h.winner === h.role || (h.mode !== 'online' && h.winner === h.role) ? 100 : 0), 0);
+        const bestClear = spHistory.reduce((m, h) => Math.max(m, h.connected || 0), 0);
+        return {
+          name: onlineCleanName(($('online-name') && $('online-name').value) || '') || 'Me',
+          points, stars: bestClear, wins, losses: Math.max(0, matches - wins), matches,
+          streak: stats.streak || 0, bestStreak: stats.bestStreak || 0, bestClear,
+          onlineWins, onlineLosses: Math.max(0, onlineGames.length - onlineWins),
+          badges: spBadges.slice(0, 30), weeklyPoints: (typeof spWeeklyPoints==='function'?spWeeklyPoints(0):0), weekId: (typeof spWeekId==='function'?spWeekId(0):''), level: Math.floor(points/500)+1, country: (typeof spLeagueCountry!=='undefined'?spLeagueCountry:''), updatedAt: Date.now()
+        };
+      }
+      function spBreakdownText() {
+        const groups = {};
+        spHistory.forEach(h => {
+          const key = [h.mode, h.difficulty || '-', h.role || '-'].join(' · ');
+          groups[key] = groups[key] || { games: 0, wins: 0, best: 0 };
+          groups[key].games++; if (h.winner === h.role) groups[key].wins++;
+          groups[key].best = Math.max(groups[key].best, h.connected || 0);
+        });
+        const lines = Object.keys(groups).sort().map(k =>
+          k + ': ' + groups[k].wins + '/' + groups[k].games + ' wins · best ' + groups[k].best + '/9');
+        return lines.length ? lines.join('\n') : 'Play a game and your breakdown by mode, difficulty and role will appear here.';
+      }
+      function spHeadToHead(uid) {
+        const games = spHistory.filter(h => h.opponentUid === uid);
+        const wins = games.filter(h => h.winner === h.role).length;
+        return { games: games.length, wins, losses: games.length - wins };
+      }
+      function spRenderScores() {
+        const mine = spMySummary();
+        $('scores-mine').textContent =
+          mine.points + ' points · ' + starText(mine.stars) + ' · ' + mine.wins + ' wins / ' + mine.losses +
+          ' losses · streak ' + mine.streak + ' (best ' + mine.bestStreak + ') · best clear ' + mine.bestClear + '/9' +
+          (mine.badges.length ? ' · Badges: ' + mine.badges.join(', ') : '');
+        $('scores-breakdown').textContent = spBreakdownText();
+        const recent = spHistory.slice(-8).reverse();
+        $('scores-recent').textContent = recent.length ? recent.map(h =>
+          new Date(h.at).toLocaleDateString() + ' · ' + h.mode + (h.opponentName ? ' vs ' + h.opponentName : '') +
+          ' · ' + h.connected + '/9 · ' + (h.winner === h.role ? 'Won' : 'Lost')).join('\n')
+          : 'No games yet. Your recent games will appear here.';
+        $('scores-share-optin').checked = spShareOptIn;
+        const box = $('scores-friends');
+        box.innerHTML = '';
+        const entries = Object.keys(spFriends).filter(uid => !spBlocked[uid]).map(uid => {
+          const shared = spFriendScores[uid] || {};
+          return { uid, name: spFriends[uid].name || shared.name || 'Friend',
+                   points: shared.points || 0, wins: shared.wins || 0, losses: shared.losses || 0,
+                   bestClear: shared.bestClear || 0, h2h: spHeadToHead(uid) };
+        }).sort((a, b) => b.points - a.points);
+        const board = [{ name: mine.name + ' (you)', points: mine.points, wins: mine.wins, losses: mine.losses, bestClear: mine.bestClear }]
+          .concat(entries).sort((a, b) => b.points - a.points);
+        const title = document.createElement('div');
+        title.textContent = 'Friends leaderboard (private)';
+        title.style.fontWeight = '700';
+        box.appendChild(title);
+        board.forEach((row, i) => {
+          const div = document.createElement('div');
+          div.textContent = (i + 1) + '. ' + row.name + ' · ' + row.points + ' pts · ' + row.wins + 'W/' + row.losses + 'L · best ' + row.bestClear + '/9';
+          box.appendChild(div);
+        });
+        if (!entries.length) {
+          const div = document.createElement('div');
+          div.textContent = 'No friends yet. Play an online room, then tap “Add friend from current room”.';
+          box.appendChild(div);
+        }
+        entries.forEach(f => {
+          const div = document.createElement('div');
+          div.style.marginTop = '8px';
+          const label = document.createElement('span');
+          label.textContent = f.name + ' — head-to-head: you ' + f.h2h.wins + ' · friend ' + f.h2h.losses + ' (' + f.h2h.games + ' games) ';
+          div.appendChild(label);
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'toggle-pill'; remove.textContent = 'Remove';
+          remove.onclick = () => spRemoveFriend(f.uid, false);
+          div.appendChild(remove);
+          const block = document.createElement('button');
+          block.type = 'button'; block.className = 'toggle-pill'; block.textContent = 'Block';
+          block.onclick = () => spRemoveFriend(f.uid, true);
+          div.appendChild(block);
+          box.appendChild(div);
+        });
+      }
+      async function spSyncScoresCloud() {
+        spSaveScoresLocal();
+        if (!online.fb || !online.uid) return;
+        try {
+          const { update, get } = online.fb.dbMod;
+          const updates = {};
+          updates['friends/' + online.uid] = spFriends;
+          updates['blocked/' + online.uid] = spBlocked;
+          updates['sharedScores/' + online.uid] = spShareOptIn ? spMySummary() : null;
+          await update(onlineRef('/'), updates);
+          // Read only friends' shared summaries (rules enforce friendship + opt-in).
+          for (const uid of Object.keys(spFriends)) {
+            if (spBlocked[uid]) continue;
+            try {
+              const snap = await get(onlineRef('sharedScores/' + uid));
+              if (snap.val()) spFriendScores[uid] = snap.val();
+            } catch { /* friend has not opted in, or rules not published yet */ }
+          }
+          spSaveScoresLocal();
+        } catch { /* local-first until rules are approved/published */ }
+      }
+      async function spAddFriendFromRoom() {
+        if (!online.room || !online.uid) { $('scores-status').textContent = 'Join or create a private online room first, then add your friend here.'; return; }
+        const otherUid = onlineOtherUid(online.room);
+        if (!otherUid) { $('scores-status').textContent = 'Waiting for your friend to join the room first.'; return; }
+        if (spBlocked[otherUid]) { $('scores-status').textContent = 'That player is blocked.'; return; }
+        const name = (online.room.players && online.room.players[otherUid] && online.room.players[otherUid].name) || 'Friend';
+        spFriends[otherUid] = { name: onlineCleanName(name) || 'Friend', addedAt: Date.now(), favorite: Boolean((spFriends[otherUid]||{}).favorite), lastPlayed: Date.now() };
+        await spSyncScoresCloud();
+        spRenderScores();
+        $('scores-status').textContent = name + ' added to your private friends scores.';
+      }
+      async function spRemoveFriend(uid, block) {
+        delete spFriends[uid];
+        delete spFriendScores[uid];
+        if (block) spBlocked[uid] = true;
+        await spSyncScoresCloud();
+        spRenderScores();
+        $('scores-status').textContent = block ? 'Friend blocked and removed from your scores.' : 'Friend removed from your scores.';
+      }
+      function spOpenScores() {
+        spLoadScoresLocal();
+        $('scores-modal').classList.remove('hidden');
+        spRenderScores(); if (window.__spRenderLeague) window.__spRenderLeague();
+        spSyncScoresCloud().then(() => { spRenderScores(); if (window.__spRenderLeague) window.__spRenderLeague(); }).catch(() => {});
+      }
+      spLoadScoresLocal();
+      (() => {
+        $('btn-scores-home').onclick = () => { haptics.tap(); spOpenScores(); };
+        $('btn-close-scores').onclick = () => $('scores-modal').classList.add('hidden');
+        $('scores-share-optin').onchange = async e => {
+          spShareOptIn = Boolean(e.target.checked);
+          await spSyncScoresCloud();
+          $('scores-status').textContent = spShareOptIn
+            ? 'Sharing on: only your friends can see your score summary. Private history stays yours only.'
+            : 'Sharing off: friends cannot see your score summary.';
+          spRenderScores();
+        };
+        $('btn-scores-add-friend').onclick = () => spAddFriendFromRoom();
+        $('btn-scores-invite').onclick = () => {
+          $('scores-modal').classList.add('hidden');
+          $('v24-choice-online').click();
+          onlineStatus('Create a private room and share the invite only with your friend. After they join, add them from Scores.');
+        };
+      })();
+      window.SmartPathScores = { summary: spMySummary, render: spRenderScores, open: spOpenScores,
+        friends: () => JSON.parse(JSON.stringify(spFriends)), headToHead: spHeadToHead,
+        _testSet: (friends, scores, optIn) => { spFriends = friends || {}; spFriendScores = scores || {}; spShareOptIn = Boolean(optIn); spSaveScoresLocal(); } };
+
+
+      // ===== Friends League (structure inspired by Albert's reference; original art) =====
+      let spLeagueTab = 'mine';
+      let spLeaguePublicOptIn = false;
+      let spLeagueCountry = '';
+      function spWeekStart(offsetWeeks) {
+        const d = new Date(); d.setHours(0, 0, 0, 0);
+        const day = (d.getDay() + 6) % 7; // Monday = 0
+        d.setDate(d.getDate() - day + (offsetWeeks || 0) * 7);
+        return d.getTime();
+      }
+      function spWeekId(offsetWeeks) {
+        const d = new Date(spWeekStart(offsetWeeks));
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function spWeeklyPoints(offsetWeeks) {
+        const start = spWeekStart(offsetWeeks), end = start + 7 * 86400000;
+        return spHistory.filter(h => h.at >= start && h.at < end)
+          .reduce((sum, h) => sum + (h.connected || 0) * 10 + (h.winner === h.role ? 100 : 0), 0);
+      }
+      function spFlagEmoji(code) {
+        const cc = String(code || '').toUpperCase();
+        if (!/^[A-Z]{2}$/.test(cc)) return '';
+        return String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0)));
+      }
+      function spLeagueRows() {
+        const mine = spMySummary();
+        const myRow = { uid: online.uid || 'me', name: mine.name, points: spWeeklyPoints(0),
+                        totalPoints: mine.points, level: Math.floor(mine.points / 500) + 1,
+                        stars: mine.stars, country: spLeagueCountry, isMe: true };
+        const friendRows = Object.keys(spFriends).filter(uid => !spBlocked[uid]).map(uid => {
+          const shared = spFriendScores[uid] || {};
+          return { uid, name: spFriends[uid].name || shared.name || 'Friend',
+                   points: shared.weekId === spWeekId(0) ? (shared.weeklyPoints || 0) : 0,
+                   totalPoints: shared.points || 0, level: shared.level || 1,
+                   stars: shared.stars || shared.bestClear || 0, country: shared.country || '', isMe: false };
+        });
+        return [myRow].concat(friendRows).sort((a, b) => b.points - a.points || b.totalPoints - a.totalPoints);
+      }
+      function spRenderLeague() {
+        const end = spWeekStart(1);
+        const ms = Math.max(0, end - Date.now());
+        const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+        $('league-countdown').textContent = 'Weekly league ends in ' + d + 'd ' + h + 'h ' + m + 'm · Week of ' + spWeekId(0);
+        ['mine','friends','country','world'].forEach(tab => {
+          const btn = $('league-tab-' + tab);
+          btn.classList.toggle('active', spLeagueTab === tab);
+          btn.setAttribute('aria-selected', spLeagueTab === tab ? 'true' : 'false');
+        });
+        $('league-public-optin').checked = spLeaguePublicOptIn;
+        if ($('league-country').value !== spLeagueCountry) $('league-country').value = spLeagueCountry;
+        const box = $('scores-friends');
+        box.innerHTML = '';
+        if (spLeagueTab === 'country' || spLeagueTab === 'world') {
+          const div = document.createElement('div');
+          div.textContent = spLeaguePublicOptIn
+            ? (spLeagueTab === 'country' ? 'Country league: only opted-in players are shown, with display name, avatar, level and points. No chat or stranger contact. Entries appear after the league rules are approved and published.'
+                                         : 'World league: only opted-in players are shown, with display name, avatar, level and points. No chat or stranger contact. Entries appear after the league rules are approved and published.')
+            : 'Country and World are off by default. A parent or grown-up can opt in above. Kids stay in private Friends league unless a parent enables this.';
+          box.appendChild(div);
+          // Own pinned row still shows so the player sees their weekly points.
+        }
+        const rows = spLeagueRows();
+        const medals = ['🥇','🥈','🥉'];
+        const renderRow = (row, rank, pinned) => {
+          const div = document.createElement('div');
+          div.style.cssText = 'display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;margin-top:8px;' +
+            (row.isMe ? 'background:var(--accent-soft);outline:2px solid var(--accent);' : 'background:var(--surface);');
+          const medal = document.createElement('span');
+          medal.textContent = medals[rank - 1] || ('#' + rank);
+          medal.setAttribute('aria-label', 'Rank ' + rank);
+          div.appendChild(medal);
+          const avatar = document.createElement('span');
+          avatar.textContent = row.isMe ? '◉' : '◎';
+          avatar.setAttribute('aria-label', 'Pathy guide avatar');
+          avatar.style.cssText = 'width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:22px';
+          div.appendChild(avatar);
+          const main = document.createElement('span');
+          main.style.flex = '1';
+          main.textContent = '★' + row.level + ' ' + (spFlagEmoji(row.country) ? spFlagEmoji(row.country) + ' ' : '') +
+            row.name + (row.isMe ? ' (you)' : '') + (pinned ? ' · your row' : '');
+          div.appendChild(main);
+          const pts = document.createElement('strong');
+          pts.textContent = row.points + ' pts';
+          div.appendChild(pts);
+          if (!row.isMe) {
+            const challenge = document.createElement('button');
+            challenge.type = 'button'; challenge.className = 'v24-lobby-btn'; challenge.textContent = 'Challenge';
+            challenge.onclick = () => spChallengeFriend(row);
+            div.appendChild(challenge);
+            const remove = document.createElement('button');
+            remove.type = 'button'; remove.className = 'toggle-pill'; remove.textContent = 'Remove';
+            remove.onclick = () => spRemoveFriend(row.uid, false);
+            div.appendChild(remove);
+            const block = document.createElement('button');
+            block.type = 'button'; block.className = 'toggle-pill'; block.textContent = 'Block';
+            block.onclick = () => spRemoveFriend(row.uid, true);
+            div.appendChild(block);
+          }
+          box.appendChild(div);
+        };
+        $('friends-list-tools').classList.toggle('hidden', spLeagueTab !== 'friends');
+        if (spLeagueTab === 'friends') {
+          spRenderFriendsList(box);
+        } else if (spLeagueTab === 'mine') {
+          rows.forEach((row, i) => renderRow(row, i + 1, false));
+          if (rows.length === 1) {
+            const div = document.createElement('div');
+            div.textContent = 'No friends yet. Play an online room, then tap “Add friend from current room”.';
+            box.appendChild(div);
+          }
+        }
+        const myRank = rows.findIndex(r => r.isMe) + 1;
+        const pinnedTitle = document.createElement('div');
+        pinnedTitle.textContent = 'Your row';
+        pinnedTitle.style.cssText = 'font-weight:700;margin-top:14px';
+        box.appendChild(pinnedTitle);
+        renderRow(rows[myRank - 1], myRank, true);
+        const last = $('league-last-week');
+        last.textContent = 'Last week: you scored ' + spWeeklyPoints(-1) + ' points (week of ' + spWeekId(-1) + ').';
+      }
+      function spLastPlayedText(ts, onlineNow) {
+        if (onlineNow) return 'Actively playing now';
+        if (!ts) return 'Hasn’t played recently';
+        const mins = Math.max(1, Math.round((Date.now() - ts) / 60000));
+        if (mins < 60) return 'Last played ' + mins + ' min ago';
+        const hrs = Math.round(mins / 60);
+        if (hrs < 24) return 'Last played ' + hrs + ' hour' + (hrs === 1 ? '' : 's') + ' ago';
+        const days = Math.round(hrs / 24);
+        return 'Last played ' + days + ' day' + (days === 1 ? '' : 's') + ' ago';
+      }
+      function spRenderFriendsList(box) {
+        const query = String(($('friends-search') && $('friends-search').value) || '').toLowerCase().trim();
+        const rows = spLeagueRows().filter(r => !r.isMe)
+          .filter(r => !query || r.name.toLowerCase().includes(query))
+          .map(r => {
+            const rec = spFriends[r.uid] || {};
+            const shared = spFriendScores[r.uid] || {};
+            const roomPlayer = online.room && online.room.players ? online.room.players[r.uid] : null;
+            return Object.assign({}, r, {
+              favorite: Boolean(rec.favorite),
+              lastPlayed: rec.lastPlayed || shared.updatedAt || 0,
+              onlineNow: Boolean(roomPlayer && roomPlayer.online),
+              h2h: spHeadToHead(r.uid)
+            });
+          });
+        const section = (title, list) => {
+          const head = document.createElement('div');
+          head.textContent = title;
+          head.style.cssText = 'font-weight:800;letter-spacing:.04em;margin-top:16px';
+          box.appendChild(head);
+          if (!list.length) {
+            const div = document.createElement('div');
+            div.textContent = query ? 'No friends match that search.' : 'No friends here yet.';
+            box.appendChild(div);
+            return;
+          }
+          list.forEach(row => {
+            const div = document.createElement('div');
+            div.style.cssText = 'display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;margin-top:8px;background:var(--surface)';
+            const avatar = document.createElement('span');
+            avatar.textContent = (row.name || 'F').trim().charAt(0).toUpperCase();
+            avatar.setAttribute('aria-label', 'Original initial avatar, level ' + row.level);
+            avatar.style.cssText = 'width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:20px';
+            div.appendChild(avatar);
+            const heart = document.createElement('button');
+            heart.type = 'button'; heart.className = 'toggle-pill';
+            heart.textContent = row.favorite ? '♥' : '♡';
+            heart.setAttribute('aria-label', (row.favorite ? 'Remove ' : 'Add ') + row.name + (row.favorite ? ' from favorites' : ' to favorites'));
+            heart.setAttribute('aria-pressed', row.favorite ? 'true' : 'false');
+            heart.onclick = async () => {
+              spFriends[row.uid].favorite = !spFriends[row.uid].favorite;
+              await spSyncScoresCloud(); spRenderLeague();
+            };
+            div.appendChild(heart);
+            const main = document.createElement('span');
+            main.style.flex = '1';
+            main.textContent = row.name + ' · ★' + row.level + (spFlagEmoji(row.country) ? ' ' + spFlagEmoji(row.country) : '') +
+              '\n' + spLastPlayedText(row.lastPlayed, row.onlineNow) +
+              ' · ' + row.points + ' weekly pts · head-to-head you ' + row.h2h.wins + ' · friend ' + row.h2h.losses;
+            div.appendChild(main);
+            const play = document.createElement('button');
+            play.type = 'button'; play.className = 'v24-lobby-btn'; play.textContent = 'PLAY';
+            play.onclick = () => spChallengeFriend(row);
+            div.appendChild(play);
+            const remove = document.createElement('button');
+            remove.type = 'button'; remove.className = 'toggle-pill'; remove.textContent = 'Remove';
+            remove.onclick = () => spRemoveFriend(row.uid, false);
+            div.appendChild(remove);
+            const block = document.createElement('button');
+            block.type = 'button'; block.className = 'toggle-pill'; block.textContent = 'Block';
+            block.onclick = () => spRemoveFriend(row.uid, true);
+            div.appendChild(block);
+            box.appendChild(div);
+          });
+        };
+        section('FAVORITES', rows.filter(r => r.favorite));
+        section('ACTIVELY PLAYING', rows.filter(r => r.onlineNow || (r.lastPlayed && Date.now() - r.lastPlayed < 86400000)));
+        section('ALL FRIENDS', rows);
+      }
+      async function spChallengeFriend(row) {
+        const name = onlineCleanName($('online-name').value) || spMySummary().name;
+        $('scores-status').textContent = 'Creating a private room to challenge ' + row.name + '…';
+        try {
+          const created = await window.SmartPathOnline.createRoom(name === 'Me' ? 'Player' : name);
+          $('scores-modal').classList.add('hidden');
+          $('v24-choice-online').click();
+          try { await navigator.clipboard.writeText(created.invite); } catch {}
+          onlineStatus('Challenge room ready for ' + row.name + '. Invite link copied — send it only to your friend. Code: ' + created.code);
+        } catch (err) {
+          $('scores-status').textContent = 'Challenge room could not be created. ' + (err.message || onlineFriendlyError(err));
+        }
+      }
+      async function spSyncLeagueCloud() {
+        const saved = spStorageGet(SP_SCORES_KEY) || {};
+        saved.leaguePublicOptIn = spLeaguePublicOptIn;
+        saved.leagueCountry = spLeagueCountry;
+        spStorageSet(SP_SCORES_KEY, saved);
+        if (!online.fb || !online.uid) return;
+        try {
+          const { update } = online.fb.dbMod;
+          const mine = spMySummary();
+          const entry = { name: mine.name, points: spWeeklyPoints(0), totalPoints: mine.points,
+                          level: Math.floor(mine.points / 500) + 1, stars: mine.stars,
+                          country: spLeagueCountry, optIn: spLeaguePublicOptIn, updatedAt: Date.now() };
+          const updates = {};
+          updates['league/friends/' + spWeekId(0) + '/' + online.uid] = entry;
+          updates['league/country/' + spWeekId(0) + '/' + online.uid] = spLeaguePublicOptIn ? entry : null;
+          updates['league/world/' + spWeekId(0) + '/' + online.uid] = spLeaguePublicOptIn ? entry : null;
+          await update(onlineRef('/'), updates);
+        } catch { /* local-first until rules approved/published */ }
+      }
+      (() => {
+        const saved = spStorageGet(SP_SCORES_KEY) || {};
+        spLeaguePublicOptIn = Boolean(saved.leaguePublicOptIn);
+        spLeagueCountry = String(saved.leagueCountry || '').toUpperCase().slice(0, 2);
+        ['mine','friends','country','world'].forEach(tab => {
+          $('league-tab-' + tab).onclick = () => { spLeagueTab = tab; spRenderLeague(); };
+        });
+        $('friends-search').oninput = () => spRenderLeague();
+        $('btn-friends-add-code').onclick = async () => {
+          const code = $('friends-add-code').value.trim();
+          const name = onlineCleanName($('online-name').value) || 'Player';
+          if (!code) { $('scores-status').textContent = 'Type the private room code your friend sent you.'; return; }
+          try {
+            await window.SmartPathOnline.joinRoom(code, name);
+            await spAddFriendFromRoom();
+            $('scores-status').textContent = 'Joined the private room and added your friend.';
+          } catch (err) { $('scores-status').textContent = err.message || 'That private code could not be joined.'; }
+        };
+        $('btn-league-last-week').onclick = () => $('league-last-week').classList.toggle('hidden');
+        $('league-public-optin').onchange = e => {
+          const wanted = Boolean(e.target.checked);
+          const apply = async () => { spLeaguePublicOptIn = wanted; await spSyncLeagueCloud(); spRenderLeague();
+            $('scores-status').textContent = wanted ? 'Country/World sharing on, with grown-up approval. Only display name, avatar, level and points are shown.'
+                                                    : 'Country/World sharing off. You are only in private Friends league.'; };
+          if (wanted && window.SmartPathGate) { e.target.checked = false; window.SmartPathGate('Country / World league sharing', apply); }
+          else apply();
+        };
+        $('league-country').onchange = async e => {
+          spLeagueCountry = String(e.target.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+          e.target.value = spLeagueCountry;
+          await spSyncLeagueCloud(); spRenderLeague();
+        };
+      })();
+      window.__spRenderLeague = spRenderLeague;
+      window.SmartPathLeague = { rows: spLeagueRows, weeklyPoints: spWeeklyPoints, weekId: spWeekId,
+                                 flag: spFlagEmoji, render: spRenderLeague, challenge: spChallengeFriend };
+
+    
+  /* ---------- iMessage / async turn provision (future native extension) ----------
+     GamePigeon is a third-party catalogue with no public submission route; the
+     controllable route is our own SmartPath iMessage extension later. This codec
+     keeps turn state serializable/compact so web, Firebase rooms and a future
+     MSSession bubble share one format. No native extension built here. */
+  function spQuantize(v){ return Math.max(0, Math.min(1000, Math.round(v * 1000))); }
+  function spEncodeLegPoints(points){
+    return (points || []).slice(0, 220).map(function(pt){
+      return spQuantize(pt.x).toString(36) + '.' + spQuantize(pt.y).toString(36);
+    }).join(',');
+  }
+  function spDecodeLegPoints(text){
+    if (!text) return [];
+    return String(text).split(',').slice(0, 220).map(function(pair){
+      var bits = pair.split('.');
+      return { x: Math.min(1000, parseInt(bits[0], 36) || 0) / 1000, y: Math.min(1000, parseInt(bits[1], 36) || 0) / 1000 };
+    });
+  }
+  function spEncodeAsyncTurn(state){
+    state = state || {};
+    var payload = {
+      v: 1, room: String(state.roomId || '').slice(0, 64), code: String(state.code || '').slice(0, 8),
+      match: state.matchNumber || 1, seq: state.seq || 0, phase: state.phase || 'calling',
+      caller: state.callerUid || '', tracer: state.tracerUid || '', turn: state.turnUid || '',
+      target: state.currentTarget == null ? null : state.currentTarget,
+      called: Object.keys(state.called || {}).map(Number).sort(function(a,b){ return a-b; }),
+      legs: (state.legs || []).slice(0, 10).map(function(leg){
+        return { s: leg.step, f: leg.from, t: leg.to, p: spEncodeLegPoints(leg.points) };
+      }),
+      score: [state.scoreHost || 0, state.scoreGuest || 0],
+      result: state.result ? { w: state.result.winnerUid || '', r: state.result.reason || '', c: state.result.connected || 0 } : null,
+      exp: state.expiresAt || null
+    };
+    return payload;
+  }
+  function spDecodeAsyncTurn(payload){
+    if (!payload || payload.v !== 1) return null;
+    var called = {};
+    (payload.called || []).forEach(function(n){ if (n >= 1 && n <= 9) called[n] = true; });
+    return {
+      version: 1, roomId: payload.room || '', code: payload.code || '', matchNumber: payload.match || 1,
+      seq: payload.seq || 0, phase: payload.phase || 'calling', callerUid: payload.caller || '',
+      tracerUid: payload.tracer || '', turnUid: payload.turn || '',
+      currentTarget: payload.target == null ? null : payload.target, called: called,
+      legs: (payload.legs || []).slice(0, 10).map(function(leg){
+        return { step: leg.s, from: leg.f, to: leg.t, points: spDecodeLegPoints(leg.p) };
+      }),
+      scoreHost: (payload.score || [0,0])[0] || 0, scoreGuest: (payload.score || [0,0])[1] || 0,
+      result: payload.result ? { winnerUid: payload.result.w, reason: payload.result.r, connected: payload.result.c } : null,
+      expiresAt: payload.exp || null
+    };
+  }
+  function spBubbleSummary(state, myUid){
+    var decoded = state && state.v === 1 ? spDecodeAsyncTurn(state) : state;
+    if (!decoded) return { title: 'SmartPath', subtitle: 'One line. Zero crossings.', cta: 'Play' };
+    var connected = Object.keys(decoded.called || {}).length;
+    var mine = myUid && decoded.turnUid === myUid;
+    return {
+      title: 'SmartPath · Match ' + (decoded.matchNumber || 1),
+      subtitle: decoded.result ? ('Result: ' + decoded.result.reason + ' · ' + connected + '/9 connected')
+        : (mine ? 'Your turn' : "Friend's turn") + (decoded.currentTarget ? ' · Draw to ' + decoded.currentTarget : ' · Call a number'),
+      score: (decoded.scoreHost || 0) + '–' + (decoded.scoreGuest || 0),
+      connected: connected, target: decoded.currentTarget, cta: decoded.result ? 'Rematch' : 'Play'
+    };
+  }
+  function spRoomDeepLink(roomId, code){
+    var base = 'https://albertbaretto.github.io/SmartPath/';
+    return base + '?room=' + encodeURIComponent(roomId || '') + (code ? '&code=' + encodeURIComponent(code) : '');
+  }
+  window.SmartPathStateCodec = {
+    encodeAsyncTurn: spEncodeAsyncTurn, decodeAsyncTurn: spDecodeAsyncTurn,
+    encodeLegPoints: spEncodeLegPoints, decodeLegPoints: spDecodeLegPoints,
+    bubbleSummary: spBubbleSummary, roomDeepLink: spRoomDeepLink,
+    deterministicValidation: 'Both clients replay legs through the same foul/trapped engine; sequence numbers reject stale/duplicate turns.'
+  };
+
+  applyHero(prefs.hero, false);
       updatePrefsSummary();
       refreshHomeStats();
     })();
-  </script>
+  
+      // ===== V24: simplified choices + online lobby =====
+      // Firebase integration points:
+      //   SmartPathOnline.createRoom(name) -> create room, return invite link/code
+      //   SmartPathOnline.joinRoom(code, name) -> join existing room
+      //   SmartPathOnline.onRoomState(cb) -> sync calls, legs, presence, result
+      // Do not fake an online match until Firebase Auth + Realtime Database are connected.
+      const $ = id => document.getElementById(id);
+      // SmartPathOnline is defined by the Firebase module inside the game closure.
+      function v24Select(choice) {
+        ['ai','online','pass'].forEach(k => $('v24-choice-'+k).classList.toggle('selected', k===choice));
+        $('panel-online').classList.toggle('hidden', choice !== 'online');
+        $('start-dock').classList.toggle('hidden', choice === 'online');
+        if (choice === 'ai') $('mode-vs-ai').click();
+        if (choice === 'pass') $('mode-pass').click();
+        if (choice === 'online') { $('panel-ai').classList.add('hidden'); $('panel-pass').classList.add('hidden'); }
+      }
+      $('v24-choice-ai').onclick = () => v24Select('ai');
+      $('v24-choice-pass').onclick = () => v24Select('pass');
+      $('v24-choice-online').onclick = () => v24Select('online');
+      // Online create/join wiring lives in the Firebase module.
+
+      $('btn-privacy-planned').onclick = () => window.SmartPathGate('privacy and support', () => {
+        const n = $('privacy-planned-note');
+        n.textContent = 'Guest play needs no login. An optional account accepts any email and keeps your records across devices; Delete account & data is in Settings behind the grown-up gate. The full privacy policy and support contact will be linked here before the app-store release.';
+        n.classList.remove('hidden');
+      });
+      // Account wiring lives in the persistence module.
+
+      // Monetization placeholders only — no fake ads/purchases yet.
+      // Analytics events reserved: ad_offered, ad_started, ad_completed,
+      // ad_reward_granted, purchase_started, purchase_completed, remove_ads_owned.
+      $('btn-rewarded-hint').onclick = () => {
+        const n=$('hint-note');
+        n.textContent='Free Helper hints are available during a computer game with the Hint button. Optional rewarded-ad hints may come later in AI mode only — never in friend matches. Your first game is always ad-free.';
+        n.classList.remove('hidden');
+      };
+      $('btn-premium-planned').onclick = () => window.SmartPathGate('Remove Ads / Premium', () => {
+        const n=$('premium-planned-note');
+        n.textContent='Remove Ads / Premium is planned for the iOS/Android release. Nothing to buy yet.';
+        n.classList.remove('hidden');
+      });
+</script>
 </body>
 </html>
