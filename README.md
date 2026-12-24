@@ -22,10 +22,14 @@ https://albertbaretto.github.io/SmartPath/
 - Original guide voice styles and colour themes, tutorial, SmartPath Helper
 - Guest play with no login; optional any-email account, saved records,
   Scores, Friends and League
-- Exact 1:1 finger and stylus tracing
+- Finger-friendly tracing: the line draws above your finger so you can
+  see it (V25); stylus and mouse stay exact 1:1
+- Touch a number, then leave from any edge (V25)
+- Forgiving fouls: Casual 3 retries, Tactician 1, Grandmaster strict (V25)
 
-Current live version: **V24** (22 Dec 2026). V23 remains in this
-repository as `smartpath v23 muse.html` and in commit history.
+Current live version: **V25** (24 Dec 2026). V24 and V23 remain in this
+repository as `smartpath v24 muse.html` / `smartpath v23 muse.html`
+and in commit history.
 
 ## Copyright
 

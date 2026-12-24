@@ -16,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#F7F8FC" />
-  <title>SmartPath V24 — One Line. Zero Crossings.</title>
+  <title>SmartPath V25 — One Line. Zero Crossings.</title>
   <style>
     :root {
       --bg: #F7F8FC;
@@ -911,7 +911,7 @@
           <circle class="logo-dot" cx="26" cy="26" r="2.6" />
         </svg>
         <span>SmartPath</span>
-        <span class="version-pill">V24</span>
+        <span class="version-pill">V25</span>
       </div>
       <div class="topbar-actions">
         <button id="btn-helper-home" class="icon-btn helper-btn" type="button" aria-label="Ask SmartPath Helper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg><span>Helper</span></button>
@@ -1099,10 +1099,10 @@
 
           <div class="toggle-row">
             <div>
-              <div style="font-size: 13px; font-weight: 600;">Touch Offset (Optional)</div>
-              <div style="font-size: 12px; color: var(--muted);">Off = line exactly under your finger/stylus. On = line shifted above finger, ring shows where.</div>
+              <div style="font-size: 13px; font-weight: 600;">Touch Offset (Recommended for finger play)</div>
+              <div style="font-size: 12px; color: var(--muted);">On = line draws above your finger so you can see it, ring shows where. Off = line exactly under your finger. Stylus/mouse always exact.</div>
             </div>
-            <button id="toggle-touch-offset" class="toggle-pill" type="button" aria-pressed="false">Off</button>
+            <button id="toggle-touch-offset" class="toggle-pill on" type="button" aria-pressed="true">On</button>
           </div>
 
           <div class="toggle-row">
@@ -1292,8 +1292,8 @@
       <h2 id="guide-title" class="modal-title" style="margin-top: 0;">How to Play SmartPath</h2>
       <ol style="margin: 0 0 16px; padding-left: 18px; font-size: 13.5px; color: var(--body); line-height: 1.55;">
         <li><strong>Player 1 (Caller)</strong> taps an open number (1–9) to challenge Player 2.</li>
-        <li><strong>Player 2 (Tracer)</strong> drags one continuous line from the active anchor to the called number without lifting.</li>
-        <li><strong>Oops moments:</strong> Crossing a line, looping into your own line, touching a wrong number/Home early, hitting the wall, or timing out ends the round and the Caller wins.</li>
+        <li><strong>Player 2 (Tracer)</strong> drags one continuous line from the active anchor to the called number without lifting. <strong>Touch the number, then leave from any edge</strong> — you never need to go back to its centre. Same at Home: start and finish on any edge.</li>
+        <li><strong>Oops moments:</strong> Crossing a line, looping into your own line, touching a wrong number/Home early, or hitting the wall. <strong>Casual gives 3 retries, Tactician 1, Grandmaster none</strong> — a retry warns you and restarts that leg from the last number. Timing out always ends the round. Online friend games are strict: no retries.</li>
         <li><strong>Return Home:</strong> Once all 9 numbers are connected, Player 1 taps <strong>HOME</strong> and Player 2 must trace cleanly back to Home to win.</li>
         <li><strong>Trapped:</strong> If no clean route to the called number (or Home) exists, the banner says so. Player 2 can tap <strong>Concede</strong> to end the match without crossing a line — Player 1 still wins.</li>
         <li><strong>20s Turn Timer (optional):</strong> The clock counts down only on a human player's turn — it pauses and hides during AI turns. If the Caller's time runs out, the first open number is auto-called for them (or HOME once all 9 are connected), and the game announces it on screen and by voice. If the Tracer's time runs out mid-draw, that ends the round and Player 1 wins.</li>
@@ -1370,15 +1370,39 @@
       const HOME_RADIUS = 38;
       const NODE_RADIUS = 27;
       const NODE_FOUL_RADIUS = 30;
-      const LINE_STROKE_WIDTH = 5;
+      const LINE_STROKE_WIDTH = 7; // V24.1 visual only; foul/collision geometry unchanged
       const COLLISION_CLEARANCE = 5.5;
       const DANGER_PROXIMITY = 20;
-      const TOUCH_FINGER_OFFSET_Y = 36;
+      // V24.1: board is 800x880 units shown ~360px wide on a phone
+      // (scale ~0.45), so 110 board units ≈ 50px on screen — about one
+      // fingertip above the touch point, where the old 36 (≈16px) hid
+      // the tip under the finger.
+      const TOUCH_FINGER_OFFSET_Y = 110;
+      const TARGET_PULSE_DISTANCE = 90; // tip within this of target node -> pulse ring
+      const FINGER_HINT_KEY = 'smartpath-v241-finger-hint-seen';
       // Departure grace around the active anchor: the dashed ring drawn
       // around it (hub radius + this pad). Inside the ring, contact with
       // the leg that arrived at the anchor is the shared node itself,
       // not a path crossing.
       const DEPARTURE_GRACE_PAD = 10;
+      // V24.1 edge-start (Rosario's rule): touching a called number's
+      // edge completes the leg; the next leg may leave from ANY edge of
+      // that number (or Home) — no forced return to the centre.
+      // game.anchor stays the hub centre (identity for safety/AI/online);
+      // game.anchorEdge is the actual entry/departure point on the rim.
+      const EDGE_TOUCH_TOLERANCE = 4;
+      // V24.1 forgiving fouls (Rosario's request, Albert's compromise):
+      // a human Tracer who touches a line / wrong number / wall gets a
+      // warning and retries the same leg from the last number instead
+      // of losing at once. Casual 3 retries per game, Tactician 1,
+      // Grandmaster 0 (strict, as before). Online friend rooms are
+      // strict (0) — no silent forgiveness against a friend. The AI
+      // Tracer never gets retries. Timeout is never forgiven.
+      const RETRY_ALLOWANCE = { casual: 3, tactician: 1, grandmaster: 0 };
+      function retryAllowanceFor(mode, difficulty) {
+        if (mode === 'online') return 0;
+        return RETRY_ALLOWANCE[difficulty] || 0;
+      }
 
       const LINE_COLORS = [
         { id: 'cobalt', label: 'Cobalt', hex: '#2563EB' },
@@ -1572,6 +1596,67 @@
         return parts;
       }
 
+      // Point on a hub's perimeter in the direction of pt.
+      function perimeterPoint(center, radius, pt) {
+        const dx = pt.x - center.x, dy = pt.y - center.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 1e-6) return { x: center.x, y: center.y + radius };
+        return { x: center.x + dx / d * radius, y: center.y + dy / d * radius };
+      }
+      // Where segment a->b first touches the circle (edge entry point),
+      // or null if it never reaches it. If a is already inside, a itself.
+      function segmentCircleEntry(a, b, center, radius) {
+        const fx = a.x - center.x, fy = a.y - center.y;
+        if (fx * fx + fy * fy <= radius * radius) return { x: a.x, y: a.y };
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const A = dx * dx + dy * dy;
+        if (A < 1e-9) return null;
+        const B = 2 * (fx * dx + fy * dy);
+        const C = fx * fx + fy * fy - radius * radius;
+        const disc = B * B - 4 * A * C;
+        if (disc < 0) return null;
+        const t = (-B - Math.sqrt(disc)) / (2 * A);
+        if (t < 0 || t > 1) return null;
+        return { x: a.x + dx * t, y: a.y + dy * t };
+      }
+      // Start point for a stroke grabbed at tip near the anchor hub:
+      // inside the disc -> the grab point itself (interior travel is
+      // hidden under the hub and never fouls; the leg visibly begins
+      // where it exits the rim); in the grab pad outside -> projected
+      // onto the perimeter, so a leg can never start floating in space
+      // (no teleporting away from the anchor).
+      function edgeStartPoint(tip, center, radius) {
+        return dist(tip, center) <= radius ? { x: tip.x, y: tip.y } : perimeterPoint(center, radius, tip);
+      }
+      // Trim a planned (AI) centre-to-centre polyline to rim-to-rim:
+      // drop the parts inside the start/target hub discs, interpolating
+      // the exact exit/entry edge points. Same route, edge endpoints.
+      function trimLegToHubEdges(points, startHub, targetHub) {
+        if (!points || points.length < 2) return points;
+        let pts = points.map(q => ({ x: q.x, y: q.y }));
+        if (startHub) {
+          for (let i = 1; i < pts.length; i++) {
+            if (dist(pts[i], startHub.center) > startHub.radius) {
+              const exit = segmentCircleEntry(pts[i], pts[i - 1], startHub.center, startHub.radius);
+              pts = [exit || perimeterPoint(startHub.center, startHub.radius, pts[i]), ...pts.slice(i)];
+              break;
+            }
+            if (i === pts.length - 1) pts = [perimeterPoint(startHub.center, startHub.radius, pts[i]), pts[i]];
+          }
+        }
+        if (targetHub) {
+          for (let i = pts.length - 2; i >= 0; i--) {
+            if (dist(pts[i], targetHub.center) > targetHub.radius) {
+              const entry = segmentCircleEntry(pts[i], pts[i + 1], targetHub.center, targetHub.radius);
+              pts = [...pts.slice(0, i + 1), entry || perimeterPoint(targetHub.center, targetHub.radius, pts[i])];
+              break;
+            }
+            if (i === 0) pts = [pts[0], perimeterPoint(targetHub.center, targetHub.radius, pts[0])];
+          }
+        }
+        return pts.filter((q, i) => i === 0 || dist(q, pts[i - 1]) > 1e-6);
+      }
+
       function checkContinuousSegmentSafety(a1, a2, activeStroke, committedLegs, anchor, home, nodes, targetId, isReturningHome) {
         let minClearance = Infinity;
 
@@ -1662,7 +1747,7 @@
           let graceTo = -Infinity;
           let graceHubs = null;
           let aGrace = null;
-          if (aGraceParts && dist(pts[pts.length - 1], anchor) < 5) {
+          if (aGraceParts && dist(pts[pts.length - 1], anchor) <= departureGraceR) {
             let i = pts.length - 1;
             while (i >= 1 && pointToSegmentDistance(anchor, pts[i - 1], pts[i]).dist < departureGraceR) {
               graceFrom = i;
@@ -1671,7 +1756,7 @@
             graceTo = pts.length - 1;
             graceHubs = anchorGraceHubs;
             aGrace = aGraceParts;
-          } else if (aHomeGraceParts && dist(pts[0], home) < 5) {
+          } else if (aHomeGraceParts && dist(pts[0], home) <= homeGraceR) {
             let i = 1;
             while (i <= pts.length - 1 && pointToSegmentDistance(home, pts[i - 1], pts[i]).dist < homeGraceR) {
               graceTo = i;
@@ -2108,12 +2193,14 @@
         const perfect = Boolean(opts && opts.perfect);
         const solved = solveAILeg(startAnchor, targetPoint, committedLegs, home, nodes, targetNodeId, isReturningHome);
 
+        const startHub = { center: startAnchor, radius: dist(startAnchor, home) < 5 ? home.radius : NODE_RADIUS };
+        const targetHub = { center: targetPoint, radius: isReturningHome ? home.radius : NODE_RADIUS };
         if (!solved || solved.points.length < 2) {
-          return { points: straightLinePoints(startAnchor, targetPoint, 10), trapped: true };
+          return { points: trimLegToHubEdges(straightLinePoints(startAnchor, targetPoint, 10), startHub, targetHub), trapped: true };
         }
 
         const clean = simplifyPath(solved.points, committedLegs, startAnchor, home, nodes, targetNodeId, isReturningHome);
-        if (perfect) return { points: clean, minClearance: solved.minClearance };
+        if (perfect) return { points: trimLegToHubEdges(clean, startHub, targetHub), minClearance: solved.minClearance };
 
         // Rush: go straight at the target instead of the careful route.
         // More likely when the careful route is tight — that is exactly
@@ -2121,7 +2208,7 @@
         let straightChance = profile.tracerStraight;
         if (solved.minClearance < 16) straightChance += profile.tracerStraight * 0.8;
         if (Math.random() < straightChance) {
-          return { points: straightLinePoints(startAnchor, targetPoint, 10), rushed: true, minClearance: solved.minClearance };
+          return { points: trimLegToHubEdges(straightLinePoints(startAnchor, targetPoint, 10), startHub, targetHub), rushed: true, minClearance: solved.minClearance };
         }
 
         // Wobble: bulge the careful route sideways, wasting board space
@@ -2153,10 +2240,10 @@
               if (safety.collision) { ok = false; break; }
               prefix.push(bulged[i]);
             }
-            if (ok) return { points: bulged, minClearance: solved.minClearance };
+            if (ok) return { points: trimLegToHubEdges(bulged, startHub, targetHub), minClearance: solved.minClearance };
           }
         }
-        return { points: clean, minClearance: solved.minClearance };
+        return { points: trimLegToHubEdges(clean, startHub, targetHub), minClearance: solved.minClearance };
       }
 
       // ==========================================
@@ -2247,7 +2334,8 @@
         handoff: true,
         timedMode: false,
         theme: 'studio',        // 'studio' | 'slate'
-        touchOffset: false,
+        touchOffset: true, // V24.1 default ON for touch; mouse/pen always exact 1:1
+        v241TouchOffsetMigrated: true,
         hero: 'weaver',      // guide voice style + colour theme
         voiceOn: true,
         inkMode: 'auto',        // 'auto' = ink follows hero; 'manual' = player's colour sticks
@@ -2267,6 +2355,10 @@
       let reticlePoint = null; // where the line is (offset point when offset is on)
       let fingerPoint = null;  // where the finger actually is (for the offset connector)
       let pendingJumpPoint = null; // unconfirmed far jump sample (spike guard)
+      let traceGrabRaw = null;   // finger point where this stroke was grabbed
+      let traceGrabDelta = null; // anchor - grab finger point at stroke start
+      let traceTravel = 0;       // cumulative finger travel this stroke (offset blend-in)
+      let traceLastRaw = null;
       let lastAnnounced = '';
 
       // Announce banner/foul/result messages to screen readers. Deduped so
@@ -2558,6 +2650,10 @@
         reticlePoint = null;
         fingerPoint = null;
         pendingJumpPoint = null;
+        traceGrabRaw = null;
+        traceGrabDelta = null;
+        traceTravel = 0;
+        traceLastRaw = null;
       }
 
       // ==========================================
@@ -2862,6 +2958,14 @@
           ctx.save();
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
+          // V24.1 light halo underlay so the line reads around finger
+          // edges on both board styles. Visual only.
+          ctx.strokeStyle = theme.isDark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.9)';
+          ctx.lineWidth = width + 5;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 10; }
@@ -2934,6 +3038,19 @@
           ctx.arc(state.anchor.x, state.anchor.y, r, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
+          // Edge-start dot: the rim point the next leg leaves from.
+          if (state.anchorEdge) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(state.anchorEdge.x, state.anchorEdge.y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(state.anchorEdge.x, state.anchorEdge.y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = prefs.lineColor;
+            ctx.fill();
+            ctx.restore();
+          }
         }
 
         // Home Hub
@@ -2941,6 +3058,16 @@
         const isHomeCallPrompt = state.phase === 'CALLING' && allClaimed;
         const hero = HEROES[prefs.hero] || HEROES.weaver;
         ctx.save();
+        if (isHomeTarget && isDrawing && reticlePoint && typeof replayProgress !== 'number' && dist(reticlePoint, state.home) <= TARGET_PULSE_DISTANCE) {
+          const phase = (Date.now() % 900) / 900;
+          ctx.beginPath();
+          ctx.arc(state.home.x, state.home.y, state.home.radius + 14 + phase * 22, 0, Math.PI * 2);
+          ctx.strokeStyle = '#059669';
+          ctx.globalAlpha = 0.75 * (1 - phase);
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
         if (isHomeTarget || isHomeCallPrompt) {
           ctx.beginPath();
           ctx.arc(state.home.x, state.home.y, state.home.radius + 11, 0, Math.PI * 2);
@@ -2990,6 +3117,20 @@
             ctx.strokeStyle = prefs.lineColor;
             ctx.lineWidth = 2.5;
             ctx.stroke();
+            // V24.1 approach pulse: tip near target -> expanding ring so
+            // the target is visible before the finger reaches it.
+            const tip = (isDrawing && reticlePoint) ? reticlePoint
+              : (state.activeStroke && state.activeStroke.length ? state.activeStroke[state.activeStroke.length - 1] : null);
+            if (tip && typeof replayProgress !== 'number' && dist(tip, node) <= TARGET_PULSE_DISTANCE) {
+              const phase = (Date.now() % 900) / 900;
+              ctx.beginPath();
+              ctx.arc(node.x, node.y, NODE_RADIUS + 12 + phase * 22, 0, Math.PI * 2);
+              ctx.strokeStyle = prefs.lineColor;
+              ctx.globalAlpha = 0.75 * (1 - phase);
+              ctx.lineWidth = 3.5;
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
           }
           ctx.beginPath();
           ctx.arc(node.x, node.y, NODE_RADIUS, 0, Math.PI * 2);
@@ -3029,35 +3170,43 @@
           ctx.restore();
         }
 
-        // Live Offset Reticle Ring when optional touch offset is active:
+        // Live Offset Reticle Ring when touch offset is active (V24.1 default for finger play):
         // ring = where the line is, dot + dashed link = your finger, so
         // the deliberate shift is never a mystery.
         if (typeof replayProgress !== 'number' && isDrawing && reticlePoint && tracingActive && prefs.touchOffset && activePointerType === 'touch') {
           ctx.save();
           if (fingerPoint) {
             ctx.beginPath();
-            ctx.setLineDash([4, 5]);
+            ctx.setLineDash([5, 6]);
             ctx.strokeStyle = prefs.lineColor;
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 2.2;
             ctx.moveTo(fingerPoint.x, fingerPoint.y);
             ctx.lineTo(reticlePoint.x, reticlePoint.y);
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.beginPath();
-            ctx.arc(fingerPoint.x, fingerPoint.y, 5, 0, Math.PI * 2);
+            ctx.arc(fingerPoint.x, fingerPoint.y, 7, 0, Math.PI * 2);
             ctx.fillStyle = prefs.lineColor + '55';
             ctx.fill();
           }
           ctx.beginPath();
-          ctx.arc(reticlePoint.x, reticlePoint.y, 13, 0, Math.PI * 2);
+          ctx.arc(reticlePoint.x, reticlePoint.y, 18, 0, Math.PI * 2);
           ctx.fillStyle = prefs.lineColor + '24';
           ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(reticlePoint.x, reticlePoint.y, 18, 0, Math.PI * 2);
           ctx.lineWidth = 2;
           ctx.strokeStyle = prefs.lineColor;
+          ctx.shadowColor = prefs.lineColor;
+          ctx.shadowBlur = 12;
           ctx.stroke();
+          ctx.shadowBlur = 0;
 
           ctx.beginPath();
-          ctx.arc(reticlePoint.x, reticlePoint.y, 3.5, 0, Math.PI * 2);
+          ctx.arc(reticlePoint.x, reticlePoint.y, 5, 0, Math.PI * 2);
           ctx.fillStyle = prefs.lineColor;
           ctx.fill();
           ctx.restore();
@@ -3145,7 +3294,11 @@
         const claimedCount = game.nodes.filter(n => n.claimed).length;
         const allClaimed = claimedCount === game.nodes.length;
         $('play-progress').textContent = `${claimedCount}/9`;
-        const starsEl = $('play-stars'); if (starsEl) starsEl.textContent = starText(claimedCount);
+        const starsEl = $('play-stars');
+        if (starsEl) starsEl.textContent = starText(claimedCount) +
+          ((game.retriesLeft || 0) + (game.retriesUsed || 0) > 0
+            ? '  ' + '🛡'.repeat(game.retriesLeft || 0) + (game.retriesLeft ? ' ' + game.retriesLeft + (game.retriesLeft === 1 ? ' retry' : ' retries') + ' left' : ' no retries left')
+            : '');
         $('play-board-frame').classList.toggle('dark', prefs.theme === 'slate');
         $('result-board-frame').classList.toggle('dark', prefs.theme === 'slate');
 
@@ -3184,7 +3337,7 @@
             if (showConcede) badge.classList.add('hidden');
           } else if (canHumanTrace() || (prefs.mode === 'pass_and_play' && game.handoffPending)) {
             title = prefs.mode === 'online' ? `Your turn · Drag to #${game.targetNodeId}` : `Player 2 · Drag to #${game.targetNodeId}`;
-            sub = `Start inside ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel} and hold to #${game.targetNodeId}.`;
+            sub = `Start on any edge of ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel} and hold to #${game.targetNodeId}. Touch it, then leave from any edge.`;
           } else {
             title = prefs.mode === 'online' ? `Friend drawing to #${game.targetNodeId}...` : `AI Tracer drawing to #${game.targetNodeId}...`;
             sub = 'Any crossed line, wrong node, or wall touch ends the round.';
@@ -3237,7 +3390,7 @@
           $('handoff-title').textContent = game.phase === 'RETURN_HOME' ? 'Target: Return HOME' : `Target: Node #${game.targetNodeId}`;
           $('handoff-desc').textContent = game.trapped
             ? 'Hand the device to Player 2. No safe path was found — Player 2 can concede without crossing, or try anyway.'
-            : `Hand the device to Player 2. Tap below to drag from ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel}.`;
+            : `Hand the device to Player 2. Tap below to drag from any edge of ${game.anchorLabel === 'Home' ? 'Home' : '#' + game.anchorLabel}.`;
         }
 
         drawBoard($('play-canvas'), game, null);
@@ -3300,6 +3453,7 @@
           step: 1,
           targetNodeId: null,
           anchor: { x: board.home.x, y: board.home.y },
+          anchorEdge: { x: board.home.x, y: board.home.y + board.home.radius },
           anchorLabel: 'Home',
           committedLegs: [],
           activeStroke: [],
@@ -3307,6 +3461,8 @@
           trapped: false,
           statusNote: '',
           handoffPending: false,
+          retriesLeft: retryAllowanceFor(prefs.mode, prefs.difficulty),
+          retriesUsed: 0,
           secondsLeft: 20,
           startTime: Date.now()
         };
@@ -3345,7 +3501,7 @@
         $('result-mode-label').textContent = game.mode === 'online' ? 'Online friend match' : game.mode === 'vs_ai' ? `Player vs. AI (${game.difficulty})` : 'Local Pass & Play';
         $('result-headline').textContent = reason === 'concede'
           ? 'No safe path this time'
-          : winner === 'tracer' ? 'Great job! Clean return Home' : 'Caller wins this round';
+          : winner === 'tracer' ? ((game.retriesUsed || 0) > 0 ? 'Great job! Home with a little help' : 'Great job! Clean return Home') : 'Caller wins this round';
         if (reason === 'concede') {
           $('result-sub').textContent = game.mode === 'vs_ai'
             ? 'No clean route was left, so you conceded without crossing. Try another strategy!'
@@ -3362,7 +3518,9 @@
         announce($('result-headline').textContent + '. ' + $('result-sub').textContent, true);
 
         $('res-connected').textContent = `${connected}/9`;
-        $('result-stars').textContent = starText(connected) + (connected === 9 ? ' Clean-clear badge!' : connected >= 6 ? ' Great progress!' : '');
+        $('result-stars').textContent = starText(connected) + (connected === 9
+          ? ((game.retriesUsed || 0) > 0 ? ' Cleared with ' + game.retriesUsed + (game.retriesUsed === 1 ? ' retry' : ' retries') + ' — clean clear still to earn!' : ' Clean-clear badge!')
+          : connected >= 6 ? ' Great progress!' : '');
         $('res-length').textContent = `${totalLen}px`;
         $('res-duration').textContent = `${durationSec}s`;
 
@@ -3379,6 +3537,36 @@
 
       function triggerFoul(col) {
         if (!game || game.phase === 'COLLISION' || game.phase === 'TRACER_WON') return;
+        // Forgiving foul: human Tracer, retries remain, not timeout,
+        // never online. Roll this leg back to the last completed
+        // number/Home edge; same called number stays; Caller does not
+        // score; leg timer restarts fresh for the retry.
+        if (col && col.reason !== 'timeout' && game.mode !== 'online' &&
+            (game.retriesLeft || 0) > 0 && canHumanTrace()) {
+          game.retriesLeft -= 1;
+          game.retriesUsed = (game.retriesUsed || 0) + 1;
+          clearTimers();
+          resetPointerState();
+          game.activeStroke = [];
+          game.collision = null;
+          const what = col.reason === 'hit_wall' ? 'You touched the wall!'
+            : col.reason === 'hit_unintended_node'
+              ? (col.hitNodeId === 0 ? 'You touched Home too soon!' : 'You touched number ' + col.hitNodeId + ' — that was not called!')
+              : col.reason === 'self_intersect' ? 'You touched your own line!'
+              : 'You touched your line!';
+          const from = game.anchorLabel === 'Home' ? 'Home' : 'number ' + game.anchorLabel;
+          const left = game.retriesLeft;
+          game.statusNote = '⚠ ' + what + ' Try again from ' + from + '. ' +
+            (left > 0 ? '🛡 ' + left + (left === 1 ? ' retry' : ' retries') + ' left.' : 'No retries left — next touch ends the round.');
+          soundFX.collision();
+          haptics.foul();
+          heroVoice.speak(what + ' Try again from ' + from + '. ' +
+            (left > 0 ? left + (left === 1 ? ' retry' : ' retries') + ' left.' : 'No retries left.'));
+          announce(game.statusNote, true);
+          updatePlayUI();
+          startTurnTimer();
+          return;
+        }
         clearTimers();
         resetPointerState();
         game.collision = col;
@@ -3395,7 +3583,7 @@
           : 'Player 2 (Path Tracer)';
 
         $('foul-title').textContent = desc.typeLabel;
-        $('foul-desc').textContent = desc.detail;
+        $('foul-desc').textContent = desc.detail + ((game.retriesUsed || 0) > 0 ? ' No retries left.' : '');
         $('foul-offender').innerHTML = `Good try, ${offender}. <strong>The Caller wins this round.</strong>`;
         pendingFoulFinish = () => finishMatch('caller');
         $('foul-modal').classList.remove('hidden');
@@ -3493,6 +3681,8 @@
         });
         targetNode.claimed = true;
         game.anchor = { x: targetNode.x, y: targetNode.y };
+        game.anchorEdge = finalPts.length ? { x: finalPts[finalPts.length - 1].x, y: finalPts[finalPts.length - 1].y }
+          : perimeterPoint(targetNode, NODE_RADIUS, game.anchor);
         game.anchorLabel = String(targetNode.id);
         game.targetNodeId = null;
         game.activeStroke = [];
@@ -3517,6 +3707,7 @@
           points: finalPts,
           color: prefs.lineColor
         });
+        if (finalPts.length) game.anchorEdge = { x: finalPts[finalPts.length - 1].x, y: finalPts[finalPts.length - 1].y };
         game.activeStroke = [];
         game.trapped = false;
         game.statusNote = '';
@@ -3621,7 +3812,9 @@
       // only affects rendering sharpness (drawBoard scales the context),
       // never this mapping, so the traced point sits exactly under the
       // finger or stylus at every board position. The only deliberate
-      // shift is the opt-in Touch Offset preference (default off).
+      // shift is Touch Offset (V24.1: on by default for touch pointers
+      // only; mouse/pen never shifted — callers pass applyTouchOffset
+      // only for pointerType 'touch').
       function toBoardCoords(clientX, clientY, applyTouchOffset) {
         if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
         const rect = playCanvas.getBoundingClientRect();
@@ -3678,10 +3871,35 @@
             activePointerType = e.pointerType;
             pendingJumpPoint = null;
             fingerPoint = rawPt;
-            reticlePoint = useTouchOffset && offsetPt ? offsetPt : rawPt;
+            traceGrabRaw = rawPt;
+            traceLastRaw = rawPt;
+            traceTravel = 0;
+            // Edge-start: the stroke begins where the player grabs the
+            // anchor hub — any edge (or interior, hidden under the hub,
+            // exiting at whatever rim point they choose). With touch
+            // offset, the offset tip is the grab point when it lands on
+            // the hub; if the finger itself is on the hub, that edge
+            // point starts the stroke and the offset blends in.
+            const grabTip = (useTouchOffset && offsetPt && dist(offsetPt, game.anchor) <= anchorRadius) ? offsetPt : rawPt;
+            const startPt = edgeStartPoint(grabTip, game.anchor, anchorHubRadius);
+            game.anchorEdge = { x: startPt.x, y: startPt.y };
+            traceGrabDelta = { x: startPt.x - rawPt.x, y: startPt.y - rawPt.y };
+            // Tip starts exactly on the grabbed edge point; the finger
+            // offset blends in as the finger travels (see pointermove),
+            // so grabbing directly on the anchor never jumps the tip
+            // 110 units and fouls before the player has moved.
+            reticlePoint = { x: startPt.x, y: startPt.y };
             try { playCanvas.setPointerCapture(e.pointerId); } catch {}
-            game.activeStroke = [{ x: game.anchor.x, y: game.anchor.y }];
+            game.activeStroke = [{ x: startPt.x, y: startPt.y }];
             game.statusNote = '';
+            if (useTouchOffset) {
+              try {
+                if (!localStorage.getItem(FINGER_HINT_KEY)) {
+                  localStorage.setItem(FINGER_HINT_KEY, '1');
+                  game.statusNote = 'The line draws above your finger so you can see it.';
+                }
+              } catch {}
+            }
             soundFX.startTrace();
             haptics.tap();
             updatePlayUI();
@@ -3729,13 +3947,19 @@
           }
           if (game.phase === 'TRACING' && game.targetNodeId !== null) {
             const targetNode = game.nodes.find(n => n.id === game.targetNodeId);
-            if (targetNode && dist(subPt, targetNode) <= NODE_RADIUS + 4) {
-              completeLeg([...pts, ...straightLinePoints(subPt, targetNode, 12).slice(1)]);
+            if (targetNode && dist(subPt, targetNode) <= NODE_RADIUS + EDGE_TOUCH_TOLERANCE) {
+              // Edge touch completes the leg: line ends at the entry
+              // point on the rim, never forced to the centre.
+              const entry = segmentCircleEntry(prevPt, subPt, targetNode, NODE_RADIUS)
+                || perimeterPoint(targetNode, NODE_RADIUS, subPt);
+              completeLeg([...pts.slice(0, -1), entry]);
               return;
             }
           }
-          if (game.phase === 'RETURN_HOME' && dist(subPt, game.home) <= game.home.radius + 4) {
-            completeReturnHome([...pts, ...straightLinePoints(subPt, game.home, 12).slice(1)]);
+          if (game.phase === 'RETURN_HOME' && dist(subPt, game.home) <= game.home.radius + EDGE_TOUCH_TOLERANCE) {
+            const entry = segmentCircleEntry(prevPt, subPt, game.home, game.home.radius)
+              || perimeterPoint(game.home, game.home.radius, subPt);
+            completeReturnHome([...pts.slice(0, -1), entry]);
             return;
           }
         }
@@ -3798,7 +4022,22 @@
           if (ev.pointerId !== undefined && ev.pointerId !== activePointerId) continue;
           const rawPt = toBoardCoords(ev.clientX, ev.clientY, false);
           if (!rawPt) continue;
-          const pt = useTouchOffset ? toBoardCoords(ev.clientX, ev.clientY, true) : rawPt;
+          let pt = rawPt;
+          if (useTouchOffset) {
+            if (traceLastRaw) traceTravel += dist(traceLastRaw, rawPt);
+            traceLastRaw = rawPt;
+            // Blend from the grab delta (tip on anchor) to the full
+            // above-finger offset over ~160 units of finger travel.
+            // Grabbing below the anchor already has the full delta, so
+            // that path is the plain absolute offset from the first move.
+            // Clamping at the board top is gradual too — no offset jump.
+            const b = Math.min(1, traceTravel / 160);
+            const d0 = traceGrabDelta || { x: 0, y: -TOUCH_FINGER_OFFSET_Y };
+            pt = clampToBoard({
+              x: rawPt.x + d0.x * (1 - b),
+              y: rawPt.y + d0.y * (1 - b) - TOUCH_FINGER_OFFSET_Y * b
+            });
+          }
           if (!pt) continue;
           acceptTraceSample(pt, rawPt);
         }
@@ -4014,7 +4253,7 @@
         if (game.phase === 'CALLING') return canHumanCall() ? ('Tap an open number to call it. ' + cleared + ' of 9 are clear.') : 'The computer is choosing the next number. Watch the glowing target.';
         if (game.phase === 'TRACING') {
           if (game.trapped) return 'You are stuck: no clean route to ' + game.targetNodeId + ' was found. You can concede kindly, or try anyway. Next game, leave more space early.';
-          return canHumanTrace() ? ('Draw one line from ' + (game.anchorLabel === 'Home' ? 'HOME' : game.anchorLabel) + ' to the glowing ' + game.targetNodeId + '. Do not cross a line, touch a wrong number, or hit the wall.') : ('The computer is drawing to ' + game.targetNodeId + '. Watch for a crossing.');
+          return canHumanTrace() ? ('Draw one line from any edge of ' + (game.anchorLabel === 'Home' ? 'HOME' : game.anchorLabel) + ' to the glowing ' + game.targetNodeId + '. Touch it, then leave from any edge. Do not cross a line, touch a wrong number, or hit the wall.') : ('The computer is drawing to ' + game.targetNodeId + '. Watch for a crossing.');
         }
         if (game.phase === 'RETURN_HOME') return game.trapped ? 'You are stuck on the way Home. You can concede kindly or try anyway.' : 'All 9 are clear. Draw back HOME without crossing your line.';
         if (game.phase === 'COLLISION') return 'That round ended because ' + getFoulDescriptor(game.collision).detail;
@@ -4033,10 +4272,10 @@
         }
         if (/(what do i do|now|next|my turn|target)/.test(q)) return helperContext();
         if (/(why|foul|cross|wall|wrong number|ended|lose|lost)/.test(q))
-          return (game && game.collision) ? ('That happened because ' + getFoulDescriptor(game.collision).detail + ' Good try — leave more space next time.') : 'A round ends if your line crosses an old line, loops into itself, touches a wrong number or HOME too soon, hits the wall, or time runs out.';
+          return (game && game.collision) ? ('That happened because ' + getFoulDescriptor(game.collision).detail + ' Good try — leave more space next time.') : 'Touching a line, a wrong number, HOME too soon, or the wall is an oops. Casual gives you 3 retries, Tactician 1, Grandmaster none — a retry restarts that leg from the last number. Time running out always ends the round, and online friend games have no retries.';
         if (/(how.*play|rules|tutorial|practice|learn)/.test(q))
-          return 'Start at HOME. One player calls a number from 1 to 9. The other draws one line to it without crossing. Clear all 9, then return HOME. Tap “How to play” on the home screen for 15-second practice.';
-        if (/(home)/.test(q)) return 'HOME is where every line begins and ends. Start inside HOME, clear 1 to 9, then draw back HOME. Do not touch HOME early.';
+          return 'Start at HOME. One player calls a number from 1 to 9. The other draws one line to it without crossing. Touch the number, then leave from any edge — no need to go back to the centre. Clear all 9, then return HOME. Tap “How to play” on the home screen for 15-second practice.';
+        if (/(home)/.test(q)) return 'HOME is where every line begins and ends. Start on any edge of HOME, clear 1 to 9, then draw back and touch any edge of HOME. Do not touch HOME early.';
         if (/(friend|online|invite|room|code)/.test(q))
           return 'Tap Play with Friend, type a first name or nickname, then create a private room and share the invite link or code with your friend. Invite-only: no strangers, no public rooms, and no chat.';
         if (/(two players|pass|same phone|together)/.test(q))
@@ -4423,6 +4662,11 @@
             const node = game.nodes.find(n => String(n.id) === lastLeg.toLabel);
             if (node) { game.anchor = { x: node.x, y: node.y }; game.anchorLabel = String(node.id); }
           } else { game.anchor = { x: game.home.x, y: game.home.y }; game.anchorLabel = 'Home'; }
+          // Edge-start: departure rim point = last leg's entry endpoint
+          // (old centre-ended legs simply give the centre; grab re-sets it).
+          game.anchorEdge = (lastLeg && lastLeg.points && lastLeg.points.length)
+            ? { x: lastLeg.points[lastLeg.points.length - 1].x, y: lastLeg.points[lastLeg.points.length - 1].y }
+            : { x: game.anchor.x, y: game.anchor.y + (game.anchorLabel === 'Home' ? game.home.radius : NODE_RADIUS) };
           game.step = game.committedLegs.length + 1;
           game.targetNodeId = m.currentTarget ? Number(m.currentTarget) : null;
           game.phase = m.phase || 'CALLING';
@@ -4689,7 +4933,7 @@
           displayName: onlineCleanName(($('online-name') && $('online-name').value) || ''),
           prefs: { mode: prefs.mode === 'online' ? 'vs_ai' : prefs.mode, humanRole: prefs.humanRole,
                    difficulty: prefs.difficulty, handoff: prefs.handoff, timedMode: prefs.timedMode,
-                   theme: prefs.theme, touchOffset: prefs.touchOffset, hero: prefs.hero,
+                   theme: prefs.theme, touchOffset: prefs.touchOffset, v241TouchOffsetMigrated: prefs.v241TouchOffsetMigrated, hero: prefs.hero,
                    voiceOn: prefs.voiceOn, inkMode: prefs.inkMode, lineColor: prefs.lineColor,
                    soundOn: soundFX.enabled },
           stats: { matches: stats.matches, wins: stats.wins, streak: stats.streak, bestStreak: stats.bestStreak },
@@ -4701,8 +4945,15 @@
         spRestoring = true;
         try {
           if (profile.prefs) {
-            ['humanRole','difficulty','handoff','timedMode','theme','touchOffset','hero','voiceOn','inkMode','lineColor']
+            ['humanRole','difficulty','handoff','timedMode','theme','touchOffset','v241TouchOffsetMigrated','hero','voiceOn','inkMode','lineColor']
               .forEach(k => { if (profile.prefs[k] !== undefined) prefs[k] = profile.prefs[k]; });
+            // V24.1 one-time migration: saved prefs from before V24.1 have
+            // touchOffset:false from the old default (finger hid the tip).
+            // Switch it on once; the Settings toggle is respected after.
+            if (!profile.prefs.v241TouchOffsetMigrated) {
+              prefs.touchOffset = true;
+              prefs.v241TouchOffsetMigrated = true;
+            }
             if (profile.prefs.soundOn !== undefined) soundFX.enabled = Boolean(profile.prefs.soundOn);
           }
           if (profile.stats) {
@@ -4795,12 +5046,12 @@
         if (!game) return;
         const connected = game.nodes.filter(n => n.claimed).length;
         const entry = { at: Date.now(), mode: game.mode, winner, reason: reason || '',
-                        connected, difficulty: game.difficulty || '', role: game.mode === 'online' ? prefs.onlineRole : game.humanRole,
+                        connected, difficulty: game.difficulty || '', retriesUsed: game.retriesUsed || 0, role: game.mode === 'online' ? prefs.onlineRole : game.humanRole,
                         opponentUid: game.mode === 'online' ? (onlineOtherUid(online.room) || '') : '',
                         opponentName: game.mode === 'online' && online.room && online.room.players && onlineOtherUid(online.room) ? ((online.room.players[onlineOtherUid(online.room)] || {}).name || 'Friend') : '' };
         spHistory.push(entry); spHistory = spHistory.slice(-50);
         const addBadge = b => { if (!spBadges.includes(b)) spBadges.push(b); };
-        if (connected === 9) addBadge('Clean Clear');
+        if (connected === 9 && !(game.retriesUsed > 0)) addBadge('Clean Clear');
         if (connected >= 6) addBadge('Great Progress');
         if (stats.bestStreak >= 3) addBadge('3-Win Streak');
         if (game.mode === 'online') addBadge('Friend Match');
@@ -4834,6 +5085,9 @@
           const node = game.nodes.find(n => String(n.id) === last.toLabel);
           if (node) { game.anchor = { x: node.x, y: node.y }; game.anchorLabel = String(node.id); }
         }
+        game.anchorEdge = (last && last.points && last.points.length)
+          ? { x: last.points[last.points.length - 1].x, y: last.points[last.points.length - 1].y }
+          : { x: game.anchor.x, y: game.anchor.y + (game.anchorLabel === 'Home' ? game.home.radius : NODE_RADIUS) };
         game.phase = saved.phase || 'CALLING';
         game.targetNodeId = saved.targetNodeId || null;
         game.step = saved.step || (game.committedLegs.length + 1);
